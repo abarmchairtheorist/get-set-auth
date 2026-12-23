@@ -1,0 +1,195 @@
+import { z } from "zod";
+
+/**
+ * Structural validation: is this data shaped like a guide?
+ *
+ * Passing this schema says nothing about whether a claim is true or properly
+ * sourced. Evidence validation is separate and lives in lib/evidence.ts.
+ */
+
+const text = z.string().trim().min(1);
+const webUrl = z.url({ protocol: /^https?$/ });
+const slug = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/);
+
+export const EVIDENCE_LABELS = [
+  "official",
+  "community",
+  "inferred",
+  "unverified",
+  "unknown",
+] as const;
+
+export const SourceSchema = z.object({
+  id: slug,
+  url: webUrl,
+  title: text,
+  /** Not trusted as written. lib/evidence.ts checks it against recognised domains. */
+  kind: z.enum(["official", "community"]),
+  retrievedAt: z.iso.datetime(),
+});
+
+export const EvidenceSchema = z.object({
+  label: z.enum(EVIDENCE_LABELS),
+  support: z.array(z.object({ sourceId: slug, quote: text })),
+  /** Reasoning behind an inference, or what could not be established. */
+  note: text.nullable(),
+});
+
+export const ClaimSchema = z.object({ text, evidence: EvidenceSchema });
+
+/** Active developer work only. Waiting on the provider is ApprovalWait. */
+export const EffortSchema = z
+  .object({
+    minMinutes: z.int().nonnegative(),
+    maxMinutes: z.int().positive(),
+    assumption: text,
+  })
+  .refine((e) => e.minMinutes <= e.maxMinutes, {
+    error: "minMinutes cannot be greater than maxMinutes",
+  });
+
+export const ApprovalWaitSchema = z.discriminatedUnion("status", [
+  /** We could not establish whether there is a wait. */
+  z.object({ status: z.literal("unknown"), evidence: EvidenceSchema }),
+  z.object({ status: z.literal("not_required"), evidence: EvidenceSchema }),
+  /** There is a wait, but the provider does not say how long. */
+  z.object({ status: z.literal("not_published"), evidence: EvidenceSchema }),
+  z
+    .object({
+      status: z.literal("estimate"),
+      minDays: z.number().nonnegative(),
+      maxDays: z.number().positive(),
+      evidence: EvidenceSchema,
+    })
+    .refine((w) => w.minDays <= w.maxDays, {
+      error: "minDays cannot be greater than maxDays",
+    }),
+]);
+
+export const StepSchema = z.object({
+  id: slug,
+  title: text,
+  description: text,
+  /** Null when there is no reasonable basis for an estimate. */
+  effort: EffortSchema.nullable(),
+  /** The only place that says who acts. Null means that party has nothing to do. */
+  responsibility: z
+    .object({ developer: text.nullable(), agent: text.nullable() })
+    .refine((r) => r.developer !== null || r.agent !== null, {
+      error: "A step needs a developer or an agent action",
+    }),
+  /** Exact values to copy, such as redirect URIs. */
+  values: z.array(z.object({ label: text, value: text })),
+  claims: z.array(ClaimSchema),
+  /** What we tested, never who acts. */
+  testingStatus: z.discriminatedUnion("status", [
+    z.object({ status: z.literal("documentation_only") }),
+    z.object({
+      status: z.literal("attempted"),
+      attemptedAt: z.iso.datetime(),
+      result: text,
+    }),
+  ]),
+});
+
+export const ScopeSchema = z.object({
+  name: text,
+  purpose: text,
+  requirement: z.enum(["required", "optional"]),
+  sensitivity: z.enum(["standard", "sensitive", "restricted", "unknown"]),
+  evidence: EvidenceSchema,
+});
+
+/** Approval usually depends on scopes or distribution, so it is a list of cases. */
+export const VerificationCaseSchema = z.object({
+  condition: text,
+  required: z.enum(["yes", "no", "unknown"]),
+  submission: z.array(text),
+  wait: ApprovalWaitSchema,
+  evidence: EvidenceSchema,
+});
+
+export const BlockerSchema = z.object({
+  title: text,
+  detail: text,
+  /** Null when no resolution was found. */
+  resolution: text.nullable(),
+  evidence: EvidenceSchema,
+});
+
+/** Something the developer can use as is, such as an app manifest. */
+export const ReadyToUseItemSchema = z.discriminatedUnion("kind", [
+  z.object({
+    kind: z.literal("prefilled_link"),
+    title: text,
+    instructions: text,
+    url: webUrl,
+    evidence: EvidenceSchema,
+  }),
+  z.object({
+    kind: z.literal("app_manifest"),
+    title: text,
+    instructions: text,
+    format: z.enum(["json", "yaml"]),
+    content: text,
+    evidence: EvidenceSchema,
+  }),
+]);
+
+export const ReadyToUseSchema = z.discriminatedUnion("status", [
+  z.object({
+    status: z.literal("available"),
+    items: z.array(ReadyToUseItemSchema).min(1),
+  }),
+  /** Official documentation did not confirm that the provider supports one. */
+  z.object({ status: z.literal("not_confirmed"), note: text }),
+]);
+
+/** Shown in the app and used to write the matching README section. */
+export const CheckRecordSchema = z.object({
+  checked: z.array(
+    z.object({
+      statement: text,
+      method: z.enum(["source", "setup_attempt"]),
+      checkedAt: z.iso.datetime(),
+    }),
+  ),
+  corrected: z.array(z.object({ before: text, after: text, reason: text })),
+  unverified: z.array(z.object({ statement: text, reason: text })),
+});
+
+const GuideShape = z.object({
+  schemaVersion: z.literal(1),
+  slug,
+  appName: text,
+  website: webUrl,
+  developerPortal: webUrl.nullable(),
+  oauthDocs: webUrl.nullable(),
+  summary: text,
+  difficulty: z.object({
+    level: z.enum(["low", "medium", "high", "unknown"]),
+    reason: text,
+  }),
+  researchedAt: z.iso.datetime(),
+  prerequisites: z.array(ClaimSchema),
+  readyToUse: ReadyToUseSchema,
+  steps: z.array(StepSchema).min(1),
+  scopes: z.array(ScopeSchema),
+  verification: z.array(VerificationCaseSchema).min(1),
+  blockers: z.array(BlockerSchema),
+  sources: z.array(SourceSchema).min(1),
+  checkRecord: CheckRecordSchema,
+});
+
+export const GuideSchema = GuideShape.superRefine((guide, ctx) => {
+  for (const key of ["sources", "steps"] as const) {
+    const ids = guide[key].map((item) => item.id);
+    if (new Set(ids).size !== ids.length) {
+      ctx.addIssue({
+        code: "custom",
+        path: [key],
+        message: `Ids in ${key} must be unique`,
+      });
+    }
+  }
+});
