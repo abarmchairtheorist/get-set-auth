@@ -98,6 +98,23 @@ rejects(
   (g) => Reflect.deleteProperty(g, "checkRecord"),
   /Invalid input/,
 );
+test("accepts a guide with no known blockers", () => {
+  const draft = guide();
+  draft.blockers = [];
+  draft.mainBlockerId = null;
+  assert.equal(GuideSchema.safeParse(draft).success, true);
+});
+
+rejects(
+  "rejects a main blocker that is not listed",
+  (g) => (g.mainBlockerId = "missing"),
+  /main blocker must be one of/,
+);
+rejects(
+  "rejects listed blockers without a main one",
+  (g) => (g.mainBlockerId = null),
+  /main blocker must be one of/,
+);
 rejects(
   "rejects a guide with no steps",
   (g) => (g.steps = []),

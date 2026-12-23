@@ -1,7 +1,7 @@
 # Architecture decisions
 
-The full product brief is not stored in this repository. This file records the
-technical decisions and the changes agreed since the brief.
+The original briefs are `product-brief.md` and `design-brief.md`. This file records the
+technical decisions and the changes agreed since, and wins where they conflict.
 
 Only the guide structure, two of three evidence checks and the interface
 foundation exist today. Everything else here is a plan.
@@ -57,7 +57,13 @@ Optional, only if time allows:
 5. Sample guides, hand checks and the Slack setup attempt
 6. README, mobile checks and submission
 
-There is no contextual assistant.
+There is no contextual assistant and no step completion tracking.
+
+## Guide header
+
+The header shows the main blocker, a short summary of what the agent does and
+what the developer does, and a "Copy link" action. The component and its data
+fields exist. The guide page that will use them is Phase 3.
 
 ## Composio's OAuth directory
 

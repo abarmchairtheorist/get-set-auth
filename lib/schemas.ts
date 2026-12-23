@@ -110,6 +110,7 @@ export const VerificationCaseSchema = z.object({
 });
 
 export const BlockerSchema = z.object({
+  id: slug,
   title: text,
   detail: text,
   /** Null when no resolution was found. */
@@ -166,6 +167,10 @@ const GuideShape = z.object({
   developerPortal: webUrl.nullable(),
   oauthDocs: webUrl.nullable(),
   summary: text,
+  /** Shown in the guide header. Null only when no blocker was found. */
+  mainBlockerId: slug.nullable(),
+  /** Header summary of the steps' responsibility fields. */
+  responsibilitySummary: z.object({ agent: text, developer: text }),
   difficulty: z.object({
     level: z.enum(["low", "medium", "high", "unknown"]),
     reason: text,
@@ -182,7 +187,7 @@ const GuideShape = z.object({
 });
 
 export const GuideSchema = GuideShape.superRefine((guide, ctx) => {
-  for (const key of ["sources", "steps"] as const) {
+  for (const key of ["sources", "steps", "blockers"] as const) {
     const ids = guide[key].map((item) => item.id);
     if (new Set(ids).size !== ids.length) {
       ctx.addIssue({
@@ -191,5 +196,18 @@ export const GuideSchema = GuideShape.superRefine((guide, ctx) => {
         message: `Ids in ${key} must be unique`,
       });
     }
+  }
+
+  const { blockers, mainBlockerId } = guide;
+  const valid =
+    mainBlockerId === null
+      ? blockers.length === 0
+      : blockers.some((b) => b.id === mainBlockerId);
+  if (!valid) {
+    ctx.addIssue({
+      code: "custom",
+      path: ["mainBlockerId"],
+      message: "The main blocker must be one of the listed blockers",
+    });
   }
 });

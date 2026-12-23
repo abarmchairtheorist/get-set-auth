@@ -1,27 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { Button } from "./button";
+import { useCopy } from "./use-copy";
 
 const buttonText = { idle: "Copy", copied: "Copied", failed: "Copy failed" };
 
 export function CopyValue({ label, value }: { label: string; value: string }) {
-  const [state, setState] = useState<keyof typeof buttonText>("idle");
-
-  useEffect(() => {
-    if (state === "idle") return;
-    const timer = setTimeout(() => setState("idle"), 2000);
-    return () => clearTimeout(timer);
-  }, [state]);
-
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(value);
-      setState("copied");
-    } catch {
-      setState("failed");
-    }
-  }
+  const { state, copy } = useCopy();
 
   return (
     <div>
@@ -30,7 +15,11 @@ export function CopyValue({ label, value }: { label: string; value: string }) {
         <code className="min-w-0 flex-1 py-2 font-mono text-[13px] leading-6 break-all">
           {value}
         </code>
-        <Button variant="quiet" onClick={copy} aria-label={`Copy ${label}`}>
+        <Button
+          variant="quiet"
+          onClick={() => copy(value)}
+          aria-label={`Copy ${label}`}
+        >
           {buttonText[state]}
         </Button>
         <span role="status" className="sr-only">

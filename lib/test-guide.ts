@@ -13,6 +13,11 @@ export const guide = () => ({
   developerPortal: "https://developers.example.com",
   oauthDocs: null,
   summary: "Register an app, then request review for public use.",
+  mainBlockerId: "review" as string | null,
+  responsibilitySummary: {
+    agent: "Drafts the app manifest and checks redirect URIs.",
+    developer: "Signs in, creates the app and submits it for review.",
+  },
   difficulty: { level: "medium", reason: "Public use needs a review." },
   researchedAt: "2026-12-23T10:00:00Z",
   prerequisites: [{ text: "A developer account", evidence: official() }],
@@ -62,7 +67,15 @@ export const guide = () => ({
       evidence: official(),
     },
   ],
-  blockers: [],
+  blockers: [
+    {
+      id: "review",
+      title: "Public use needs a review",
+      detail: "Other organisations cannot install the app until it is approved.",
+      resolution: "Submit the app before launch." as string | null,
+      evidence: official(),
+    },
+  ],
   sources: [
     {
       id: "docs",

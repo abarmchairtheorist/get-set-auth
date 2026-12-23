@@ -5,7 +5,7 @@ type TextInputProps = ComponentProps<"input"> & {
   label: string;
   hint?: string;
   error?: string;
-  /** A button shown on the same row as the input. */
+  /** A button beside the input, or below it on narrow screens. */
   action?: ReactNode;
 };
 
@@ -23,12 +23,12 @@ export function TextInput({
       <label htmlFor={id} className="mb-2 block text-sm font-medium">
         {label}
       </label>
-      <div className="flex gap-2">
+      <div className="flex flex-col gap-2 sm:flex-row">
         <input
           id={id}
           aria-invalid={error ? true : undefined}
           aria-describedby={message ? `${id}-message` : undefined}
-          className={`h-10 w-full min-w-0 rounded-md border bg-canvas px-3 text-base placeholder:text-muted disabled:cursor-not-allowed disabled:bg-surface md:text-[15px] ${error ? "border-danger" : "border-control"}`}
+          className={`h-10 w-full min-w-0 rounded-md border bg-canvas px-3 text-base text-ellipsis placeholder:text-sm placeholder:text-muted disabled:cursor-not-allowed disabled:bg-surface md:text-[15px] ${error ? "border-danger" : "border-control"}`}
           {...props}
         />
         {action}
