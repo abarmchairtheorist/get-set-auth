@@ -10,6 +10,7 @@ import {
   type Provider,
   type Verdict,
 } from "./types.ts";
+import { plainGuide } from "./wording.ts";
 
 export type OpenQuestion = Guide["checkRecord"]["unverified"][number];
 
@@ -215,6 +216,23 @@ export function buildGuide(input: {
     };
   };
 
+  /** Keeps the products only if a cited page names every one of them. Otherwise we can't tell. */
+  const productsOf = (names: string[], ids: string[]) => {
+    const cites = ids.flatMap((id) => pageById.get(claims.get(id)?.pageId ?? "") ?? []);
+    const named = (name: string) => {
+      const full = name.toLowerCase();
+      // "Zoho Connect" may appear only as /connect/ in the page's address.
+      const short = full.replace(provider.name.toLowerCase(), "").trim().replace(/\s+/g, "-");
+      return cites.some(
+        ({ url, title, text }) =>
+          `${title}\n${text}`.toLowerCase().includes(full) ||
+          (short !== "" && url.toLowerCase().split(/[/.]/).includes(short)),
+      );
+    };
+    const list = [...new Set(names.map((name) => name.trim()).filter(Boolean))];
+    return list.every(named) ? { products: list } : {};
+  };
+
   const usedIds = new Set<string>();
   const uniqueId = (text: string) => {
     const base = slugify(text);
@@ -252,6 +270,7 @@ export function buildGuide(input: {
       id: uniqueId(step.title),
       title: step.title,
       description,
+      ...productsOf(step.products, step.claimIds),
       stage: step.stage,
       ...(step.access && givesAccess && { access: step.access }),
       effort: {
@@ -303,6 +322,7 @@ export function buildGuide(input: {
       worded(`blocker-${i}`, `${blocker.title}. ${blocker.detail}`),
       `${blocker.title}. `,
     ),
+    ...productsOf(blocker.products, blocker.claimIds),
     resolution: blocker.resolution,
     evidence: checkedEvidence(`blocker-${i}`, blocker.title, blocker.claimIds),
   }));
@@ -318,6 +338,7 @@ export function buildGuide(input: {
       ["official", "community", "inferred"].includes(evidence.label);
     return {
       condition: item.condition,
+      ...productsOf(item.products, [...item.claimIds, ...item.wait.claimIds]),
       audience: item.audience,
       required: settled ? item.required : ("unknown" as const),
       submission: item.submission,
@@ -385,7 +406,7 @@ export function buildGuide(input: {
     },
   };
 
-  return {
+  return plainGuide({
     ...guide,
     sources: pages
       .filter((page) => cited.has(page.id))
@@ -396,7 +417,7 @@ export function buildGuide(input: {
         kind,
         retrievedAt,
       })),
-  };
+  });
 }
 
 const withoutPrefix = (text: string, prefix: string) =>

@@ -147,10 +147,11 @@ test("hands-on time is totalled separately for each stage", () => {
 });
 
 test("saved guides carry the data the status and time totals need", () => {
-  for (const { slug, steps, verification, ownApp } of guides) {
+  for (const { slug, steps, verification, ownApp, composioListing } of guides) {
     assert.ok(steps.some((s) => s.access), slug);
     assert.ok(verification.every((v) => v.audience), slug);
     assert.ok(stageEffort(steps, "test_app") && stageEffort(steps, "public_launch"), slug);
-    assert.ok(ownApp?.directory, slug);
+    // Filled in by hand, or looked up by our code in a live run.
+    assert.ok(ownApp?.directory ?? composioListing?.status === "found", slug);
   }
 });

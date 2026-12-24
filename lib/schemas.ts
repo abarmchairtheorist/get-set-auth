@@ -28,6 +28,12 @@ export const SourceSchema = z.object({
   retrievedAt: z.iso.datetime(),
 });
 
+/**
+ * The provider's products an item applies to, named as its sources name them.
+ * Empty when it is about the provider as a whole. Absent when we could not tell.
+ */
+const products = z.array(text).optional();
+
 export const EvidenceSchema = z.object({
   label: z.enum(EVIDENCE_LABELS),
   support: z.array(z.object({ sourceId: slug, quote: text })),
@@ -73,6 +79,7 @@ export const StepSchema = z.object({
   id: slug,
   title: text,
   description: text,
+  products,
   /** What the step is for. Without it on every step, neither time total can be given. */
   stage: z.enum(["test_app", "public_launch"]).optional(),
   /**
@@ -139,6 +146,8 @@ export const CommunityWaitSchema = z.object({
 /** Approval usually depends on scopes or distribution, so it is a list of cases. */
 export const VerificationCaseSchema = z.object({
   condition: text,
+  /** Covers the waiting time too. */
+  products,
   /** Who connects to the app. Only "own_use" is ignored when judging the guide's status. */
   audience: z.enum(["others", "own_use"]).optional(),
   required: z.enum(["yes", "no", "unknown"]),
@@ -158,6 +167,7 @@ export const BlockerSchema = z.object({
   id: slug,
   title: text,
   detail: text,
+  products,
   /** Null when no resolution was found. */
   resolution: text.nullable(),
   evidence: EvidenceSchema,
@@ -238,6 +248,8 @@ const GuideShape = z.object({
     reason: text,
   }),
   researchedAt: z.iso.datetime(),
+  /** Set when a live run made the guide and a person then checked and corrected it. */
+  reviewedAt: z.iso.datetime().optional(),
   /** Whether the developer must register an app. Absent when nobody has checked. */
   ownApp: z
     .object({

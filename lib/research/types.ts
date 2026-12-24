@@ -58,6 +58,7 @@ export type CheckedClaims = {
 
 /** What the model returns when it writes a guide. It cites claims by id only. */
 const claimIds = z.array(z.string());
+const products = z.array(z.string());
 
 export const DraftSchema = z.object({
   summary: z.string(),
@@ -84,6 +85,7 @@ export const DraftSchema = z.object({
     z.object({
       title: z.string(),
       description: z.string(),
+      products,
       minMinutes: z.int(),
       maxMinutes: z.int(),
       effortAssumption: z.string(),
@@ -107,6 +109,7 @@ export const DraftSchema = z.object({
   verification: z.array(
     z.object({
       condition: z.string(),
+      products,
       audience: z.enum(["others", "own_use"]),
       required: z.enum(["yes", "no", "unknown"]),
       submission: z.array(z.string()),
@@ -125,6 +128,7 @@ export const DraftSchema = z.object({
     z.object({
       title: z.string(),
       detail: z.string(),
+      products,
       resolution: z.string().nullable(),
       claimIds,
     }),

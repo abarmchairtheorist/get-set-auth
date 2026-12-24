@@ -67,9 +67,9 @@ Decisions:
 
 ## Pages and saved guides
 
-- `/` has the search box, ready guides and apps to try. `/search?q=` finds a guide or asks which site is meant. `/guides/<slug>` shows a guide. `/runs/<id>` shows a run.
+- `/` has the search box, saved guides and apps to try. `/search?q=` finds a guide or asks which site is meant. `/guides/<slug>` shows a guide. `/runs/<id>` shows a run.
 - **An app is listed under "Try it live" only as "Not researched yet".** No other planned app is named until it has a guide.
-- **Guides are JSON files in `guides/`**, copied from `research-runs/`. `lib/guides.ts` checks their structure, so a malformed file fails the build. Guides made on the website are saved in the database and found by search, but join "Ready guides" only after a person checks them.
+- **Guides are JSON files in `guides/`**, copied from `research-runs/`. `lib/guides.ts` checks their structure, so a malformed file fails the build. Guides made on the website are saved in the database and found by search, but join the home page only after a person checks them. A guide there can still be Partial, and its card says so. A live run's guide that was corrected by hand has `reviewedAt`, which adds a note at the top and opens its list of corrections.
 - **Waiting times are shown in the provider's own stages and units.** The total in days is our arithmetic and is never shown. `stages` is filled in by hand for Slack. A guide without it shows the published times from the wait's note.
 - **Approval is answered by route**, and each answer names who decides ("Slack review not required"). A route can carry a warning and its own sourced facts. These fields are filled in by hand for Slack.
 - **"Do you need your own OAuth app?"** is answered for connecting directly and through Composio (`ownApp`). Composio's docs count as official only for what Composio offers, never for a provider's rules. Filled in by hand. A guide without it says Unknown.
@@ -189,7 +189,7 @@ Still unknown until a paid run: how well the second look, the Inferred rule and 
    6. Limits (built, tested with stand-ins), then live research switched on
       - The per-visitor and total limits cover name suggestions as well as research runs.
    7. Read the rest of a cut-off page when an essential item is missing, within the run's spending cap (built, tested with stand-ins)
-   8. Paid test: Zoho. One run approved, on the local site. Project limit raised from $2.35 to $3.00
+   8. Paid test: Zoho (done, $0.59, on the local site). Partial, corrected in human review and added to `guides/`
    9. Real Slack setup attempt
    10. Paid test: Swiggy
    11. PDF support, then the DigiLocker paid test, only if time and credit allow
@@ -207,7 +207,11 @@ difficulty, OAuth docs and research date, and does not repeat the header.
 
 ## What is still unknown
 
-`lib/open-items.ts` turns our standard questions into plain statements. If the guide answers one for some routes, only the routes that are left are listed. This is wording only and never changes the status. When approval is unknown for a route, the guide offers a short question to send to the provider.
+`lib/open-items.ts` turns our standard questions into plain statements. If the guide answers one for some routes, only the routes that are left are listed. This is wording only and never changes the status. When approval is unknown for a route where other people connect, the guide offers a short question to send to the provider.
+
+## Several products
+
+A provider such as Zoho has many products, and one product's rule or review time may not hold for another. Each step, approval route (with its wait) and blocker lists its `products`. The writer names them, and code keeps the names only if a cited page contains them. An empty list means the provider as a whole. If we can't tell, the guide says so. Nothing is shown when a guide covers one product.
 
 ## Composio's OAuth directory
 

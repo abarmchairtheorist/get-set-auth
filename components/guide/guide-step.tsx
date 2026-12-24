@@ -1,18 +1,20 @@
 import { CopyValue } from "@/components/ui/copy-value";
 import { EvidenceLabel } from "@/components/ui/evidence-label";
 import { formatDate, formatEffort } from "@/lib/format";
-import type { GuideStep, Source } from "@/types/guide";
+import type { Guide, GuideStep } from "@/types/guide";
+import { AppliesTo } from "./applies-to";
 import { Quotes } from "./evidence-details";
 
 type Props = {
   step: GuideStep;
   number: number;
-  sources: Source[];
+  guide: Guide;
   /** Why the instructions failed their support check, if they did. */
   failure: string | null;
 };
 
-export function GuideStepItem({ step, number, sources, failure }: Props) {
+export function GuideStepItem({ step, number, guide, failure }: Props) {
+  const { sources } = guide;
   const { effort, responsibility, testingStatus, claims, values } = step;
   return (
     <li id={step.id} className="scroll-mt-6 py-6">
@@ -25,6 +27,7 @@ export function GuideStepItem({ step, number, sources, failure }: Props) {
           {effort ? formatEffort(effort) : "Time unknown"}
         </span>
       </div>
+      <AppliesTo guide={guide} products={step.products} />
       <p className="mt-2">{step.description}</p>
       {failure && (
         <div className="mt-2 text-sm">

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { AppliesTo } from "@/components/guide/applies-to";
 import { AskProvider } from "@/components/guide/ask-provider";
 import { EvidenceDetails, SourceLink } from "@/components/guide/evidence-details";
 import { GuideHeader } from "@/components/guide/guide-header";
@@ -131,7 +132,7 @@ async function GuideContent({ params }: Pick<PageProps<"/guides/[slug]">, "param
               key={step.id}
               step={step}
               number={i + 1}
-              sources={sources}
+              guide={guide}
               failure={failedCheck(guide, step.description)}
             />
           ))}
@@ -191,6 +192,7 @@ async function GuideContent({ params }: Pick<PageProps<"/guides/[slug]">, "param
           {guide.verification.map((v) => (
             <li key={v.condition} className="py-5">
               <h3 className="font-semibold">{v.condition}</h3>
+              <AppliesTo guide={guide} products={v.products} />
               <p className="mt-1 font-medium">{approvalAnswer(guide, v)}</p>
               <EvidenceDetails evidence={v.evidence} sources={sources} />
               {v.warning && <RouteWarning warning={v.warning} sources={sources} />}
@@ -258,6 +260,7 @@ async function GuideContent({ params }: Pick<PageProps<"/guides/[slug]">, "param
                     </span>
                   )}
                 </h3>
+                <AppliesTo guide={guide} products={b.products} />
                 <p className="mt-1">{b.detail}</p>
                 <p className="mt-2">
                   <span className="text-sm font-medium">What to do: </span>
@@ -288,7 +291,8 @@ async function GuideContent({ params }: Pick<PageProps<"/guides/[slug]">, "param
           </ul>
         )}
         {checkRecord.corrected.length > 0 && (
-          <details className="mt-6">
+          // Open on a reviewed guide, so its corrections are in plain sight.
+          <details id="corrections" className="mt-6 scroll-mt-6" open={Boolean(guide.reviewedAt)}>
             <summary className="w-fit cursor-pointer py-1 font-semibold">
               Corrections and conflicts ({checkRecord.corrected.length})
             </summary>

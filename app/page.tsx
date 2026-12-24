@@ -27,7 +27,7 @@ export default function Home() {
         </div>
 
         <section className="mt-12">
-          <h2 className={heading}>Ready guides</h2>
+          <h2 className={heading}>Guides</h2>
           <GuideCards guides={guides} />
         </section>
 

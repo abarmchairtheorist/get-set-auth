@@ -7,6 +7,7 @@ import { findGuide, guides, searchGuides } from "./guides.ts";
 const domains: Record<string, string[]> = {
   shopify: ["shopify.com", "shopify.dev"],
   slack: ["slack.com", "slack.dev"],
+  zoho: ["zoho.com"],
 };
 const found = (query: string) => searchGuides(query).map((g) => g.slug);
 
@@ -28,7 +29,7 @@ for (const guide of guides) {
 }
 
 test("a guide says whether you need your own OAuth app", () => {
-  for (const guide of guides) assert.ok(guide.ownApp, guide.slug);
+  for (const guide of guides) assert.ok(guide.ownApp ?? guide.composioListing, guide.slug);
 });
 
 test("Slack's review time is given in the two stages Slack publishes", () => {

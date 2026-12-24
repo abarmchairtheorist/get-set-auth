@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Guide } from "../types/guide.ts";
 import { lookUpComposio, matchEntries, readList } from "./composio.ts";
-import { ownAppAnswer } from "./format.ts";
+import { approvalWaitSummary, ownAppAnswer, productAnswer } from "./format.ts";
 import { guides } from "./guides.ts";
 import { openItems, providerQuestion } from "./open-items.ts";
 import { QUESTIONS } from "./research/look-again.ts";
@@ -92,14 +92,36 @@ test("unknown approval comes with a question to send, and known approval does no
   const text = providerQuestion(changed((g) => addRoute(g)))!;
   assert.match(text, /connects to Example with OAuth/);
   assert.match(text, /1\. Private link/);
-  const own = providerQuestion(changed((g) => addRoute(g, "Use only in your own account")))!;
-  assert.match(own, /1\. Use only in my own account/);
+  const shared = providerQuestion(changed((g) => addRoute(g, "Other people use your app")))!;
+  assert.match(shared, /1\. Other people use my app/);
+  const ownUse = changed((g) => {
+    addRoute(g, "Use only in your own account");
+    g.verification.at(-1)!.audience = "own_use";
+  });
+  assert.equal(providerQuestion(ownUse), null, "own use needs no message");
   assert.equal(providerQuestion(changed(() => {})), null);
+});
+
+test("products are shown only when a guide covers several", () => {
+  const g = changed(() => {});
+  assert.equal(productAnswer(g, undefined), null);
+  const many = changed((g) => (g.blockers[0].products = ["Example Mail"]));
+  assert.equal(productAnswer(many, ["Example Mail"]), "Product: Example Mail");
+  assert.equal(productAnswer(many, ["A", "B"]), "Products: A and B");
+  assert.equal(productAnswer(many, []), "Not specific to one Example product");
+  assert.match(productAnswer(many)!, /could not confirm which Example product/);
+});
+
+test("a card does not pass off one route's wait as the answer for all", () => {
+  assert.doesNotMatch(approvalWaitSummary(changed(() => {})).route!, /Unknown/);
+  assert.match(approvalWaitSummary(changed((g) => addRoute(g))).route!, /Unknown for 1 other route\.$/);
 });
 
 test("guides in the repo keep their status and their own list of unknowns", () => {
   for (const g of guides) {
-    assert.equal(guideStatus(g).label, "ready", g.slug);
+    assert.equal(guideStatus(g).label, g.slug === "zoho" ? "partial" : "ready", g.slug);
+    assert.equal(providerQuestion(g) !== null, g.slug === "zoho", g.slug);
+    if (g.slug === "zoho") continue;
     assert.deepEqual(statements(g), g.checkRecord.unverified.map((u) => u.statement), g.slug);
   }
 });

@@ -167,6 +167,7 @@ const draft = (claimIds: string[]) => ({
     {
       title: "Create the app",
       description: "Create an app in the portal.",
+      products: [],
       minMinutes: 5,
       maxMinutes: 10,
       effortAssumption: "You have an account",
@@ -182,6 +183,7 @@ const draft = (claimIds: string[]) => ({
   verification: [
     {
       condition: "Unlisted app",
+      products: [],
       audience: "others",
       required: "no",
       submission: [],

@@ -171,6 +171,7 @@ function reply(kind: Kind, body: Body, b: Behaviour): { blocks: unknown[]; answe
       const step = (title: string, text: string, access: string | null) => ({
         title,
         description: text,
+        products: [],
         minMinutes: 5,
         maxMinutes: 10,
         effortAssumption: "You have an account",
@@ -201,6 +202,7 @@ function reply(kind: Kind, body: Body, b: Behaviour): { blocks: unknown[]; answe
           scopes: [],
           verification: [{
             condition: "Other people connect",
+            products: [],
             audience: "others",
             required: "yes",
             submission: [],

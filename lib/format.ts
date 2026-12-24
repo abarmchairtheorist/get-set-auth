@@ -47,7 +47,13 @@ export function approvalWaitSummary(guide: Guide): {
     const clear = routes.length > 0 && routes.every((v) => v.required === "no");
     return { wait: clear ? "No review needed" : "Unknown", route: null, advice: null };
   }
-  const { wait, communityWait, condition } = reviewed;
+  const { wait, communityWait } = reviewed;
+  // One route's time must not look like the answer for all of them.
+  const open = routes.filter((v) => v.required === "unknown").length;
+  const condition =
+    open === 0
+      ? reviewed.condition
+      : `${reviewed.condition}. Unknown for ${open} other ${open === 1 ? "route" : "routes"}.`;
   if (wait.status === "estimate") {
     const published = wait.stages
       ? wait.stages.map((s, i) => (i === 0 ? s.time : s.time.toLowerCase())).join(", then ")
@@ -77,6 +83,17 @@ export const approvalAnswer = (guide: Guide, route: Guide["verification"][number
     no: `${guide.appName} approval not required`,
     unknown: `Unknown whether ${guide.appName} approval is required`,
   }[route.required];
+
+const listed = new Intl.ListFormat("en-GB", { type: "conjunction" });
+
+/** Which product an item is about. Null when the guide covers only one. */
+export function productAnswer(guide: Guide, products?: string[]): string | null {
+  const all = [...guide.steps, ...guide.verification, ...guide.blockers];
+  if (!all.some((item) => item.products?.length)) return null;
+  if (!products) return `We could not confirm which ${guide.appName} product this applies to.`;
+  if (products.length === 0) return `Not specific to one ${guide.appName} product`;
+  return `${products.length === 1 ? "Product" : "Products"}: ${listed.format(products)}`;
+}
 
 /** Why a statement failed its support check, or null if it is not on record. */
 export const failedCheck = (guide: Guide, statement: string) =>

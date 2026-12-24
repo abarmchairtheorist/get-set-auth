@@ -62,6 +62,7 @@ const draft = (): Draft => ({
     {
       title: "Create the app",
       description: "Create an app to get a client ID.",
+      products: [],
       minMinutes: 5,
       maxMinutes: 10,
       effortAssumption: "You have an account",
@@ -77,6 +78,7 @@ const draft = (): Draft => ({
   verification: [
     {
       condition: "Public app",
+      products: [],
       audience: "others",
       required: "yes",
       submission: [],
@@ -85,7 +87,7 @@ const draft = (): Draft => ({
     },
   ],
   blockers: [
-    { title: "Review", detail: "Public apps are reviewed.", resolution: null, claimIds: ["c4"] },
+    { title: "Review", detail: "Public apps are reviewed.", products: [], resolution: null, claimIds: ["c4"] },
   ],
   newQuestions: [],
 });
@@ -119,6 +121,24 @@ test("builds a guide that passes both validators", () => {
   assert.equal(guide.steps[0].access, "self_serve");
   assert.equal(guide.prerequisites[0].evidence.label, "inferred");
   assert.equal(guide.oauthDocs, "https://docs.example.com/oauth");
+});
+
+test("names a product only if a cited page does", () => {
+  const products = (names: string[]) => {
+    const d = draft();
+    d.steps[0].products = names;
+    return build(d).steps[0].products;
+  };
+  assert.deepEqual(products([]), []);
+  assert.deepEqual(products([`${provider.name} OAuth`]), [`${provider.name} OAuth`], "in the address");
+  assert.deepEqual(products(["client ID"]), ["client ID"], "in the text");
+  assert.equal(products([`${provider.name} Mail`]), undefined);
+});
+
+test("internal wording from the writer or the checker is replaced", () => {
+  const d = draft();
+  d.summary = "The claims do not say who reviews it.";
+  assert.equal(build(d).summary, "The pages we read do not say who reviews it.");
 });
 
 test("drops a portal address that no page contains", () => {

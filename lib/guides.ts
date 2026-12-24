@@ -1,10 +1,11 @@
 import shopify from "../guides/shopify.json" with { type: "json" };
 import slack from "../guides/slack.json" with { type: "json" };
+import zoho from "../guides/zoho.json" with { type: "json" };
 import type { Guide } from "../types/guide.ts";
 import { GuideSchema } from "./schemas.ts";
 
 /** Saved guides. A malformed file fails the build instead of reaching a page. */
-export const guides: Guide[] = [shopify, slack].map((g) => GuideSchema.parse(g));
+export const guides: Guide[] = [shopify, slack, zoho].map((g) => GuideSchema.parse(g));
 
 export const findGuide = (slug: string) => guides.find((g) => g.slug === slug);
 

@@ -124,9 +124,12 @@ function remaining(guide: Guide, item: Unverified): OpenItem | null {
 export const openItems = (guide: Guide): OpenItem[] =>
   guide.checkRecord.unverified.flatMap((item) => remaining(guide, item) ?? []);
 
-/** A short message the developer can send when we could not tell whether approval is needed. */
+/**
+ * A short message the developer can send when we could not tell whether approval
+ * is needed for other people to connect. Own use never needs one.
+ */
 export function providerQuestion(guide: Guide): string | null {
-  const routes = unknownRoutes(guide.verification);
+  const routes = routesWithoutAnswer(guide);
   if (routes.length === 0) return null;
   const { appName } = guide;
   return [

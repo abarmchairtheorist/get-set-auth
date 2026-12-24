@@ -10,7 +10,7 @@ export function AskProvider({ guide }: { guide: Guide }) {
     <div id="ask-provider" className="mb-6 scroll-mt-6">
       <h3 className="font-semibold">Next step: ask {guide.appName}</h3>
       <p className="mt-1 mb-3 text-muted">
-        We could not confirm whether approval is needed in every case. Send this to{" "}
+        We could not confirm whether approval is needed for every way other people connect. Send this to{" "}
         {guide.appName}&apos;s developer support before you plan a launch.
       </p>
       <CopyValue label={`Question for ${guide.appName}`} value={question} />

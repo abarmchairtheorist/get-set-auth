@@ -1,0 +1,1805 @@
+{
+  "schemaVersion": 1,
+  "slug": "zoho",
+  "appName": "Zoho",
+  "website": "https://zoho.com",
+  "developerPortal": "https://api-console.zoho.com/",
+  "oauthDocs": "https://www.zoho.com/accounts/protocol/oauth/web-server-applications.html",
+  "summary": "You register a client in the Zoho API Console, then use the OAuth authorization code flow, or a Self Client for backend access to your own account. Zoho uses separate data centers, so users outside your app's data center need Multi-DC support. The review times we found are for Zoho CRM and Zoho Commerce extensions only. The pages we read do not say whether a standalone OAuth app needs approval.",
+  "mainBlockerId": "data-center-mismatch",
+  "responsibilitySummary": {
+    "agent": "Drafts the OAuth flow, token refresh, data center handling and extension submission materials.",
+    "developer": "Signs in to the Zoho API Console, registers the client, stores the secret, grants consent and submits any extension for review."
+  },
+  "difficulty": {
+    "level": "medium",
+    "reason": "Registering a client is self-serve. Data center handling adds work, and publishing a Marketplace extension adds a review."
+  },
+  "researchedAt": "2026-12-24T13:36:57.504Z",
+  "reviewedAt": "2026-12-24T13:57:52.213Z",
+  "composioListing": {
+    "status": "found",
+    "checkedAt": "2026-12-24T13:51:53.396Z",
+    "searched": "Zoho",
+    "entries": [
+      {
+        "name": "Zoho",
+        "url": "https://docs.composio.dev/toolkits/zoho",
+        "managed": "yes",
+        "match": "exact",
+        "quote": "| [Zoho](/toolkits/zoho.md) | `ZOHO` | 115 | 0 | OAUTH2 | Yes |"
+      },
+      {
+        "name": "Zoho Analytics",
+        "url": "https://docs.composio.dev/toolkits/zoho_analytics",
+        "managed": "yes",
+        "match": "family",
+        "quote": "| [Zoho Analytics](/toolkits/zoho_analytics.md) | `ZOHO_ANALYTICS` | 198 | 0 | OAUTH2 | Yes |"
+      },
+      {
+        "name": "Zoho Bigin",
+        "url": "https://docs.composio.dev/toolkits/zoho_bigin",
+        "managed": "yes",
+        "match": "family",
+        "quote": "| [Zoho Bigin](/toolkits/zoho_bigin.md) | `ZOHO_BIGIN` | 54 | 0 | OAUTH2 | Yes |"
+      },
+      {
+        "name": "Zoho Billing",
+        "url": "https://docs.composio.dev/toolkits/zoho_billing",
+        "managed": "yes",
+        "match": "family",
+        "quote": "| [Zoho Billing](/toolkits/zoho_billing.md) | `ZOHO_BILLING` | 232 | 0 | OAUTH2 | Yes |"
+      },
+      {
+        "name": "Zoho Bookings",
+        "url": "https://docs.composio.dev/toolkits/zoho_bookings",
+        "managed": "yes",
+        "match": "family",
+        "quote": "| [Zoho Bookings](/toolkits/zoho_bookings.md) | `ZOHO_BOOKINGS` | 27 | 0 | OAUTH2 | Yes |"
+      },
+      {
+        "name": "Zoho Books",
+        "url": "https://docs.composio.dev/toolkits/zoho_books",
+        "managed": "yes",
+        "match": "family",
+        "quote": "| [Zoho Books](/toolkits/zoho_books.md) | `ZOHO_BOOKS` | 337 | 0 | OAUTH2 | Yes |"
+      },
+      {
+        "name": "Zoho BugTracker",
+        "url": "https://docs.composio.dev/toolkits/zoho_bugtracker",
+        "managed": "yes",
+        "match": "family",
+        "quote": "| [Zoho BugTracker](/toolkits/zoho_bugtracker.md) | `ZOHO_BUGTRACKER` | 76 | 0 | OAUTH2 | Yes |"
+      },
+      {
+        "name": "Zoho Calendar",
+        "url": "https://docs.composio.dev/toolkits/zoho_calendar",
+        "managed": "yes",
+        "match": "family",
+        "quote": "| [Zoho Calendar](/toolkits/zoho_calendar.md) | `ZOHO_CALENDAR` | 57 | 0 | OAUTH2 | Yes |"
+      },
+      {
+        "name": "Zoho Campaigns",
+        "url": "https://docs.composio.dev/toolkits/zoho_campaigns",
+        "managed": "yes",
+        "match": "family",
+        "quote": "| [Zoho Campaigns](/toolkits/zoho_campaigns.md) | `ZOHO_CAMPAIGNS` | 39 | 0 | OAUTH2 | Yes |"
+      },
+      {
+        "name": "Zoho Cliq",
+        "url": "https://docs.composio.dev/toolkits/zoho_cliq",
+        "managed": "yes",
+        "match": "family",
+        "quote": "| [Zoho Cliq](/toolkits/zoho_cliq.md) | `ZOHO_CLIQ` | 162 | 0 | OAUTH2 | Yes |"
+      },
+      {
+        "name": "Zoho Creator",
+        "url": "https://docs.composio.dev/toolkits/zoho_creator",
+        "managed": "yes",
+        "match": "family",
+        "quote": "| [Zoho Creator](/toolkits/zoho_creator.md) | `ZOHO_CREATOR` | 25 | 0 | OAUTH2 | Yes |"
+      },
+      {
+        "name": "Zoho Desk",
+        "url": "https://docs.composio.dev/toolkits/zoho_desk",
+        "managed": "yes",
+        "match": "family",
+        "quote": "| [Zoho Desk](/toolkits/zoho_desk.md) | `ZOHO_DESK` | 53 | 0 | OAUTH2 | Yes |"
+      },
+      {
+        "name": "Zoho Expense",
+        "url": "https://docs.composio.dev/toolkits/zoho_expense",
+        "managed": "yes",
+        "match": "family",
+        "quote": "| [Zoho Expense](/toolkits/zoho_expense.md) | `ZOHO_EXPENSE` | 147 | 0 | OAUTH2 | Yes |"
+      },
+      {
+        "name": "Zoho Forms",
+        "url": "https://docs.composio.dev/toolkits/zoho_forms",
+        "managed": "yes",
+        "match": "family",
+        "quote": "| [Zoho Forms](/toolkits/zoho_forms.md) | `ZOHO_FORMS` | 11 | 0 | OAUTH2 | Yes |"
+      },
+      {
+        "name": "Zoho FSM",
+        "url": "https://docs.composio.dev/toolkits/zoho_fsm",
+        "managed": "no",
+        "match": "family",
+        "quote": "| [Zoho FSM](/toolkits/zoho_fsm.md) | `ZOHO_FSM` | 180 | 0 | OAUTH2 | No |"
+      },
+      {
+        "name": "Zoho Inventory",
+        "url": "https://docs.composio.dev/toolkits/zoho_inventory",
+        "managed": "yes",
+        "match": "family",
+        "quote": "| [Zoho Inventory](/toolkits/zoho_inventory.md) | `ZOHO_INVENTORY` | 443 | 0 | OAUTH2 | Yes |"
+      },
+      {
+        "name": "Zoho Invoice",
+        "url": "https://docs.composio.dev/toolkits/zoho_invoice",
+        "managed": "yes",
+        "match": "family",
+        "quote": "| [Zoho Invoice](/toolkits/zoho_invoice.md) | `ZOHO_INVOICE` | 144 | 0 | OAUTH2 | Yes |"
+      },
+      {
+        "name": "Zoho Mail",
+        "url": "https://docs.composio.dev/toolkits/zoho_mail",
+        "managed": "yes",
+        "match": "family",
+        "quote": "| [Zoho Mail](/toolkits/zoho_mail.md) | `ZOHO_MAIL` | 51 | 0 | OAUTH2 | Yes |"
+      },
+      {
+        "name": "Zoho Meeting",
+        "url": "https://docs.composio.dev/toolkits/zoho_meeting",
+        "managed": "yes",
+        "match": "family",
+        "quote": "| [Zoho Meeting](/toolkits/zoho_meeting.md) | `ZOHO_MEETING` | 43 | 0 | OAUTH2 | Yes |"
+      },
+      {
+        "name": "Zoho People",
+        "url": "https://docs.composio.dev/toolkits/zoho_people",
+        "managed": "yes",
+        "match": "family",
+        "quote": "| [Zoho People](/toolkits/zoho_people.md) | `ZOHO_PEOPLE` | 160 | 0 | OAUTH2 | Yes |"
+      },
+      {
+        "name": "Zoho Projects",
+        "url": "https://docs.composio.dev/toolkits/zoho_projects",
+        "managed": "yes",
+        "match": "family",
+        "quote": "| [Zoho Projects](/toolkits/zoho_projects.md) | `ZOHO_PROJECTS` | 542 | 0 | OAUTH2 | Yes |"
+      },
+      {
+        "name": "Zoho Recruit",
+        "url": "https://docs.composio.dev/toolkits/zoho_recruit",
+        "managed": "yes",
+        "match": "family",
+        "quote": "| [Zoho Recruit](/toolkits/zoho_recruit.md) | `ZOHO_RECRUIT` | 62 | 0 | OAUTH2 | Yes |"
+      },
+      {
+        "name": "Zoho SalesIQ",
+        "url": "https://docs.composio.dev/toolkits/zoho_salesiq",
+        "managed": "yes",
+        "match": "family",
+        "quote": "| [Zoho SalesIQ](/toolkits/zoho_salesiq.md) | `ZOHO_SALESIQ` | 244 | 0 | OAUTH2 | Yes |"
+      },
+      {
+        "name": "Zoho Sheet",
+        "url": "https://docs.composio.dev/toolkits/zoho_sheet",
+        "managed": "yes",
+        "match": "family",
+        "quote": "| [Zoho Sheet](/toolkits/zoho_sheet.md) | `ZOHO_SHEET` | 127 | 0 | OAUTH2 | Yes |"
+      },
+      {
+        "name": "Zoho Sign",
+        "url": "https://docs.composio.dev/toolkits/zoho_sign",
+        "managed": "yes",
+        "match": "family",
+        "quote": "| [Zoho Sign](/toolkits/zoho_sign.md) | `ZOHO_SIGN` | 43 | 0 | OAUTH2 | Yes |"
+      },
+      {
+        "name": "Zoho Survey",
+        "url": "https://docs.composio.dev/toolkits/zoho_survey",
+        "managed": "yes",
+        "match": "family",
+        "quote": "| [Zoho Survey](/toolkits/zoho_survey.md) | `ZOHO_SURVEY` | 2 | 0 | OAUTH2 | Yes |"
+      },
+      {
+        "name": "Zoho WorkDrive",
+        "url": "https://docs.composio.dev/toolkits/zoho_work_drive",
+        "managed": "yes",
+        "match": "family",
+        "quote": "| [Zoho WorkDrive](/toolkits/zoho_work_drive.md) | `ZOHO_WORK_DRIVE` | 220 | 0 | OAUTH2 | Yes |"
+      }
+    ]
+  },
+  "prerequisites": [
+    {
+      "text": "For a server-based app, have a client name, homepage URL and redirect URI ready. Dummy values are accepted if you do not have a domain and redirect URL yet.",
+      "evidence": {
+        "label": "official",
+        "support": [
+          {
+            "sourceId": "p1",
+            "quote": "| Server-based Application      | Client Name, Homepage URL, Authorized Redirect URIs                    |"
+          },
+          {
+            "sourceId": "p6",
+            "quote": "If you don't have a domain name and a redirect URL, you can use dummy values in their place and register your client."
+          },
+          {
+            "sourceId": "p8",
+            "quote": "If you don't have a domain name and redirect URL, you can use dummy values in their place and register your client"
+          }
+        ],
+        "note": null
+      }
+    },
+    {
+      "text": "If you plan to share a private extension by installation URL, note that these URLs are supported only in Zoho CRM Enterprise edition and above.",
+      "evidence": {
+        "label": "official",
+        "support": [
+          {
+            "sourceId": "p2",
+            "quote": "Private installation URLs for extensions are supported only in Zoho CRM Enterprise edition and above."
+          }
+        ],
+        "note": null
+      }
+    }
+  ],
+  "readyToUse": {
+    "status": "not_confirmed",
+    "note": "The pages we read did not confirm a manifest or pre-filled link we could prepare."
+  },
+  "steps": [
+    {
+      "id": "choose-the-client-type",
+      "title": "Choose the client type",
+      "description": "Use Server-based if multiple Zoho accounts will authorize your app through a web UI and backend. Use Self Client for backend-only scripts that need no user interaction. PKCE is required for mobile-based apps and recommended for server-based apps.",
+      "products": [
+        "Zoho Accounts",
+        "Zoho Connect",
+        "Zoho Mail",
+        "Zoho People"
+      ],
+      "stage": "test_app",
+      "effort": {
+        "minMinutes": 5,
+        "maxMinutes": 15,
+        "assumption": "You already know who will use the app."
+      },
+      "responsibility": {
+        "developer": "Decide who will use the app and pick the client type.",
+        "agent": "Compare your architecture with the client types and recommend one."
+      },
+      "values": [],
+      "claims": [
+        {
+          "text": "Server-based applications are intended for use by multiple Zoho accounts, with a dedicated backend server and web UI to handle authorization and business logic.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p6",
+                "quote": "Applications intended for use by multiple Zoho accounts, with a dedicated backend server and web UI to handle authorization and business logic."
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "The Self Client type is for applications without a redirect URL or web UI that operate solely in the backend without user interaction.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p6",
+                "quote": "Applications without a redirect URL or web UI, operating solely in the backend without user interaction."
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "Server-based applications are chosen when the application is used by multiple users and needs user intervention during authorization; they must use redirection-based code generation.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p8",
+                "quote": "Server-based applications are chosen when your application is used by multiple users and requires user intervention during authorization. For this client type, you must use redirection-based code generation."
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "The Self Client type is for personal scripts and automation tools accessing your own Zoho Calendar account, with no user-facing consent screen.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p1",
+                "quote": "For personal scripts and automation tools accessing your own Zoho Calendar account. No user-facing consent screen is involved."
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "PKCE is optional for server-based apps but recommended; it is required for mobile-based apps.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p7",
+                "quote": "For server-based apps, you can optionally use the authorization code flow with the Proof Key for Code Exchange (PKCE) extension for added security. It is required for mobile-based apps, but recommended for server-based apps as well."
+              }
+            ],
+            "note": null
+          }
+        }
+      ],
+      "testingStatus": {
+        "status": "documentation_only"
+      }
+    },
+    {
+      "id": "register-the-client-in-the-api-console",
+      "title": "Register the client in the API Console",
+      "description": "Open the API Console, select the client type and click CREATE NOW. If you already have an application, click ADD CLIENT. For a server-based app, enter the client name, homepage URL and redirect URIs. You can add several redirect URIs. The client name may not contain special characters other than _ and &.",
+      "products": [
+        "Zoho Connect",
+        "Zoho Mail",
+        "Zoho People"
+      ],
+      "stage": "test_app",
+      "access": "self_serve",
+      "effort": {
+        "minMinutes": 5,
+        "maxMinutes": 15,
+        "assumption": "You have a Zoho account and your URLs are decided."
+      },
+      "responsibility": {
+        "developer": "Sign in and create the client.",
+        "agent": "Prepare the client name, homepage URL and redirect URI."
+      },
+      "values": [
+        {
+          "label": "API Console",
+          "value": "https://api-console.zoho.com/"
+        },
+        {
+          "label": "Redirect URI format",
+          "value": "https://www.your-domain.com/callback"
+        }
+      ],
+      "claims": [
+        {
+          "text": "Before making any API calls, register your application in the Zoho API Console (https://api-console.zoho.com/) to get the credentials the app uses to identify itself.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p1",
+                "quote": "Before making any API calls, register your application in the Zoho API Console. This one-time setup provides the credentials your app uses to identify itself to the Zoho Authorization Server."
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "In the API Console, hover over and select your client type and click CREATE NOW; if you already added an application, click ADD CLIENT in the top-right corner.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p1",
+                "quote": "Hover over and select your client type, then click CREATE NOW. If you have already added an application, click ADD CLIENT in the top-right corner."
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "A Server-based Application registration requires Client Name, Homepage URL and Authorized Redirect URIs.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p1",
+                "quote": "| Server-based Application      | Client Name, Homepage URL, Authorized Redirect URIs                    |"
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "The Authorized Redirect URI is where Zoho Accounts sends the authorization code or access token; the page says it should begin with https:// or https://, and multiple redirect URIs can be added.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p1",
+                "quote": "The URI should begin with https:// or https://. You can add multiple redirect URIs by clicking [plus]."
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "A valid redirect URI is specified in the format \"https://www.your-domain.com/callback\".",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p6",
+                "quote": "The redirect URI is incorrect. Specify a valid redirect URI in the format \"https://www.your-domain.com/callback\"."
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "The client name must not contain any special characters except \"_\" and \"&\".",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p6",
+                "quote": "The client name must not contain any special characters except \"_\" and \"&\"."
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "Registration asks for Client Name, Homepage URL and Authorized Redirect URIs, the last being a valid URL of your application to which Zoho Accounts redirects with a grant token (code).",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p8",
+                "quote": "Client Name: The name of your application you want to register with Zoho. - Homepage URL: The URL of your web page. - Authorized Redirect URIs: A valid URL of your application to which Zoho Accounts redirects you"
+              }
+            ],
+            "note": null
+          }
+        }
+      ],
+      "testingStatus": {
+        "status": "documentation_only"
+      }
+    },
+    {
+      "id": "store-the-client-credentials",
+      "title": "Store the client credentials",
+      "description": "Copy the Client ID and Client Secret from the Client Secret tab. Keep the secret out of client-side code and public repositories.",
+      "products": [
+        "Zoho Connect",
+        "Zoho Mail"
+      ],
+      "stage": "test_app",
+      "effort": {
+        "minMinutes": 5,
+        "maxMinutes": 10,
+        "assumption": "You have a secret store or environment configuration."
+      },
+      "responsibility": {
+        "developer": "Copy the credentials into your secret store.",
+        "agent": "Set up configuration that reads the credentials from environment variables, and check that no secret is committed."
+      },
+      "values": [],
+      "claims": [
+        {
+          "text": "Registration issues a Client ID and Client Secret; the secret must be stored securely and not exposed in client-side applications or public repositories.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p1",
+                "quote": "Client Secret - Confidential key used alongside the Client ID to authenticate your application's token requests. Store it securely and do not expose it in client-side applications or public repositories."
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "You receive client credentials such as Client ID and Client Secret in the Client Secret tab.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p6",
+                "quote": "You will receive the client credentials such as Client ID and Client Secret in the Client Secret tab."
+              }
+            ],
+            "note": null
+          }
+        }
+      ],
+      "testingStatus": {
+        "status": "documentation_only"
+      }
+    },
+    {
+      "id": "build-the-authorization-request",
+      "title": "Build the authorization request",
+      "description": "Send the user to the authorization endpoint with comma-separated scopes in the form Servicename.scopename.Operation. Add access_type=offline to get a refresh token. The default, online, returns only an access token.",
+      "products": [
+        "Zoho Accounts",
+        "Zoho Mail",
+        "Zoho People"
+      ],
+      "stage": "test_app",
+      "effort": {
+        "minMinutes": 15,
+        "maxMinutes": 45,
+        "assumption": "A coding agent writes the code and you test consent once."
+      },
+      "responsibility": {
+        "developer": "Choose the scopes and grant consent in a test run.",
+        "agent": "Write the authorization redirect and callback handler."
+      },
+      "values": [
+        {
+          "label": "Authorization URL (as shown for Zoho Mail)",
+          "value": "https://accounts.zoho.com/oauth/v2/auth"
+        },
+        {
+          "label": "Offline access parameter",
+          "value": "access_type=offline"
+        },
+        {
+          "label": "Example scopes",
+          "value": "ZohoMail.accounts.READ,ZohoMail.folders.UPDATE"
+        }
+      ],
+      "claims": [
+        {
+          "text": "Scopes use the syntax Servicename.scopename.Operation (for example ZohoMail.accounts.READ,ZohoMail.folders.UPDATE) and are separated by commas.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p1",
+                "quote": "Syntax: Servicename.scopename.Operation Example: ZohoMail.accounts.READ,ZohoMail.folders.UPDATE | Specifies the scope allowed for the client application. Has to be separated by commas."
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "Setting access_type to \"offline\" provides an access token and a refresh token; \"online\" (the default) provides only an access token.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p1",
+                "quote": "Specifies whether a refresh token is required. \"online\" provides an access token only; \"offline\" provides both an access token and a refresh token."
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "Make a GET request to oauth/v2/auth with the required scopes; the end user is shown the requested permissions, and on grant an authorization code is returned to the redirection URL.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p7",
+                "quote": "Make a GET request to the endpoint oauth/v2/auth mentioning the required scopes. The end user will be displayed the permissions you're requesting. If the user grants access, an authorization code will be returned to the redirection URL."
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "Multiple scopes are given as comma separated values, for example ZOHOPEOPLE.forms.ALL, ZOHOPEOPLE.attendance.CREATE.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p8",
+                "quote": "so the value for multiple scope parameter can be given as below: scopes = ZOHOPEOPLE.forms.ALL, ZOHOPEOPLE.attendance.CREATE"
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "The authorization address shown for Zoho Mail is https://accounts.zoho.com/oauth/v2/auth.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p1",
+                "quote": "https://accounts.zoho.com/oauth/v2/auth?client_id={client_id}&response_type=code&redirect_uri={redirect_uri}&scope={scope}&access_type={offline or online}"
+              }
+            ],
+            "note": null
+          }
+        }
+      ],
+      "testingStatus": {
+        "status": "documentation_only"
+      }
+    },
+    {
+      "id": "exchange-the-code-and-refresh-tokens",
+      "title": "Exchange the code and refresh tokens",
+      "description": "POST the authorization code to the token endpoint within 2 minutes. Access tokens last 1 hour and are renewed with the refresh token. Zoho People's guide allows only 20 refresh tokens per user, so store and reuse them. Use the same data center domain for grant, access and refresh tokens unless Multi-DC is enabled.",
+      "products": [
+        "Zoho Accounts",
+        "Zoho People"
+      ],
+      "stage": "test_app",
+      "effort": {
+        "minMinutes": 15,
+        "maxMinutes": 45,
+        "assumption": "A coding agent writes the code and you run one end-to-end test."
+      },
+      "responsibility": {
+        "developer": "Run the flow with a test account.",
+        "agent": "Write the token exchange, secure storage and refresh logic."
+      },
+      "values": [
+        {
+          "label": "Token URL",
+          "value": "{Accounts_URL}/oauth/v2/token"
+        }
+      ],
+      "claims": [
+        {
+          "text": "The authorization code is valid for 2 minutes.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p7",
+                "quote": "If the user grants access, an authorization code will be returned to the redirection URL. This code will be valid for 2 minutes."
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "A POST to oauth/v2/token with the authorization code returns an access token, valid for 1 hour, and an optional refresh token.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p7",
+                "quote": "The authorization server will return an access token and an optional refresh token. This access token will be valid for 1 hour."
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "Grant, access and refresh tokens must be generated from the same domain (for example, not registering in US and generating tokens from EU), unless Multi-DC is enabled for your client.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p8",
+                "quote": "Ensure that you generate the grant, access, and refresh tokens from the same domain using the same domain URL or Enable Multi-DC for your client to generate tokens from any domain."
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "Only 20 refresh tokens are allowed per user.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p8",
+                "quote": "Note: Only 20 refresh tokens are allowed per user."
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "The token exchange is a POST to {Accounts_URL}/oauth/v2/token, where {Accounts_URL} is your domain-specific Zoho accounts URL.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p8",
+                "quote": "Replace {Accounts_URL} with your domain-specific Zoho accounts URL when you make the request.\n{Accounts_URL}/oauth/v2/token"
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "Access tokens expire an hour after generation and are renewed by a POST request using the refresh token on your domain-specific Zoho Accounts URL.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p8",
+                "quote": "Access tokens expire after an hour of generation. To generate a new access token, use the refresh token you generated earlier."
+              },
+              {
+                "sourceId": "p8",
+                "quote": "You must use your domain-specific Zoho Accounts URL to refresh your access token."
+              }
+            ],
+            "note": null
+          }
+        }
+      ],
+      "testingStatus": {
+        "status": "documentation_only"
+      }
+    },
+    {
+      "id": "support-users-in-other-data-centers",
+      "title": "Support users in other data centers",
+      "description": "Enable Multi-DC support if users outside your app's data center will connect. Use the API endpoint that matches each user's data center. By default, each data center has its own client secret. You can choose to use the same secret for all of them.",
+      "products": [
+        "Zoho Accounts",
+        "Zoho People"
+      ],
+      "stage": "public_launch",
+      "effort": {
+        "minMinutes": 20,
+        "maxMinutes": 90,
+        "assumption": "Your code needs per-region endpoints and secrets added."
+      },
+      "responsibility": {
+        "developer": "Enable Multi-DC for the client and choose one shared secret or one per data center, then store what you use.",
+        "agent": "Add per-data-center endpoint selection, and secret selection if you keep separate secrets."
+      },
+      "values": [],
+      "claims": [
+        {
+          "text": "If your app is registered in one data center (DC), you need to enable multi DC support to access data of users in other DCs.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p7",
+                "quote": "If your app is registered in the a certain DC, to access the data of the users in other DCs, then you need to enable multi DC support for your app."
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "After enabling multi DC support, you have to change the endpoint URL in API calls depending on the user's DC.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p7",
+                "quote": "After you enable this support, when you make API calls, you will have to change your endpoint URL depending on the user's DC."
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "Grant, access and refresh tokens must be generated from the same domain (for example, not registering in US and generating tokens from EU), unless Multi-DC is enabled for your client.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p8",
+                "quote": "Ensure that you generate the grant, access, and refresh tokens from the same domain using the same domain URL or Enable Multi-DC for your client to generate tokens from any domain."
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "With Multi-DC enabled, each DC has its own client secret by default, and the right one for that DC must be passed.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p8",
+                "quote": "You have passed the wrong client secret when multi-DC is enabled. Each DC holds a unique client secret. Ensure to pass the right client secret for that DC."
+              },
+              {
+                "sourceId": "p9",
+                "quote": "By default, each enabled DC will have a unique client secret. Click SHOW CODE to view and copy the client secret for a particular DC."
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "The client secret can be the same for every data center or different for each one. The client ID is always the same.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p9",
+                "quote": "The Client ID will be common for all DCs, but the Client Secret can be either common to all the DCs or unique for each DC depending on your preference."
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "In the Settings tab, turn on the data centers you need. Each one gets its own secret by default, and SHOW CODE displays it. To share one secret, select \"Use the same OAuth credentials for all data centers\".",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p9",
+                "quote": "Enable the toggle next to the required DCs."
+              },
+              {
+                "sourceId": "p9",
+                "quote": "By default, each enabled DC will have a unique client secret. Click SHOW CODE to view and copy the client secret for a particular DC."
+              },
+              {
+                "sourceId": "p9",
+                "quote": "Select the option Use the same OAuth credentials for all data centers."
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "Zoho lists eight data centers: US, EU, India, Australia, Japan, Canada, Saudi Arabia and the UK.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p9",
+                "quote": "United States (US) https://accounts.zoho.com Europe (EU) https://accounts.zoho.eu India (IN) https://accounts.zoho.in Australia (AU) https://accounts.zoho.com.au Japan (JP) https://accounts.zoho.jp Canada (CA) https://accounts.zohocloud.ca Saudi Arabia (SA) https://accounts.zoho.sa United Kingdom (UK) https://accounts.zoho.uk"
+              }
+            ],
+            "note": null
+          }
+        }
+      ],
+      "testingStatus": {
+        "status": "documentation_only"
+      }
+    },
+    {
+      "id": "publish-and-submit-a-zoho-extension-if-you-ship-on",
+      "title": "Publish and submit a Zoho extension, if you ship one",
+      "description": "This applies only if you ship a Zoho extension. For Zoho CRM, an extension is private at first and reached through an installation URL. To list it, select the Marketplace checkbox when publishing, then complete the emailed form with support details, logo, screenshots and documentation. For Zoho Commerce, its own team reviews the extension first, and you can publish it in the Marketplace once approved. If either is rejected, make the requested changes and submit it again.",
+      "products": [
+        "Zoho CRM",
+        "Zoho Commerce",
+        "Zoho Marketplace"
+      ],
+      "stage": "public_launch",
+      "effort": {
+        "minMinutes": 60,
+        "maxMinutes": 240,
+        "assumption": "The extension is built and tested, but listing materials still need preparing."
+      },
+      "responsibility": {
+        "developer": "Publish the extension, submit the form and respond to review emails.",
+        "agent": "Draft the documentation and check that the extension requests only necessary scopes."
+      },
+      "values": [],
+      "claims": [
+        {
+          "text": "Review checks that, if an extension contains scopes, only those necessary for the connection are used.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p3",
+                "quote": "If an extension contains scopes, check that only the scopes that are necessary for the connection are used."
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "By default, all extensions are private when first published, meaning they are only accessible to a user who has the installation URL.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p2",
+                "quote": "By default, all extensions are private when they are first published. This means they are only accessible if a user has the installation URL."
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "To submit a published extension to Zoho Marketplace, select the checkbox \"List this Extension in the Zoho Extension Marketplace\" and click OK.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p2",
+                "quote": "After you've published your extension, select the checkbox labelled List this Extension in the Zoho Extension Marketplace and click OK."
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "You receive an email with a link to the submission form, where you fill in and upload details such as support extension, logo, screenshots and documentation.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p2",
+                "quote": "You will receive a mail with a link to the submission form. Fill out the submission form and upload all necessary details such as your support extension, logo, screenshots, documentation, etc."
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "Once an extension has been successfully created and tested, it must be published to be listed in the marketplace.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p5",
+                "quote": "your extension, you'll have to publish your extension for it to be listed in the marketplace."
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "When publishing the extension, select the \"List the extension in Zoho Marketplace\" check-box.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p5",
+                "quote": "When you publish your extension, select the List the extension in Zoho Marketplace check-box."
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "After publishing, you receive a mail with a submission form; fill it out and upload details such as the support extension logo, screenshots and support documentation.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p5",
+                "quote": "You will receive a mail with a submission form. Fill out this submission form and upload the necessary details like support extension logo, screenshots, support documentation, etc."
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "If the extension does not meet the expected standard, you get an email with a detailed report of what to change and why, and you can modify it and resubmit for review.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p5",
+                "quote": "we will intimate you through an email with a detailed report on what has to be changed and why. You can make the necessary modifications and submit it again for the review."
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "The Zoho Commerce team reviews an extension against its guidelines. Once approved, it can be published in Zoho Marketplace.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p3",
+                "quote": "When you submit an extension for review, we (The Zoho Commerce team) will check the extension for vulnerabilities and assess compliance with our review guidelines."
+              },
+              {
+                "sourceId": "p3",
+                "quote": "If the extension does not violate our guidelines, it gets approved and you can publish it in Zoho Marketplace."
+              }
+            ],
+            "note": null
+          }
+        }
+      ],
+      "testingStatus": {
+        "status": "documentation_only"
+      }
+    }
+  ],
+  "scopes": [],
+  "verification": [
+    {
+      "condition": "Using a Self Client or your own app only with your own account",
+      "products": [],
+      "audience": "own_use",
+      "required": "unknown",
+      "submission": [],
+      "wait": {
+        "status": "unknown",
+        "evidence": {
+          "label": "unknown",
+          "support": [],
+          "note": "The pages we read describe no review for this case, but do not state that none is needed."
+        }
+      },
+      "evidence": {
+        "label": "unknown",
+        "support": [],
+        "note": "No source we read settles this."
+      }
+    },
+    {
+      "condition": "Standalone server-based OAuth app used by other Zoho accounts",
+      "products": [],
+      "audience": "others",
+      "required": "unknown",
+      "submission": [],
+      "wait": {
+        "status": "unknown",
+        "evidence": {
+          "label": "unknown",
+          "support": [],
+          "note": "The pages we read do not say whether a standalone OAuth app is reviewed."
+        }
+      },
+      "evidence": {
+        "label": "unknown",
+        "support": [],
+        "note": "No source we read settles this."
+      }
+    },
+    {
+      "condition": "Private Zoho CRM extension shared by installation URL",
+      "products": [
+        "Zoho CRM"
+      ],
+      "audience": "others",
+      "required": "unknown",
+      "submission": [],
+      "wait": {
+        "status": "unknown",
+        "evidence": {
+          "label": "unknown",
+          "support": [],
+          "note": "The pages we read describe sharing an installation URL but do not state whether any review applies."
+        }
+      },
+      "evidence": {
+        "label": "unknown",
+        "support": [],
+        "note": "No source we read settles this."
+      }
+    },
+    {
+      "condition": "Zoho CRM extension listed publicly in the Zoho Marketplace",
+      "products": [
+        "Zoho CRM",
+        "Zoho Marketplace"
+      ],
+      "audience": "others",
+      "required": "yes",
+      "submission": [
+        "Submission form",
+        "Support details",
+        "Logo",
+        "Screenshots",
+        "Documentation"
+      ],
+      "wait": {
+        "status": "estimate",
+        "minDays": 1,
+        "maxDays": 2,
+        "evidence": {
+          "label": "official",
+          "support": [
+            {
+              "sourceId": "p2",
+              "quote": "The review process usually takes 24-48 hours. Once it has been approved by the team the Marketplace Status will change to Approved and the extension will be listed in the marketplace."
+            }
+          ],
+          "note": "Zoho CRM extensions: usually 24-48 hours."
+        }
+      },
+      "evidence": {
+        "label": "official",
+        "support": [
+          {
+            "sourceId": "p2",
+            "quote": "you have the option to make it publicly available to all Zoho CRM users by listing it in Zoho Marketplace. However, your extension first has to clear our [review process]"
+          },
+          {
+            "sourceId": "p2",
+            "quote": "After you've published your extension, select the checkbox labelled List this Extension in the Zoho Extension Marketplace and click OK."
+          },
+          {
+            "sourceId": "p2",
+            "quote": "You will receive a mail with a link to the submission form. Fill out the submission form and upload all necessary details such as your support extension, logo, screenshots, documentation, etc."
+          },
+          {
+            "sourceId": "p5",
+            "quote": "You will receive a mail with a submission form. Fill out this submission form and upload the necessary details like support extension logo, screenshots, support documentation, etc."
+          },
+          {
+            "sourceId": "p5",
+            "quote": "Our team checks a range of requirements for your extension, like if it installs and works as expected, has proper documentation, has a fair pricing,etc."
+          },
+          {
+            "sourceId": "p2",
+            "quote": "you have the option to make it publicly available to all Zoho CRM users by listing it in Zoho Marketplace"
+          }
+        ],
+        "note": null
+      }
+    },
+    {
+      "condition": "Zoho Commerce extension submitted for review",
+      "products": [
+        "Zoho Commerce"
+      ],
+      "audience": "others",
+      "required": "yes",
+      "submission": [
+        "Extension submitted for review against the Zoho Commerce review guidelines"
+      ],
+      "wait": {
+        "status": "estimate",
+        "minDays": null,
+        "maxDays": 7,
+        "evidence": {
+          "label": "official",
+          "support": [
+            {
+              "sourceId": "p3",
+              "quote": "The extension will be reviewed within a week from the date you submit it for review."
+            }
+          ],
+          "note": "Zoho Commerce extensions: reviewed within a week from the date of submission."
+        }
+      },
+      "evidence": {
+        "label": "official",
+        "support": [
+          {
+            "sourceId": "p3",
+            "quote": "When you submit an extension for review, we (The Zoho Commerce team) will check the extension for vulnerabilities and assess compliance with our review guidelines."
+          },
+          {
+            "sourceId": "p3",
+            "quote": "If the extension does not violate our guidelines, it gets approved and you can publish it in Zoho Marketplace."
+          },
+          {
+            "sourceId": "p3",
+            "quote": "If the extension violates our guidelines, we will send you an email mentioning the reasons for rejecting the extension and the changes that have to be made in the extension."
+          },
+          {
+            "sourceId": "p3",
+            "quote": "If an extension contains scopes, check that only the scopes that are necessary for the connection are used."
+          }
+        ],
+        "note": null
+      }
+    }
+  ],
+  "blockers": [
+    {
+      "id": "data-center-mismatch",
+      "title": "Data center mismatch",
+      "detail": "Tokens must come from the same data center domain as the registration unless Multi-DC is enabled. With Multi-DC, by default, each data center has its own client secret. You can choose to use the same secret for all of them.",
+      "products": [
+        "Zoho Accounts",
+        "Zoho People"
+      ],
+      "resolution": "Enable Multi-DC and select the endpoint based on the user's data center. Select the secret too, unless you share one.",
+      "evidence": {
+        "label": "official",
+        "support": [
+          {
+            "sourceId": "p7",
+            "quote": "If your app is registered in the a certain DC, to access the data of the users in other DCs, then you need to enable multi DC support for your app."
+          },
+          {
+            "sourceId": "p7",
+            "quote": "After you enable this support, when you make API calls, you will have to change your endpoint URL depending on the user's DC."
+          },
+          {
+            "sourceId": "p8",
+            "quote": "Ensure that you generate the grant, access, and refresh tokens from the same domain using the same domain URL or Enable Multi-DC for your client to generate tokens from any domain."
+          },
+          {
+            "sourceId": "p8",
+            "quote": "You have passed the wrong client secret when multi-DC is enabled. Each DC holds a unique client secret. Ensure to pass the right client secret for that DC."
+          },
+          {
+            "sourceId": "p9",
+            "quote": "The Client ID will be common for all DCs, but the Client Secret can be either common to all the DCs or unique for each DC depending on your preference."
+          }
+        ],
+        "note": null
+      }
+    },
+    {
+      "id": "marketplace-review-rejection",
+      "title": "Marketplace review rejection",
+      "detail": "Zoho Commerce checks that an extension follows its guidelines and uses only the scopes it needs. Zoho Marketplace checks installation, documentation and pricing.",
+      "products": [
+        "Zoho Commerce",
+        "Zoho Marketplace"
+      ],
+      "resolution": "Test installation, trim scopes and complete the documentation before submitting. If rejected, fix the listed issues and resubmit.",
+      "evidence": {
+        "label": "official",
+        "support": [
+          {
+            "sourceId": "p3",
+            "quote": "If the extension violates our guidelines, we will send you an email mentioning the reasons for rejecting the extension and the changes that have to be made in the extension."
+          },
+          {
+            "sourceId": "p3",
+            "quote": "If an extension contains scopes, check that only the scopes that are necessary for the connection are used."
+          },
+          {
+            "sourceId": "p5",
+            "quote": "Our team checks a range of requirements for your extension, like if it installs and works as expected, has proper documentation, has a fair pricing,etc."
+          },
+          {
+            "sourceId": "p5",
+            "quote": "we will intimate you through an email with a detailed report on what has to be changed and why. You can make the necessary modifications and submit it again for the review."
+          }
+        ],
+        "note": null
+      }
+    },
+    {
+      "id": "edition-limit-on-private-extension-links",
+      "title": "Edition limit on private extension links",
+      "detail": "Private installation URLs are supported only in Zoho CRM Enterprise edition and above.",
+      "products": [
+        "Zoho CRM"
+      ],
+      "resolution": "Check your users' CRM edition, or list the extension publicly.",
+      "evidence": {
+        "label": "official",
+        "support": [
+          {
+            "sourceId": "p2",
+            "quote": "Private installation URLs for extensions are supported only in Zoho CRM Enterprise edition and above."
+          },
+          {
+            "sourceId": "p2",
+            "quote": "you have the option to make it publicly available to all Zoho CRM users by listing it in Zoho Marketplace. However, your extension first has to clear our [review process]"
+          }
+        ],
+        "note": null
+      }
+    }
+  ],
+  "sources": [
+    {
+      "id": "p1",
+      "url": "https://www.zoho.com/mail/help/api/using-oauth-2.html",
+      "title": "OAuth 2.0 User Guide | Zoho Mail API",
+      "kind": "official",
+      "retrievedAt": "2026-12-24T12:09:32.000Z"
+    },
+    {
+      "id": "p3",
+      "url": "https://www.zoho.com/commerce/developer/extensions/review-guidelines/",
+      "title": "Review Guidelines | Extensions | Zoho Commerce",
+      "kind": "official",
+      "retrievedAt": "2026-10-29T09:36:11.000Z"
+    },
+    {
+      "id": "p2",
+      "url": "https://www.zoho.com/developer/help/extensions/publish-extension.html",
+      "title": "Publish an extension | Online Help - Zoho Developer",
+      "kind": "official",
+      "retrievedAt": "2026-12-23T10:15:20.000Z"
+    },
+    {
+      "id": "p5",
+      "url": "https://www.zoho.com/developer/help/marketplace/approval-process.html",
+      "title": "Approval Process| Online Help - Zoho Marketplace",
+      "kind": "official",
+      "retrievedAt": "2026-12-17T01:35:17.000Z"
+    },
+    {
+      "id": "p6",
+      "url": "https://www.zoho.com/connect/api/oauth-authentication-registering-a-client.html",
+      "title": "Step 1: Registering a Client",
+      "kind": "official",
+      "retrievedAt": "2026-12-24T13:32:42.000Z"
+    },
+    {
+      "id": "p7",
+      "url": "https://www.zoho.com/accounts/protocol/oauth/web-server-applications.html",
+      "title": "Server-based Application - OAuth | Zoho Accounts",
+      "kind": "official",
+      "retrievedAt": "2026-12-23T17:27:04.000Z"
+    },
+    {
+      "id": "p8",
+      "url": "https://www.zoho.com/people/api/oauth-steps.html",
+      "title": "Steps for generating OAuth Token | OAuth | Access | Zoho People",
+      "kind": "official",
+      "retrievedAt": "2026-12-23T17:32:14.000Z"
+    },
+    {
+      "id": "p9",
+      "url": "https://www.zoho.com/developer/oauth/multi-dc-support.html",
+      "title": "Multi DC Support | OAuth 2.0 - Zoho",
+      "kind": "official",
+      "retrievedAt": "2026-12-24T13:51:53.204Z"
+    }
+  ],
+  "checkRecord": {
+    "checked": [
+      {
+        "statement": "Before making any API calls, register your application in the Zoho API Console (https://api-console.zoho.com/) to get the credentials the app uses to identify itself.",
+        "method": "source",
+        "checkedAt": "2026-12-24T13:36:57.504Z"
+      },
+      {
+        "statement": "In the API Console, hover over and select your client type and click CREATE NOW; if you already added an application, click ADD CLIENT in the top-right corner.",
+        "method": "source",
+        "checkedAt": "2026-12-24T13:36:57.504Z"
+      },
+      {
+        "statement": "A Server-based Application registration requires Client Name, Homepage URL and Authorized Redirect URIs.",
+        "method": "source",
+        "checkedAt": "2026-12-24T13:36:57.504Z"
+      },
+      {
+        "statement": "The Authorized Redirect URI is where Zoho Accounts sends the authorization code or access token; the page says it should begin with https:// or https://, and multiple redirect URIs can be added.",
+        "method": "source",
+        "checkedAt": "2026-12-24T13:36:57.504Z"
+      },
+      {
+        "statement": "Registration issues a Client ID and Client Secret; the secret must be stored securely and not exposed in client-side applications or public repositories.",
+        "method": "source",
+        "checkedAt": "2026-12-24T13:36:57.504Z"
+      },
+      {
+        "statement": "Scopes use the syntax Servicename.scopename.Operation (for example ZohoMail.accounts.READ,ZohoMail.folders.UPDATE) and are separated by commas.",
+        "method": "source",
+        "checkedAt": "2026-12-24T13:36:57.504Z"
+      },
+      {
+        "statement": "The Self Client type is for personal scripts and automation tools accessing your own Zoho Calendar account, with no user-facing consent screen.",
+        "method": "source",
+        "checkedAt": "2026-12-24T13:36:57.504Z"
+      },
+      {
+        "statement": "Setting access_type to \"offline\" provides an access token and a refresh token; \"online\" (the default) provides only an access token.",
+        "method": "source",
+        "checkedAt": "2026-12-24T13:36:57.504Z"
+      },
+      {
+        "statement": "Before publishing an extension in multiple data centers, the code must be made compatible with all DCs.",
+        "method": "source",
+        "checkedAt": "2026-12-24T13:36:57.504Z"
+      },
+      {
+        "statement": "For private publishing in MultiDC, choose Private as Extension Visibility and enable the Multi DC feature on the Publish Details page.",
+        "method": "source",
+        "checkedAt": "2026-12-24T13:36:57.504Z"
+      },
+      {
+        "statement": "With Multi DC enabled for a private extension, an Install URL is provided for each DC chosen from the dropdown list.",
+        "method": "source",
+        "checkedAt": "2026-12-24T13:36:57.504Z"
+      },
+      {
+        "statement": "The private extension's installation link can be copied and shared with peers.",
+        "method": "source",
+        "checkedAt": "2026-12-24T13:36:57.504Z"
+      },
+      {
+        "statement": "For public publishing in MultiDC, choose Public as Extension Visibility on the Publish Details page and enable the multi-DC feature.",
+        "method": "source",
+        "checkedAt": "2026-12-24T13:36:57.504Z"
+      },
+      {
+        "statement": "For public extensions, after review is done, an Installation URL is provided for the corresponding DC as requested.",
+        "method": "source",
+        "checkedAt": "2026-12-24T13:36:57.504Z"
+      },
+      {
+        "statement": "Extensions submitted for review are checked by the Zoho Commerce team for vulnerabilities and compliance with the review guidelines.",
+        "method": "source",
+        "checkedAt": "2026-12-24T13:36:57.504Z"
+      },
+      {
+        "statement": "The extension is reviewed within a week from the date of submission for review.",
+        "method": "source",
+        "checkedAt": "2026-12-24T13:36:57.504Z"
+      },
+      {
+        "statement": "An extension that does not violate the guidelines is approved and can then be published in Zoho Marketplace.",
+        "method": "source",
+        "checkedAt": "2026-12-24T13:36:57.504Z"
+      },
+      {
+        "statement": "If the extension violates the guidelines, Zoho emails the rejection reasons and required changes; you must make the changes and resubmit for review.",
+        "method": "source",
+        "checkedAt": "2026-12-24T13:36:57.504Z"
+      },
+      {
+        "statement": "Review checks that, if an extension contains scopes, only those necessary for the connection are used.",
+        "method": "source",
+        "checkedAt": "2026-12-24T13:36:57.504Z"
+      },
+      {
+        "statement": "For OAuth2 authentication type, the authorize URL field must contain access_type=offline.",
+        "method": "source",
+        "checkedAt": "2026-12-24T13:36:57.504Z"
+      },
+      {
+        "statement": "The connection name must combine the service name and extension name, separated by a hyphen in Pascal case, for example ZohoCommerce-Twilio.",
+        "method": "source",
+        "checkedAt": "2026-12-24T13:36:57.504Z"
+      },
+      {
+        "statement": "If individual users of an organization must connect and authorize the extension's connections, the user access param must be true.",
+        "method": "source",
+        "checkedAt": "2026-12-24T13:36:57.504Z"
+      },
+      {
+        "statement": "By default, all extensions are private when first published, meaning they are only accessible to a user who has the installation URL.",
+        "method": "source",
+        "checkedAt": "2026-12-24T13:36:57.504Z"
+      },
+      {
+        "statement": "Private installation URLs for extensions are supported only in Zoho CRM Enterprise edition and above.",
+        "method": "source",
+        "checkedAt": "2026-12-24T13:36:57.504Z"
+      },
+      {
+        "statement": "An extension can be listed publicly in Zoho Marketplace for all Zoho CRM users, but it first has to clear Zoho's review process.",
+        "method": "source",
+        "checkedAt": "2026-12-24T13:36:57.504Z"
+      },
+      {
+        "statement": "The Marketplace review of an extension usually takes 24-48 hours; once approved, Marketplace Status changes to Approved and the extension is listed.",
+        "method": "source",
+        "checkedAt": "2026-12-24T13:36:57.504Z"
+      },
+      {
+        "statement": "To submit a published extension to Zoho Marketplace, select the checkbox \"List this Extension in the Zoho Extension Marketplace\" and click OK.",
+        "method": "source",
+        "checkedAt": "2026-12-24T13:36:57.504Z"
+      },
+      {
+        "statement": "You receive an email with a link to the submission form, where you fill in and upload details such as support extension, logo, screenshots and documentation.",
+        "method": "source",
+        "checkedAt": "2026-12-24T13:36:57.504Z"
+      },
+      {
+        "statement": "Once an extension has been successfully created and tested, it must be published to be listed in the marketplace.",
+        "method": "source",
+        "checkedAt": "2026-12-24T13:36:57.504Z"
+      },
+      {
+        "statement": "When publishing the extension, select the \"List the extension in Zoho Marketplace\" check-box.",
+        "method": "source",
+        "checkedAt": "2026-12-24T13:36:57.504Z"
+      },
+      {
+        "statement": "After publishing, you receive a mail with a submission form; fill it out and upload details such as the support extension logo, screenshots and support documentation.",
+        "method": "source",
+        "checkedAt": "2026-12-24T13:36:57.504Z"
+      },
+      {
+        "statement": "The review checks a range of requirements, such as whether the extension installs and works as expected, has proper documentation and has fair pricing.",
+        "method": "source",
+        "checkedAt": "2026-12-24T13:36:57.504Z"
+      },
+      {
+        "statement": "After the form is submitted successfully, the marketplace team notifies you by email of the extension's status.",
+        "method": "source",
+        "checkedAt": "2026-12-24T13:36:57.504Z"
+      },
+      {
+        "statement": "If the extension does not meet the expected standard, you get an email with a detailed report of what to change and why, and you can modify it and resubmit for review.",
+        "method": "source",
+        "checkedAt": "2026-12-24T13:36:57.504Z"
+      },
+      {
+        "statement": "Once approved, the extension is listed in the marketplace and you receive an email about it.",
+        "method": "source",
+        "checkedAt": "2026-12-24T13:36:57.504Z"
+      },
+      {
+        "statement": "You need to register your application with Zoho Service before starting authorization or calling the Zoho Service APIs.",
+        "method": "source",
+        "checkedAt": "2026-12-24T13:36:57.504Z"
+      },
+      {
+        "statement": "To register, go to Zoho Developer Console and click GET STARTED.",
+        "method": "source",
+        "checkedAt": "2026-12-24T13:36:57.504Z"
+      },
+      {
+        "statement": "Server-based applications are intended for use by multiple Zoho accounts, with a dedicated backend server and web UI to handle authorization and business logic.",
+        "method": "source",
+        "checkedAt": "2026-12-24T13:36:57.504Z"
+      },
+      {
+        "statement": "The Self Client type is for applications without a redirect URL or web UI that operate solely in the backend without user interaction.",
+        "method": "source",
+        "checkedAt": "2026-12-24T13:36:57.504Z"
+      },
+      {
+        "statement": "If you don't have a domain name and a redirect URL, you can use dummy values and register your client.",
+        "method": "source",
+        "checkedAt": "2026-12-24T13:36:57.504Z"
+      },
+      {
+        "statement": "You receive client credentials such as Client ID and Client Secret in the Client Secret tab.",
+        "method": "source",
+        "checkedAt": "2026-12-24T13:36:57.504Z"
+      },
+      {
+        "statement": "A valid redirect URI is specified in the format \"https://www.your-domain.com/callback\".",
+        "method": "source",
+        "checkedAt": "2026-12-24T13:36:57.504Z"
+      },
+      {
+        "statement": "The client name must not contain any special characters except \"_\" and \"&\".",
+        "method": "source",
+        "checkedAt": "2026-12-24T13:36:57.504Z"
+      },
+      {
+        "statement": "Register your app in the API console as a \"server-based app\"; you will get a client ID and client secret.",
+        "method": "source",
+        "checkedAt": "2026-12-24T13:36:57.504Z"
+      },
+      {
+        "statement": "If your app is registered in one data center (DC), you need to enable multi DC support to access data of users in other DCs.",
+        "method": "source",
+        "checkedAt": "2026-12-24T13:36:57.504Z"
+      },
+      {
+        "statement": "After enabling multi DC support, you have to change the endpoint URL in API calls depending on the user's DC.",
+        "method": "source",
+        "checkedAt": "2026-12-24T13:36:57.504Z"
+      },
+      {
+        "statement": "Make a GET request to oauth/v2/auth with the required scopes; the end user is shown the requested permissions, and on grant an authorization code is returned to the redirection URL.",
+        "method": "source",
+        "checkedAt": "2026-12-24T13:36:57.504Z"
+      },
+      {
+        "statement": "PKCE is optional for server-based apps but recommended; it is required for mobile-based apps.",
+        "method": "source",
+        "checkedAt": "2026-12-24T13:36:57.504Z"
+      },
+      {
+        "statement": "The authorization code is valid for 2 minutes.",
+        "method": "source",
+        "checkedAt": "2026-12-24T13:36:57.504Z"
+      },
+      {
+        "statement": "A POST to oauth/v2/token with the authorization code returns an access token, valid for 1 hour, and an optional refresh token.",
+        "method": "source",
+        "checkedAt": "2026-12-24T13:36:57.504Z"
+      },
+      {
+        "statement": "Before authorization and any Zoho People API calls, you need to register your application with Zoho People, starting at the Zoho Developer Console and choosing a client type.",
+        "method": "source",
+        "checkedAt": "2026-12-24T13:36:57.504Z"
+      },
+      {
+        "statement": "Registration asks for Client Name, Homepage URL and Authorized Redirect URIs, the last being a valid URL of your application to which Zoho Accounts redirects with a grant token (code).",
+        "method": "source",
+        "checkedAt": "2026-12-24T13:36:57.504Z"
+      },
+      {
+        "statement": "If you don't have a domain name and redirect URL, you can use dummy values and register your client.",
+        "method": "source",
+        "checkedAt": "2026-12-24T13:36:57.504Z"
+      },
+      {
+        "statement": "Grant, access and refresh tokens must be generated from the same domain (for example, not registering in US and generating tokens from EU), unless Multi-DC is enabled for your client.",
+        "method": "source",
+        "checkedAt": "2026-12-24T13:36:57.504Z"
+      },
+      {
+        "statement": "With Multi-DC enabled, each DC has its own client secret by default, and the right one for that DC must be passed.",
+        "method": "source",
+        "checkedAt": "2026-12-24T13:36:57.504Z"
+      },
+      {
+        "statement": "Multiple scopes are given as comma separated values, for example ZOHOPEOPLE.forms.ALL, ZOHOPEOPLE.attendance.CREATE.",
+        "method": "source",
+        "checkedAt": "2026-12-24T13:36:57.504Z"
+      },
+      {
+        "statement": "Only 20 refresh tokens are allowed per user.",
+        "method": "source",
+        "checkedAt": "2026-12-24T13:36:57.504Z"
+      },
+      {
+        "statement": "Server-based applications are chosen when the application is used by multiple users and needs user intervention during authorization; they must use redirection-based code generation.",
+        "method": "source",
+        "checkedAt": "2026-12-24T13:36:57.504Z"
+      },
+      {
+        "statement": "The authorization address shown for Zoho Mail is https://accounts.zoho.com/oauth/v2/auth.",
+        "method": "source",
+        "checkedAt": "2026-12-24T13:36:57.504Z"
+      },
+      {
+        "statement": "The token exchange is a POST to {Accounts_URL}/oauth/v2/token, where {Accounts_URL} is your domain-specific Zoho accounts URL.",
+        "method": "source",
+        "checkedAt": "2026-12-24T13:36:57.504Z"
+      },
+      {
+        "statement": "Access tokens expire an hour after generation and are renewed by a POST request using the refresh token on your domain-specific Zoho Accounts URL.",
+        "method": "source",
+        "checkedAt": "2026-12-24T13:36:57.504Z"
+      },
+      {
+        "statement": "The client secret can be the same for every data center or different for each one. The client ID is always the same.",
+        "method": "source",
+        "checkedAt": "2026-12-24T13:51:53.204Z"
+      },
+      {
+        "statement": "In the Settings tab, turn on the data centers you need. Each one gets its own secret by default, and SHOW CODE displays it. To share one secret, select \"Use the same OAuth credentials for all data centers\".",
+        "method": "source",
+        "checkedAt": "2026-12-24T13:51:53.204Z"
+      },
+      {
+        "statement": "Zoho lists eight data centers: US, EU, India, Australia, Japan, Canada, Saudi Arabia and the UK.",
+        "method": "source",
+        "checkedAt": "2026-12-24T13:51:53.204Z"
+      },
+      {
+        "statement": "The Zoho Commerce team reviews an extension against its guidelines. Once approved, it can be published in Zoho Marketplace.",
+        "method": "source",
+        "checkedAt": "2026-12-24T13:57:52.209Z"
+      }
+    ],
+    "corrected": [
+      {
+        "before": "The Self Client type is for personal scripts and automation tools accessing your own account, with no user-facing consent screen.",
+        "after": "The Self Client type is for personal scripts and automation tools accessing your own Zoho Calendar account, with no user-facing consent screen.",
+        "reason": "Source specifies your own Zoho Calendar account, not any account."
+      },
+      {
+        "before": "To register, go to Zoho Developer Console (https://api-console.zoho.com/) and click GET STARTED.",
+        "after": "To register, go to Zoho Developer Console and click GET STARTED.",
+        "reason": "The quotes we used give no URL for the Developer Console."
+      },
+      {
+        "before": "Before authorization and any Zoho People API calls, you need to register your application with Zoho People, starting at the Zoho Developer Console (https://api-console.zoho.com/) and choosing a client type.",
+        "after": "Before authorization and any Zoho People API calls, you need to register your application with Zoho People, starting at the Zoho Developer Console and choosing a client type.",
+        "reason": "The quotes we used give no URL for the Developer Console."
+      },
+      {
+        "before": "Send the user to the authorization endpoint with comma-separated scopes in the form Servicename.scopename.Operation. Add access_type=offline to get a refresh token. The default, online, returns only an access token. Request only the scopes you need.",
+        "after": "Send the user to the authorization endpoint with comma-separated scopes in the form Servicename.scopename.Operation. Add access_type=offline to get a refresh token. The default, online, returns only an access token.",
+        "reason": "The quotes we used do not advise requesting only the scopes you need."
+      },
+      {
+        "before": "Each data center has its own client secret.",
+        "after": "By default, each data center has its own client secret. You can choose to use the same secret for all of them.",
+        "reason": "Zoho's data center page also offers a shared secret. Our research had not read that page.",
+        "foundBy": "human_review"
+      },
+      {
+        "before": "Steps, approval routes, waits and blockers did not say which Zoho product they apply to.",
+        "after": "Each one now names the product whose pages it comes from, or says it is not specific to one.",
+        "reason": "Zoho has many products, and the run mixed their rules together.",
+        "foundBy": "human_review"
+      },
+      {
+        "before": "Private extension shared by installation URL",
+        "after": "Private Zoho CRM extension shared by installation URL",
+        "reason": "Zoho supports these links only in Zoho CRM.",
+        "foundBy": "human_review"
+      },
+      {
+        "before": "Extension listed publicly in the Zoho Marketplace",
+        "after": "Zoho CRM extension listed publicly in the Zoho Marketplace",
+        "reason": "The review time comes from Zoho's page about listing Zoho CRM extensions.",
+        "foundBy": "human_review"
+      },
+      {
+        "before": "Marketplace review usually takes 24-48 hours.",
+        "after": "Zoho CRM extensions: usually 24-48 hours.",
+        "reason": "The first wording sounded as if it covered extensions for every Zoho product.",
+        "foundBy": "human_review"
+      },
+      {
+        "before": "Reviewed within a week from the date of submission.",
+        "after": "Zoho Commerce extensions: reviewed within a week from the date of submission.",
+        "reason": "This time applies only to Zoho Commerce, whose own team does the review.",
+        "foundBy": "human_review"
+      },
+      {
+        "before": "POST the authorization code to the token endpoint within 2 minutes. Access tokens last 1 hour and are renewed with the refresh token. Only 20 refresh tokens are allowed per user, so store and reuse them. Use the same data center domain for grant, access and refresh tokens unless Multi-DC is enabled.",
+        "after": "POST the authorization code to the token endpoint within 2 minutes. Access tokens last 1 hour and are renewed with the refresh token. Zoho People's guide allows only 20 refresh tokens per user, so store and reuse them. Use the same data center domain for grant, access and refresh tokens unless Multi-DC is enabled.",
+        "reason": "The limit of 20 is on Zoho People's page. We did not confirm it for other products.",
+        "foundBy": "human_review"
+      },
+      {
+        "before": "This applies to Zoho extensions. They are private by default and reachable through an installation URL. To list one, select the Marketplace checkbox when publishing. Then complete the emailed submission form with support details, logo, screenshots and documentation. If it is rejected, make the requested changes and resubmit.",
+        "after": "This applies only if you ship a Zoho extension. For Zoho CRM, an extension is private at first and reached through an installation URL. To list it, select the Marketplace checkbox when publishing, then complete the emailed form with support details, logo, screenshots and documentation. For Zoho Commerce, its own team reviews the extension first, and you can publish it in the Marketplace once approved. If either is rejected, make the requested changes and submit it again.",
+        "reason": "Zoho CRM and Zoho Commerce have different review processes. The first wording merged them.",
+        "foundBy": "human_review"
+      },
+      {
+        "before": "A public extension is checked for guideline compliance, including that it uses only necessary scopes. Marketplace review also covers installation, documentation and pricing.",
+        "after": "Zoho Commerce checks that an extension follows its guidelines and uses only the scopes it needs. Zoho Marketplace checks installation, documentation and pricing.",
+        "reason": "The first wording merged two reviews run by different Zoho teams.",
+        "foundBy": "human_review"
+      },
+      {
+        "before": "You register a client in the Zoho API Console, then use the OAuth authorization code flow, or a Self Client for backend access to your own account. Zoho uses separate data centers, so users outside your app's data center need Multi-DC support. The review steps found here apply to Zoho extensions and Marketplace listings. The claims do not say whether a standalone OAuth app needs approval.",
+        "after": "You register a client in the Zoho API Console, then use the OAuth authorization code flow, or a Self Client for backend access to your own account. Zoho uses separate data centers, so users outside your app's data center need Multi-DC support. The review times we found are for Zoho CRM and Zoho Commerce extensions only. The pages we read do not say whether a standalone OAuth app needs approval.",
+        "reason": "It now names the products the review times apply to, and avoids our internal wording.",
+        "foundBy": "human_review"
+      },
+      {
+        "before": "Some waiting notes and reasons began \"The claims do not say\" or \"The evidence does not\".",
+        "after": "They now say \"The pages we read\" or \"The quotes we used\".",
+        "reason": "The first wording was our internal language.",
+        "foundBy": "human_review"
+      }
+    ],
+    "unverified": [
+      {
+        "statement": "What does a developer need before starting, such as an account, plan or business documents?",
+        "reason": "We looked again through the 8 saved pages and found no answer.",
+        "affects": "prerequisite"
+      },
+      {
+        "statement": "Is the provider's approval needed before other people can connect? Answer for each kind of distribution, including unlisted and custom.",
+        "reason": "We looked again through the 8 saved pages and found no answer.",
+        "affects": "approval"
+      },
+      {
+        "statement": "Is approval needed when the developer uses the app only on their own account or organization?",
+        "reason": "We looked again through the 8 saved pages and found no answer."
+      },
+      {
+        "statement": "How long does approval take?",
+        "reason": "We looked again through the 8 saved pages and found no answer."
+      },
+      {
+        "statement": "How does a developer request restricted scopes or sensitive data?",
+        "reason": "We looked again through the 8 saved pages and found no answer."
+      },
+      {
+        "statement": "Must redirect addresses use HTTPS, and is localhost allowed?",
+        "reason": "We looked again through the 8 saved pages and found no answer."
+      },
+      {
+        "statement": "Is there a fee for access, approval or launch, and how much is it?",
+        "reason": "We looked again through the 8 saved pages and found no answer."
+      },
+      {
+        "statement": "Does the provider support an app manifest or a pre-filled link, and what is its format?",
+        "reason": "We looked again through the 8 saved pages and found no answer."
+      },
+      {
+        "statement": "How long do refresh tokens last, and what happens when a user goes over the limit of 20?",
+        "reason": "We looked again through the 8 saved pages and found no answer."
+      },
+      {
+        "statement": "How long Marketplace review takes for extensions to products other than Zoho CRM and Zoho Commerce.",
+        "reason": "The pages we read give a time only for those two."
+      }
+    ]
+  }
+}

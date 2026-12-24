@@ -187,13 +187,16 @@ for (const s of scenarios) {
   const draft: Draft = {
     ...old,
     newQuestions: [],
+    blockers: old.blockers.map((b) => ({ ...b, products: [] })),
     steps: old.steps.map((step, i) => ({
       ...step,
+      products: [],
       stage: i >= s.launchFrom ? "public_launch" : "test_app",
       access: i === s.accessStep ? "self_serve" : null,
     })),
     verification: old.verification.map((v) => ({
       ...v,
+      products: [],
       audience: v.condition.startsWith("Use only") ? "own_use" : "others",
     })),
   };

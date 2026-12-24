@@ -863,6 +863,7 @@ Evidence rules
 - "openQuestions" are already recorded as unknown. Do not repeat them. If the claims leave something else open that a developer would ask, add it to newQuestions as one plain question, with the number of the step it belongs to, counting from 0. At most 4.
 - A claim with "inferred" is our reading of the page, not the provider's statement. Use it, but do not present it as something the provider says.
 - Community claims are developer reports, not provider rules.
+- Readers never see the claims. In your text, write "the pages we read", never "the claims" or "the evidence".
 
 Content
 - Steps: the order a developer works in, 4 to 8 of them. minMinutes and maxMinutes are your estimate of hands-on time, never waiting time.
@@ -871,6 +872,7 @@ Content
 - "developer" is what the person must do themselves: sign in, accept terms, make decisions, submit. "agent" is what a coding agent could do from outside the portal: draft text, prepare a manifest, check a configuration. Use null for no role.
 - values: exact strings from the claims that are worth copying. Mark parts to replace like YOUR_DOMAIN.
 - verification: one entry for each situation that changes the answer, such as own use compared with public distribution. audience is "own_use" only when the app is used solely on the developer's own account or organization, otherwise "others". In wait, use "estimate" only if a claim gives a time: maxDays is the total of the published maximums converted to calendar days, minDays is null unless a minimum is published, and note gives the published times in the provider's own units, stage by stage, and nothing else. Use "not_published" if review exists but no claim gives a time; "not_required" if a claim says there is no review; otherwise "unknown", with the reason in note.
+- products, on steps, verification and blockers: if the pages cover several of the provider's products, list the ones the item applies to, named exactly as its cited pages name them. Use [] if the cited pages are about the provider as a whole, or if it has only one product. A rule, limit or waiting time from one product's page applies to that product only: name the product in the text as well, and give products with different reviews separate verification entries.
 - blockers: what is most likely to stop or delay the developer, main one first.
 - readyToUse: only if a claim confirms the provider supports an app manifest or pre-filled link. For a manifest, value is valid JSON using only fields that claims confirm. Otherwise leave it empty.
 - agentSummary and developerSummary: one sentence each, starting with a verb such as "Drafts" or "Signs in".
@@ -879,7 +881,7 @@ Style: plain, direct and specific. Short sentences. No marketing language.`,
     prompt: JSON.stringify(
       {
         provider: { name: provider.name, website: provider.website },
-        pages: pages.map(({ url, title, kind }) => ({ url, title, kind })),
+        pages: pages.map(({ id, url, title, kind }) => ({ id, url, title, kind })),
         links: shortLinks(provider, pages),
         openQuestions: open.map((q) => q.text),
         claims: kept.map(({ id, topic, text, pageId, inferred }) => ({
@@ -887,6 +889,7 @@ Style: plain, direct and specific. Short sentences. No marketing language.`,
           topic,
           text,
           inferred,
+          page: pageId,
           source: kind.get(pageId),
         })),
       },
