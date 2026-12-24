@@ -1,5 +1,5 @@
 import { EvidenceLabel } from "@/components/ui/evidence-label";
-import { approvalAnswer, formatDate, formatEffort, totalEffort } from "@/lib/format";
+import { approvalAnswer, formatDate, formatEffort, stageEffort } from "@/lib/format";
 import type { Guide } from "@/types/guide";
 import { GuideSection, Row } from "./guide-section";
 import { RouteWarning } from "./route-warning";
@@ -8,13 +8,26 @@ import { WaitTime } from "./wait-time";
 const link = "break-all text-accent underline underline-offset-4";
 
 export function GuideOverview({ guide }: { guide: Guide }) {
-  const effort = totalEffort(guide.steps);
+  const testApp = stageEffort(guide.steps, "test_app");
+  const launch = stageEffort(guide.steps, "public_launch");
   const reviewed = guide.verification.find((v) => v.required === "yes");
   const tried = guide.steps.filter((s) => s.testingStatus.status === "attempted");
 
   return (
     <GuideSection id="overview" title="Overview">
       <dl className="divide-y divide-border border-y border-border">
+        <Row term="Time to a working test app">
+          {testApp ? formatEffort(testApp) : "Unknown"}
+          {testApp && <p className="text-sm text-muted">Our estimate</p>}
+        </Row>
+        <Row term="Extra time to prepare for public launch">
+          {launch ? formatEffort(launch) : "Unknown"}
+          {launch && (
+            <p className="text-sm text-muted">
+              Our estimate. Waiting for approval is not included.
+            </p>
+          )}
+        </Row>
         <Row term="Own OAuth app?">
           {guide.ownApp?.answer ?? "Unknown"}{" "}
           <a href="#own-app" className={link}>
@@ -42,17 +55,17 @@ export function GuideOverview({ guide }: { guide: Guide }) {
             <>
               <WaitTime wait={reviewed.wait} />
               <p className="text-sm text-muted">For: {reviewed.condition}</p>
+              {reviewed.communityWait && (
+                <p className="text-sm text-muted">
+                  Community estimate: {reviewed.communityWait.estimate} (
+                  {reviewed.communityWait.reports.length}{" "}
+                  {reviewed.communityWait.reports.length === 1 ? "report" : "reports"})
+                </p>
+              )}
             </>
           ) : (
             "Unknown"
           )}
-        </Row>
-        <Row term="Hands-on time">
-          {effort ? formatEffort(effort) : "Unknown"}
-          <p className="text-sm text-muted">
-            {effort && "Our estimate for all steps. "}Waiting for approval is not
-            included.
-          </p>
         </Row>
         <Row term="Difficulty">
           <span className="capitalize">{guide.difficulty.level}</span>

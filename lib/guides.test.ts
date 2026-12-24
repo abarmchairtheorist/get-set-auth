@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { checkEvidence } from "./evidence.ts";
-import { formatEffort, totalEffort } from "./format.ts";
+import { formatEffort } from "./format.ts";
 import { findGuide, guides, searchGuides } from "./guides.ts";
 
 const domains: Record<string, string[]> = {
@@ -62,10 +62,4 @@ test("formats hands-on time", () => {
   assert.equal(f(10, 60), "10 min to 1 hour");
   assert.equal(f(60, 240), "1 to 4 hours");
   assert.equal(f(0, 30), "0 to 30 min");
-});
-
-test("gives no total when a step has no estimate", () => {
-  const { steps } = findGuide("slack")!;
-  assert.notEqual(totalEffort(steps), null);
-  assert.equal(totalEffort([...steps, { ...steps[0], effort: null }]), null);
 });

@@ -73,6 +73,10 @@ export const StepSchema = z.object({
   id: slug,
   title: text,
   description: text,
+  /** What the step is for. Without it on every step, neither time total can be given. */
+  stage: z.enum(["test_app", "public_launch"]).optional(),
+  /** Marks the step that registers the app. lib/status.ts needs its evidence. */
+  createsApp: z.literal(true).optional(),
   /** Null when there is no reasonable basis for an estimate. */
   effort: EffortSchema.nullable(),
   /** The only place that says who acts. Null means that party has nothing to do. */
@@ -103,9 +107,26 @@ export const ScopeSchema = z.object({
   evidence: EvidenceSchema,
 });
 
+const quotes = z.array(z.object({ sourceId: slug, quote: text })).min(1);
+
+/** Developers' own waits, never the provider's word. Each one needs a dated, quoted post. */
+export const CommunityWaitSchema = z.object({
+  estimate: text,
+  /** Which reports were counted and what they leave out. */
+  note: text,
+  /** First-hand reports only, one per person. */
+  reports: z
+    .array(z.object({ waited: text, postedAt: z.iso.date(), support: quotes }))
+    .min(1),
+  /** Posts that add context but are not counted, such as replies from provider staff. */
+  context: z.array(z.object({ text, postedAt: z.iso.date(), support: quotes })),
+});
+
 /** Approval usually depends on scopes or distribution, so it is a list of cases. */
 export const VerificationCaseSchema = z.object({
   condition: text,
+  /** Who connects to the app. Only "own_use" is ignored when judging the guide's status. */
+  audience: z.enum(["others", "own_use"]).optional(),
   required: z.enum(["yes", "no", "unknown"]),
   /** Says what is required and by whom, such as "Slack review required". */
   answer: text.optional(),
@@ -115,6 +136,7 @@ export const VerificationCaseSchema = z.object({
   claims: z.array(ClaimSchema).optional(),
   submission: z.array(text),
   wait: ApprovalWaitSchema,
+  communityWait: CommunityWaitSchema.optional(),
   evidence: EvidenceSchema,
 });
 
@@ -165,7 +187,14 @@ export const CheckRecordSchema = z.object({
     }),
   ),
   corrected: z.array(z.object({ before: text, after: text, reason: text })),
-  unverified: z.array(z.object({ statement: text, reason: text })),
+  unverified: z.array(
+    z.object({
+      statement: text,
+      reason: text,
+      /** Set only when the gap leaves out something the guide's status depends on. */
+      affects: z.enum(["prerequisite", "essential_step", "approval"]).optional(),
+    }),
+  ),
 });
 
 const GuideShape = z.object({
@@ -193,6 +222,10 @@ const GuideShape = z.object({
       direct: ClaimSchema,
       /** What Composio offers, from Composio's own docs. The first claim is the answer. */
       composio: z.array(ClaimSchema).min(1),
+      /** The entry in Composio's directory. Absent when it has none. */
+      directory: ClaimSchema.optional(),
+      /** When a developer would still register their own app. */
+      reasons: z.array(ClaimSchema).optional(),
     })
     .optional(),
   prerequisites: z.array(ClaimSchema),

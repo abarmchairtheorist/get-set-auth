@@ -52,9 +52,28 @@ Decisions:
 - **Waiting times are shown in the provider's own stages and units.** The total in days is our arithmetic and is never shown. `stages` is filled in by hand for Slack. A guide without it shows the published times from the wait's note.
 - **Approval is answered by route**, and each answer names who decides ("Slack review not required"). A route can carry a warning and its own sourced facts. These fields are filled in by hand for Slack.
 - **"Do you need your own OAuth app?"** is answered for connecting directly and through Composio (`ownApp`). Composio's docs count as official only for what Composio offers, never for a provider's rules. Filled in by hand. A guide without it says Unknown.
+  - `directory` is the entry in Composio's directory, with the date we read it. Without one the page says Unknown.
+- **Hands-on time has two totals**, added up from each step's `stage`: a working test app, then the extra work for public launch. Approval waits are never included.
 - **When official sources conflict, the newer dated one wins.** The conflict is recorded in the guide's `checkRecord.corrected`.
 - **Instructions that failed their support check** are marked Unverified on the step, with the reason.
 - An unknown guide address shows a not-found page. Next.js may send it with status 200 and a `noindex` tag.
+
+## Guide status
+
+`guideStatus()` in `lib/status.ts` works out the label and its reasons from the guide's data. The page only shows the result.
+
+| Status | When |
+|---|---|
+| Not enough evidence | No verified steps for creating the app |
+| Partial | A prerequisite or essential step is missing or not confirmed, or we don't know whether approval is needed |
+| Ready | Creation steps, prerequisites and whether approval is needed all have sources |
+
+- **It judges the route where other people connect.** Each approval route has an `audience`. Routes marked `own_use` are ignored. A route with no audience is judged.
+- **Supported means Official, or Inferred with a quote.** Community posts alone don't count.
+- **Gaps in `checkRecord.unverified` lower the status only if marked `affects`.** Marking one is a judgement made by a person.
+- **Missing times, fees, listing details and blockers don't change the status.** They are shown as Unknown.
+- **Approval needed but no official time:** a warning shows at the top of the guide. A community estimate appears only with dated, linked, first-hand reports. Provider staff posts on a forum are shown but not counted.
+- **Ready means supported by sources, not tested by us.** The page says so beside the label.
 
 ## Real setup attempt
 

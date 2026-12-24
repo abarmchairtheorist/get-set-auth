@@ -17,10 +17,17 @@ const roundHours = (minutes: number) => Math.round(minutes / 30) / 2;
 const hours = (minutes: number) =>
   `${roundHours(minutes)} ${roundHours(minutes) === 1 ? "hour" : "hours"}`;
 
-/** Null when any step has no estimate, because the total would be too low. */
-export function totalEffort(steps: GuideStep[]): Range | null {
+/**
+ * Hands-on time for one stage. Null when the total would be too low: a step has
+ * no estimate, or we have not said which stage every step belongs to.
+ */
+export function stageEffort(
+  steps: GuideStep[],
+  stage: NonNullable<GuideStep["stage"]>,
+): Range | null {
+  if (steps.some((s) => !s.stage)) return null;
   const total = { minMinutes: 0, maxMinutes: 0 };
-  for (const { effort } of steps) {
+  for (const { effort } of steps.filter((s) => s.stage === stage)) {
     if (!effort) return null;
     total.minMinutes += effort.minMinutes;
     total.maxMinutes += effort.maxMinutes;

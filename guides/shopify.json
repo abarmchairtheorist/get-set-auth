@@ -62,6 +62,38 @@
           "note": null
         }
       }
+    ],
+    "directory": {
+      "text": "Composio-managed OAuth not available",
+      "evidence": {
+        "label": "official",
+        "support": [
+          {
+            "sourceId": "composio-shopify",
+            "quote": "Composio-managed OAuth not available"
+          }
+        ],
+        "note": null
+      }
+    },
+    "reasons": [
+      {
+        "text": "Always, for now. Composio has no Shopify app to share, so there is no choice to make.",
+        "evidence": {
+          "label": "official",
+          "support": [
+            {
+              "sourceId": "composio-shopify",
+              "quote": "Composio-managed OAuth not available"
+            },
+            {
+              "sourceId": "composio-managed-apps",
+              "quote": "Register your own OAuth app when a toolkit does not have managed OAuth."
+            }
+          ],
+          "note": null
+        }
+      }
     ]
   },
   "prerequisites": [
@@ -86,6 +118,23 @@
           {
             "sourceId": "p2",
             "quote": "Public distribution also requires registering for the Shopify App Store, which has a one-time fee."
+          }
+        ],
+        "note": null
+      }
+    },
+    {
+      "text": "For a new app going to public distribution: no other new app of yours in review, and at least 10 paid installs on each app you have already published. If you have no published apps, the installs rule doesn't apply.",
+      "evidence": {
+        "label": "official",
+        "support": [
+          {
+            "sourceId": "submit-app",
+            "quote": "Only one new app in review at a time"
+          },
+          {
+            "sourceId": "submit-app",
+            "quote": "If your organization has published apps, each one needs 10 or more installs from active stores on paid plans. Development stores and stores on a free trial don't count. If you have no published apps, this requirement doesn't apply."
           }
         ],
         "note": null
@@ -127,6 +176,7 @@
       "id": "choose-distribution-and-auth-flow",
       "title": "Choose distribution and auth flow",
       "description": "If the app only acts on stores in your own organization, use the client credentials grant. Public distribution is typical for many merchants. Custom distribution is typical for one specific merchant. It covers a single store, multiple stores in the same Plus organization, or development stores, and can't use Shopify's app billing. Apps built with App Home UI extensions can only use custom distribution. The distribution choice is permanent once selected.",
+      "stage": "test_app",
       "effort": {
         "minMinutes": 10,
         "maxMinutes": 30,
@@ -238,6 +288,8 @@
       "id": "create-the-app",
       "title": "Create the app",
       "description": "In the Dev Dashboard, open Apps, select Create app, then Start from Dev Dashboard. Name the app and select Create.",
+      "stage": "test_app",
+      "createsApp": true,
       "effort": {
         "minMinutes": 3,
         "maxMinutes": 10,
@@ -284,6 +336,7 @@
       "id": "configure-a-version-with-scopes-and-redirect-urls",
       "title": "Configure a version with scopes and redirect URLs",
       "description": "An app needs at least one version before it can be installed. Set scopes in the Scopes field, or under [access_scopes] in shopify.app.toml. Add redirect URLs to Allowed redirection URL(s), or to the [auth] section. Leave redirect URLs empty for the client credentials grant.",
+      "stage": "test_app",
       "effort": {
         "minMinutes": 10,
         "maxMinutes": 30,
@@ -395,6 +448,7 @@
       "id": "get-and-store-credentials",
       "title": "Get and store credentials",
       "description": "Open Apps, select your app, click Settings and find Credentials. The client ID may also be called the API key, and the client secret the API secret. Never put the secret in browser or client-side code.",
+      "stage": "test_app",
       "effort": {
         "minMinutes": 3,
         "maxMinutes": 10,
@@ -475,7 +529,8 @@
     {
       "id": "implement-the-token-flow",
       "title": "Implement the token flow",
-      "description": "Standalone and API-only apps use the authorization code grant. Send scopes as a comma-separated list. redirect_uri must exactly match a configured URI. Public apps must use expiring offline tokens for GraphQL Admin API requests. For your own organization's stores, POST the client credentials to get a token that expires after 24 hours.",
+      "description": "Standalone and API-only apps use the authorization code grant. Send scopes as a comma-separated list. redirect_uri must exactly match a configured URI. New apps must use expiring offline tokens. They last 1 hour, so refresh them with the refresh token. For your own organization's stores, POST the client credentials to get a token that expires after 24 hours.",
+      "stage": "test_app",
       "effort": {
         "minMinutes": 30,
         "maxMinutes": 240,
@@ -599,6 +654,83 @@
             ],
             "note": null
           }
+        },
+        {
+          "text": "All apps created on or after December 1, 2026 must use expiring offline access tokens.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "access-tokens",
+                "quote": "All apps created on or after December 1, 2026 must use expiring offline access tokens."
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "An expiring offline access token lasts 1 hour. Its refresh token lasts 90 days when issued.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "access-tokens",
+                "quote": "| Expiring offline access token | 1 hour (`expires_in` is `3600`) |"
+              },
+              {
+                "sourceId": "access-tokens",
+                "quote": "Refresh token for an expiring offline access token | 90 days (`refresh_token_expires_in` is `7776000`) when issued."
+              }
+            ],
+            "note": null
+          }
+        }
+      ],
+      "testingStatus": {
+        "status": "documentation_only"
+      }
+    },
+    {
+      "id": "test-on-a-development-store",
+      "title": "Test on a development store",
+      "description": "Install the app on a development store and fix errors. After scope changes, merchants who already installed the app must approve the new scopes.",
+      "stage": "test_app",
+      "effort": {
+        "minMinutes": 20,
+        "maxMinutes": 60,
+        "assumption": "A working app and an available development store."
+      },
+      "responsibility": {
+        "developer": "Install the app and test it.",
+        "agent": "Fix bugs found in testing."
+      },
+      "values": [],
+      "claims": [
+        {
+          "text": "Before submitting for review, the app needs to be tested on a development store to check for bugs or errors.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p3",
+                "quote": "Before you submit your app for review, you need to test it on a development store to check for any bugs or errors."
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "Updated scopes in a new version aren't applied automatically to stores that have the app installed; merchants must manually approve them in the Shopify admin.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p5",
+                "quote": "When you update scopes in a new version of your app, updates aren't applied automatically to the stores your app is installed on. Merchants still need to manually approve the new scopes"
+              }
+            ],
+            "note": null
+          }
         }
       ],
       "testingStatus": {
@@ -608,7 +740,8 @@
     {
       "id": "request-restricted-access-if-needed",
       "title": "Request restricted access if needed",
-      "description": "Scopes labeled \"Shopify approval required\" must be approved before you can declare them. Protected customer data also needs approval and adds requirements. Shopify restricts scopes for apps without a legitimate use for the data. Do this before finalizing the version if you need these scopes.",
+      "description": "Skip this if you need neither restricted scopes nor customer data. For customer data, open your app in the Dev Dashboard, then Settings > Access requests > Protected customer data > Manage. Give your reasons, complete the data protection details and save. On a development store that is enough. For public use, Shopify also reviews it with your app. Scopes labeled \"Shopify approval required\" must be approved before you can declare them. Some have their own request page. For the rest, contact Shopify Support.",
+      "stage": "public_launch",
       "effort": {
         "minMinutes": 0,
         "maxMinutes": 60,
@@ -671,6 +804,83 @@
             ],
             "note": null
           }
+        },
+        {
+          "text": "Protected customer data is requested in the Dev Dashboard, under the app's Settings > Access requests.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "protected-data",
+                "quote": "In the Dev Dashboard, go to **Apps**, open your app, click **Settings**, and then go to **Access requests**."
+              },
+              {
+                "sourceId": "protected-data",
+                "quote": "Find **Protected customer data** and click **Manage**."
+              },
+              {
+                "sourceId": "protected-data",
+                "quote": "Complete your **Data protection details**, making sure that your app meets the protected customer data requirements."
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "An app used only on a development store can access customer data after the request is saved, without a review.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "protected-data",
+                "quote": "If your app is for testing or installed only on a development store, you can access customer data in development after Step 6. You don't need to submit for review."
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "For public apps, the request is followed by app review.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "protected-data",
+                "quote": "For public apps, you request access to protected customer data and protected customer fields through the Dev Dashboard, and then submit the app for review."
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "You can't apply for protected customer data while the app is under review.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "submit-app",
+                "quote": "Applying for protected customer data isn't possible while the app is under review."
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "Some restricted scopes have their own request path. For the others, contact Shopify Support.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p4",
+                "quote": "Some scopes have a specific request path or an automatic approval exception:"
+              },
+              {
+                "sourceId": "p4",
+                "quote": "For every other labeled scope, contact Shopify Support and describe your app and why it needs the scope."
+              }
+            ],
+            "note": null
+          }
         }
       ],
       "testingStatus": {
@@ -678,17 +888,18 @@
       }
     },
     {
-      "id": "select-distribution-and-test",
-      "title": "Select distribution and test",
-      "description": "Select the distribution method. If you have separate development and production apps, select it on the production app. Test on a development store and fix errors. After scope changes, merchants who already installed the app must approve the new scopes.",
+      "id": "select-distribution",
+      "title": "Select the distribution method",
+      "description": "Select the distribution method you chose in step 1. You can't change it afterwards. If you have separate development and production apps, select it on the production app.",
+      "stage": "public_launch",
       "effort": {
-        "minMinutes": 30,
-        "maxMinutes": 120,
-        "assumption": "A working app and an available development store."
+        "minMinutes": 10,
+        "maxMinutes": 60,
+        "assumption": "The app is tested and you have settled who will install it."
       },
       "responsibility": {
-        "developer": "Confirm the permanent distribution choice and test the installation.",
-        "agent": "Run checks on the configuration and fix bugs found in testing."
+        "developer": "Confirm the permanent distribution choice.",
+        "agent": "Run checks on the configuration."
       },
       "values": [],
       "claims": [
@@ -717,32 +928,6 @@
             ],
             "note": null
           }
-        },
-        {
-          "text": "Before submitting for review, the app needs to be tested on a development store to check for bugs or errors.",
-          "evidence": {
-            "label": "official",
-            "support": [
-              {
-                "sourceId": "p3",
-                "quote": "Before you submit your app for review, you need to test it on a development store to check for any bugs or errors."
-              }
-            ],
-            "note": null
-          }
-        },
-        {
-          "text": "Updated scopes in a new version aren't applied automatically to stores that have the app installed; merchants must manually approve them in the Shopify admin.",
-          "evidence": {
-            "label": "official",
-            "support": [
-              {
-                "sourceId": "p5",
-                "quote": "When you update scopes in a new version of your app, updates aren't applied automatically to the stores your app is installed on. Merchants still need to manually approve the new scopes"
-              }
-            ],
-            "note": null
-          }
         }
       ],
       "testingStatus": {
@@ -753,6 +938,7 @@
       "id": "submit-a-public-app-for-review",
       "title": "Submit a public app for review",
       "description": "Public apps start in Draft. Fix all issues on the Shopify App Store review page, then submit. A Paused status comes with an email listing required changes. In Reviewed status, you must reply to the email to continue. Approval moves the app to Published.",
+      "stage": "public_launch",
       "effort": {
         "minMinutes": 60,
         "maxMinutes": 240,
@@ -841,6 +1027,27 @@
             ],
             "note": null
           }
+        },
+        {
+          "text": "Repeated resubmissions with new issues, or unanswered review emails, can lead to a cooldown. You can't submit during it.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "submit-app",
+                "quote": "Shopify may place your app in a temporary cooldown period if you do any of the following. During a cooldown, you can't submit the app for review."
+              },
+              {
+                "sourceId": "submit-app",
+                "quote": "Repeatedly resubmit the app with new or increasing numbers of issues"
+              },
+              {
+                "sourceId": "submit-app",
+                "quote": "Don't respond to review emails after repeated attempts"
+              }
+            ],
+            "note": null
+          }
         }
       ],
       "testingStatus": {
@@ -905,6 +1112,7 @@
   "verification": [
     {
       "condition": "Public distribution, with full or limited visibility",
+      "audience": "others",
       "required": "yes",
       "submission": [
         "Shopify App Store registration and one-time fee",
@@ -917,7 +1125,7 @@
         "evidence": {
           "label": "unknown",
           "support": [],
-          "note": "We read 6 Shopify pages and found no waiting time."
+          "note": "The official Shopify pages we read give no waiting time."
         }
       },
       "evidence": {
@@ -945,10 +1153,97 @@
           }
         ],
         "note": null
+      },
+      "communityWait": {
+        "estimate": "About 10 days to 3 weeks",
+        "note": "Counts reports of a finished wait since August 2026. Apps still waiting are left out, so the real range may be longer. Each round of fixes can add another wait.",
+        "reports": [
+          {
+            "waited": "About 10 days until published",
+            "postedAt": "2026-12-22",
+            "support": [
+              {
+                "sourceId": "forum-dec",
+                "quote": "Got our app published in store. It took about ~10 days."
+              }
+            ]
+          },
+          {
+            "waited": "9 to 10 business days for each of three reviews, all rejected",
+            "postedAt": "2026-11-30",
+            "support": [
+              {
+                "sourceId": "forum-nov",
+                "quote": "It’s about 9-10 business days - I’ve had 3 rejected reviews and it was 10, 9 and 9 business days each time."
+              }
+            ]
+          },
+          {
+            "waited": "12 days until the first review, which found an issue",
+            "postedAt": "2026-10-06",
+            "support": [
+              {
+                "sourceId": "forum-oct",
+                "quote": "I submitted my Shopify app for App Store review on September 23, 2026"
+              },
+              {
+                "sourceId": "forum-oct",
+                "quote": "A reviewer tested the app yesterday and reported an issue"
+              }
+            ]
+          },
+          {
+            "waited": "3 weeks until approved, after two rounds of review",
+            "postedAt": "2026-08-26",
+            "support": [
+              {
+                "sourceId": "forum-aug",
+                "quote": "I made an initial submission 3 weeks ago from a new partner dashboard, went through two rounds of reviews exactly one week apart"
+              },
+              {
+                "sourceId": "forum-aug",
+                "quote": "App approved today."
+              }
+            ]
+          }
+        ],
+        "context": [
+          {
+            "text": "Shopify staff said it depends on how many apps are in the queue.",
+            "postedAt": "2026-10-13",
+            "support": [
+              {
+                "sourceId": "forum-oct",
+                "quote": "It varies depending on the amount of apps in the queue."
+              }
+            ]
+          },
+          {
+            "text": "In spring 2026 waits were longer. One developer reported 5 to 6 weeks.",
+            "postedAt": "2026-03-28",
+            "support": [
+              {
+                "sourceId": "forum-mar",
+                "quote": "Entire process took around 5 to 6 weeks."
+              }
+            ]
+          },
+          {
+            "text": "Shopify staff said to expect about 30 days at that time.",
+            "postedAt": "2026-03-04",
+            "support": [
+              {
+                "sourceId": "forum-mar-staff",
+                "quote": "You can expect to see time to review being ~30 days, but we’re actively working on strategies to reduce this."
+              }
+            ]
+          }
+        ]
       }
     },
     {
       "condition": "Scopes labeled \"Shopify approval required\", or protected customer data",
+      "audience": "others",
       "required": "yes",
       "submission": [
         "Approval request for the scope or data"
@@ -958,7 +1253,7 @@
         "evidence": {
           "label": "unknown",
           "support": [],
-          "note": "We read 6 Shopify pages and found no waiting time."
+          "note": "The official Shopify pages we read give no waiting time."
         }
       },
       "evidence": {
@@ -978,6 +1273,7 @@
     },
     {
       "condition": "Custom distribution for a specific merchant",
+      "audience": "others",
       "required": "no",
       "submission": [],
       "wait": {
@@ -1014,6 +1310,7 @@
     },
     {
       "condition": "Use only on stores in your own organization",
+      "audience": "own_use",
       "required": "unknown",
       "submission": [],
       "wait": {
@@ -1398,6 +1695,51 @@
         "statement": "This could change. Composio's help text mentions a default Shopify app that may be under review or expired, and says to use your own until it is restored.",
         "method": "source",
         "checkedAt": "2026-12-24T06:58:23.200Z"
+      },
+      {
+        "statement": "For a new app going to public distribution: no other new app of yours in review, and at least 10 paid installs on each app you have already published. If you have no published apps, the installs rule doesn't apply.",
+        "method": "source",
+        "checkedAt": "2026-12-24T07:06:01.809Z"
+      },
+      {
+        "statement": "All apps created on or after December 1, 2026 must use expiring offline access tokens.",
+        "method": "source",
+        "checkedAt": "2026-12-24T07:06:01.809Z"
+      },
+      {
+        "statement": "An expiring offline access token lasts 1 hour. Its refresh token lasts 90 days when issued.",
+        "method": "source",
+        "checkedAt": "2026-12-24T07:06:01.809Z"
+      },
+      {
+        "statement": "Protected customer data is requested in the Dev Dashboard, under the app's Settings > Access requests.",
+        "method": "source",
+        "checkedAt": "2026-12-24T07:06:01.809Z"
+      },
+      {
+        "statement": "An app used only on a development store can access customer data after the request is saved, without a review.",
+        "method": "source",
+        "checkedAt": "2026-12-24T07:06:01.809Z"
+      },
+      {
+        "statement": "For public apps, the request is followed by app review.",
+        "method": "source",
+        "checkedAt": "2026-12-24T07:06:01.809Z"
+      },
+      {
+        "statement": "You can't apply for protected customer data while the app is under review.",
+        "method": "source",
+        "checkedAt": "2026-12-24T07:06:01.809Z"
+      },
+      {
+        "statement": "Some restricted scopes have their own request path. For the others, contact Shopify Support.",
+        "method": "source",
+        "checkedAt": "2026-12-24T07:06:01.809Z"
+      },
+      {
+        "statement": "Repeated resubmissions with new issues, or unanswered review emails, can lead to a cooldown. You can't submit during it.",
+        "method": "source",
+        "checkedAt": "2026-12-24T07:06:01.809Z"
       }
     ],
     "corrected": [
@@ -1410,24 +1752,36 @@
         "before": "The authorization and token addresses for the authorization code grant were unknown.",
         "after": "Both addresses are now listed in step 5.",
         "reason": "This was on a page we had already read. The first version of the guide missed it."
+      },
+      {
+        "before": "How to request protected customer data or restricted scopes was unknown.",
+        "after": "Customer data is requested in the Dev Dashboard, under Settings > Access requests. Restricted scopes have their own request page or go through Shopify Support.",
+        "reason": "Our first saved copy of the page was cut off. We read it again in full."
+      },
+      {
+        "before": "How long offline access tokens last was unknown.",
+        "after": "1 hour, with a refresh token that lasts 90 days when issued.",
+        "reason": "This is on Shopify's access tokens page, which we had not read."
+      },
+      {
+        "before": "Public apps must use expiring offline tokens for GraphQL Admin API requests.",
+        "after": "All apps created on or after December 1, 2026 must use expiring offline access tokens.",
+        "reason": "Shopify's access tokens page gives a newer and wider rule."
+      },
+      {
+        "before": "The guide did not mention Shopify's limits on submitting new apps.",
+        "after": "For a new app going to public distribution: no other new app of yours in review, and at least 10 paid installs on each app you have already published. If you have no published apps, the installs rule doesn't apply.",
+        "reason": "This is on Shopify's submission page, which we had not read."
       }
     ],
     "unverified": [
       {
         "statement": "How long app review and access approvals take.",
-        "reason": "The pages we read give no times."
+        "reason": "The official Shopify pages we read give no time. Developers' reports cover app review only, and are shown as a community estimate."
       },
       {
         "statement": "The amount of the App Store registration fee.",
         "reason": "Shopify says there is a one-time fee. The pages we read do not give the amount."
-      },
-      {
-        "statement": "How to file a request for approval-required scopes or protected customer data.",
-        "reason": "Shopify says approval is required. Our saved copy of the page that explains how to ask for it was cut off."
-      },
-      {
-        "statement": "How long offline access tokens last.",
-        "reason": "The pages we read do not say. Our saved copy of the authorization page was cut off."
       },
       {
         "statement": "Whether redirect URIs must use HTTPS or can point to localhost.",
@@ -1491,6 +1845,76 @@
       "title": "Composio: Shopify toolkit",
       "kind": "official",
       "retrievedAt": "2026-12-24T06:57:15.693Z"
+    },
+    {
+      "id": "access-tokens",
+      "url": "https://shopify.dev/docs/apps/build/authentication-authorization/access-tokens",
+      "title": "Access tokens",
+      "kind": "official",
+      "retrievedAt": "2026-12-24T07:06:01.809Z"
+    },
+    {
+      "id": "protected-data",
+      "url": "https://shopify.dev/docs/apps/launch/protected-customer-data",
+      "title": "Work with protected customer data",
+      "kind": "official",
+      "retrievedAt": "2026-12-24T07:03:43.099Z"
+    },
+    {
+      "id": "submit-app",
+      "url": "https://shopify.dev/docs/apps/launch/app-store-review/submit-app-for-review",
+      "title": "Submit your app for review",
+      "kind": "official",
+      "retrievedAt": "2026-12-24T07:04:38.205Z"
+    },
+    {
+      "id": "forum-dec",
+      "url": "https://community.shopify.dev/t/app-review-pending-for-an-unusually-long-time-looking-for-guidance-on-approval-timelines/28809/3",
+      "title": "Shopify developer forum: published after about 10 days",
+      "kind": "community",
+      "retrievedAt": "2026-12-24T07:03:43.099Z"
+    },
+    {
+      "id": "forum-nov",
+      "url": "https://community.shopify.dev/t/app-in-review-since-nov-13-approval-pending-resolve-action-items-in-the-dev-dashboard-and-no-reviewer-activity-since-the-first-day/39944/4",
+      "title": "Shopify developer forum: three reviews of 9 to 10 business days",
+      "kind": "community",
+      "retrievedAt": "2026-12-24T07:03:43.099Z"
+    },
+    {
+      "id": "forum-oct",
+      "url": "https://community.shopify.dev/t/app-review-stuck-on-we-re-assigning-a-reviewer-for-12-days/38312",
+      "title": "Shopify developer forum: first review after 12 days, and a staff reply",
+      "kind": "community",
+      "retrievedAt": "2026-12-24T07:03:43.099Z"
+    },
+    {
+      "id": "forum-aug",
+      "url": "https://community.shopify.dev/t/app-store-review-updates-new-tools-to-speed-up-submissions/33472/32",
+      "title": "Shopify developer forum: approved after 3 weeks",
+      "kind": "community",
+      "retrievedAt": "2026-12-24T07:03:43.099Z"
+    },
+    {
+      "id": "forum-mar-staff",
+      "url": "https://community.shopify.dev/t/review-timeline-for-unlisted-shopify-app/29152/7",
+      "title": "Shopify developer forum: staff reply, March 2026",
+      "kind": "community",
+      "retrievedAt": "2026-12-24T07:03:43.099Z"
+    },
+    {
+      "id": "forum-mar",
+      "url": "https://community.shopify.dev/t/longer-app-store-review-times-what-you-need-to-know/31728/27",
+      "title": "Shopify developer forum: approved after 5 to 6 weeks",
+      "kind": "community",
+      "retrievedAt": "2026-12-24T07:03:43.099Z"
+    },
+    {
+      "id": "composio-own-app",
+      "url": "https://docs.composio.dev/docs/authentication/custom-app-vs-managed-app",
+      "title": "Composio: Managed vs custom auth",
+      "kind": "official",
+      "retrievedAt": "2026-12-24T06:57:17.547Z"
     }
   ]
 }

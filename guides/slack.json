@@ -54,19 +54,6 @@
         }
       },
       {
-        "text": "You still need your own app for scopes Composio's apps do not request, or for your own app name on Slack's consent screen together with new-message triggers.",
-        "evidence": {
-          "label": "official",
-          "support": [
-            {
-              "sourceId": "composio-managed-apps",
-              "quote": "Use your own Slack app when you need message triggers and your app name on the Slack consent screen, or scopes that neither managed app requests."
-            }
-          ],
-          "note": null
-        }
-      },
-      {
         "text": "Composio has two Slack apps. Standard is approved by Slack but does not receive new-message triggers. Legacy receives them, but is not approved and has lower rate limits.",
         "evidence": {
           "label": "official",
@@ -90,15 +77,60 @@
           ],
           "note": null
         }
+      }
+    ],
+    "directory": {
+      "text": "Composio-managed OAuth available",
+      "evidence": {
+        "label": "official",
+        "support": [
+          {
+            "sourceId": "composio-slack",
+            "quote": "Composio-managed OAuth available"
+          }
+        ],
+        "note": null
+      }
+    },
+    "reasons": [
+      {
+        "text": "You want people to see your app's name when they approve access.",
+        "evidence": {
+          "label": "official",
+          "support": [
+            {
+              "sourceId": "composio-own-app",
+              "quote": "Your name on the consent screen. Users see your app name when they approve access."
+            }
+          ],
+          "note": null
+        }
       },
       {
-        "text": "Composio's apps are shared with other customers, so you may run into shared rate limits as you grow.",
+        "text": "You need new-message triggers together with your own app name on Slack's consent screen, or scopes that neither of Composio's apps requests.",
+        "evidence": {
+          "label": "official",
+          "support": [
+            {
+              "sourceId": "composio-managed-apps",
+              "quote": "Use your own Slack app when you need message triggers and your app name on the Slack consent screen, or scopes that neither managed app requests."
+            }
+          ],
+          "note": null
+        }
+      },
+      {
+        "text": "You expect heavy use. Composio's apps are shared with its other customers, so you may run into shared rate limits. Your own app has its own.",
         "evidence": {
           "label": "official",
           "support": [
             {
               "sourceId": "composio-managed-apps",
               "quote": "Because the OAuth app is shared, you may run into shared provider rate limits as your usage grows."
+            },
+            {
+              "sourceId": "composio-own-app",
+              "quote": "Your own app has its own, and it is not subject to Composio's managed app rate limits."
             }
           ],
           "note": null
@@ -121,9 +153,9 @@
       }
     },
     {
-      "text": "HTTPS endpoints for the OAuth redirect URL and other listed request URLs.",
+      "text": "An HTTPS address for the OAuth redirect URL. If other workspaces can install the app, its other request URLs need HTTPS too.",
       "evidence": {
-        "label": "unverified",
+        "label": "official",
         "support": [
           {
             "sourceId": "p3",
@@ -134,7 +166,7 @@
             "quote": "The redirect_uri must use HTTPS. Alternatively, you can configure a Redirect URL in the App Management page under OAuth & Permissions. A Redirect URL must also use HTTPS."
           }
         ],
-        "note": "Slack requires HTTPS for the other request URLs only when other workspaces can install the app. This sentence leaves that condition out."
+        "note": null
       }
     },
     {
@@ -203,6 +235,8 @@
       "id": "create-the-app",
       "title": "Create the app",
       "description": "On the apps page, click Create New App. To configure by hand, select Pick features and click Continue. To use a manifest, paste it, pick a development workspace and click Next.",
+      "stage": "test_app",
+      "createsApp": true,
       "effort": {
         "minMinutes": 5,
         "maxMinutes": 15,
@@ -327,6 +361,7 @@
       "id": "choose-scopes",
       "title": "Choose scopes",
       "description": "Add bot scopes under OAuth & Permissions > Scopes > Bot Token Scopes. Use user scopes only when needed, such as to act as a specific user. Request only what you can demonstrate. Changing scopes later requires a reinstall.",
+      "stage": "test_app",
       "effort": {
         "minMinutes": 15,
         "maxMinutes": 45,
@@ -411,7 +446,8 @@
     {
       "id": "set-the-redirect-url-and-build-oauth",
       "title": "Set the redirect URL and build OAuth",
-      "description": "Add an HTTPS Redirect URL under OAuth & Permissions. The redirect_uri you send must match it or be a subdirectory of it, and it cannot contain #. Send users to the authorize URL. The temporary code you receive expires after ten minutes.",
+      "description": "Add an HTTPS Redirect URL under OAuth & Permissions. The redirect_uri you send must match it or be a subdirectory of it, and it cannot contain #. Send users to the authorize URL. The temporary code you receive expires after ten minutes. Find the client ID and client secret on the app settings page, under Basic Information > App Credentials.",
+      "stage": "test_app",
       "effort": {
         "minMinutes": 60,
         "maxMinutes": 240,
@@ -551,6 +587,19 @@
             ],
             "note": null
           }
+        },
+        {
+          "text": "The client ID and client secret are under App Credentials, within Basic Information on the app settings page.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "token-rotation",
+                "quote": "You'll need your app's client_id and client_secret as well, which can be found under App Credentials within Basic Information on the app settings page."
+              }
+            ],
+            "note": null
+          }
         }
       ],
       "testingStatus": {
@@ -561,6 +610,7 @@
       "id": "install-and-test-in-your-workspace",
       "title": "Install and test in your workspace",
       "description": "Install the app. The access token then appears under OAuth Tokens on the OAuth & Permissions page. Reinstall after any scope change.",
+      "stage": "test_app",
       "effort": {
         "minMinutes": 10,
         "maxMinutes": 45,
@@ -620,6 +670,7 @@
       "id": "activate-public-distribution",
       "title": "Activate public distribution",
       "description": "Open Manage Distribution, complete the checklist and click Activate Public Distribution. Users in other workspaces can then complete your OAuth flow. Without this, outside installs fail.",
+      "stage": "public_launch",
       "effort": {
         "minMinutes": 10,
         "maxMinutes": 60,
@@ -697,6 +748,7 @@
       "id": "get-10-active-workspaces",
       "title": "Get 10 active workspaces",
       "description": "Before you submit to the Marketplace, get at least 10 installs on active workspaces. Stay at 10 or more throughout the review. Security and compliance partners working with the Discovery API are exempt.",
+      "stage": "public_launch",
       "effort": {
         "minMinutes": 60,
         "maxMinutes": 480,
@@ -781,6 +833,7 @@
       "id": "submit-to-the-slack-marketplace",
       "title": "Submit to the Slack Marketplace",
       "description": "Submit a production-ready app with test credentials and a short video. For a new app, the video should show installation and OAuth, set-up and end-to-end use, including uninstallation. All requested scopes and features must be testable or fully demonstrated.",
+      "stage": "public_launch",
       "effort": {
         "minMinutes": 120,
         "maxMinutes": 480,
@@ -897,6 +950,7 @@
   "verification": [
     {
       "condition": "Use only in your own workspace",
+      "audience": "own_use",
       "required": "unknown",
       "submission": [],
       "wait": {
@@ -916,6 +970,7 @@
     },
     {
       "condition": "Unlisted distribution",
+      "audience": "others",
       "required": "no",
       "submission": [
         "Complete the Manage Distribution checklist",
@@ -1014,6 +1069,7 @@
     },
     {
       "condition": "Marketplace listing",
+      "audience": "others",
       "required": "yes",
       "submission": [
         "Production-ready app installed on 10 or more active workspaces",
@@ -1154,6 +1210,7 @@
     },
     {
       "condition": "Changes to an app already published in the Marketplace",
+      "audience": "others",
       "required": "yes",
       "submission": [
         "Resubmit configuration, feature or scope changes",
@@ -1639,6 +1696,16 @@
         "statement": "Composio's apps are shared with other customers, so you may run into shared rate limits as you grow.",
         "method": "source",
         "checkedAt": "2026-12-24T06:58:23.199Z"
+      },
+      {
+        "statement": "The client ID and client secret are under App Credentials, within Basic Information on the app settings page.",
+        "method": "source",
+        "checkedAt": "2026-12-24T07:06:01.809Z"
+      },
+      {
+        "statement": "An HTTPS address for the OAuth redirect URL. If other workspaces can install the app, its other request URLs need HTTPS too.",
+        "method": "source",
+        "checkedAt": "2026-12-24T07:06:01.809Z"
       }
     ],
     "corrected": [
@@ -1671,13 +1738,19 @@
         "before": "5 active workspaces are enough. Slack's changelog of 8 July 2025 lowered the requirement from 10 to 5, starting 11 August 2025.",
         "after": "At least 10 active workspaces are needed.",
         "reason": "Slack's sources conflict. The newer dated source wins: on 1 September 2026 Slack said that 10 has applied since July 2026, up from a \"temporary lower threshold\". The older address api.slack.com/slack-marketplace/review-guide now redirects to the current guide, which also says 10."
+      },
+      {
+        "before": "Where to find the client secret was unknown.",
+        "after": "It is under Basic Information > App Credentials on the app settings page.",
+        "reason": "Slack states this on its token rotation page, which we had not read."
+      },
+      {
+        "before": "HTTPS endpoints for the OAuth redirect URL and other listed request URLs.",
+        "after": "An HTTPS address for the OAuth redirect URL. If other workspaces can install the app, its other request URLs need HTTPS too.",
+        "reason": "The redirect URL always needs HTTPS. The other request URLs need it only when other workspaces can install the app. The first version left that condition out."
       }
     ],
     "unverified": [
-      {
-        "statement": "Where to find the client secret.",
-        "reason": "The pages we read say where the client ID is, but not the secret."
-      },
       {
         "statement": "What the public distribution checklist contains.",
         "reason": "Slack says to complete the checklist but does not list its items."
@@ -1697,10 +1770,6 @@
       {
         "statement": "Workspace admin restrictions make it harder to reach 10 workspaces.",
         "reason": "Slack confirms that some workspaces limit installs. That this makes reaching 10 workspaces harder is our own conclusion."
-      },
-      {
-        "statement": "HTTPS endpoints for the OAuth redirect URL and other listed request URLs.",
-        "reason": "Slack requires HTTPS for the other request URLs only when other workspaces can install the app. This sentence leaves that condition out."
       },
       {
         "statement": "Whether an app with 20 monthly active users but fewer than 10 active workspaces can be reviewed.",
@@ -1785,6 +1854,20 @@
       "title": "Composio: Slack toolkit",
       "kind": "official",
       "retrievedAt": "2026-12-24T06:57:15.693Z"
+    },
+    {
+      "id": "token-rotation",
+      "url": "https://docs.slack.dev/authentication/using-token-rotation/",
+      "title": "Using token rotation | Slack Developer Docs",
+      "kind": "official",
+      "retrievedAt": "2026-12-24T07:03:43.099Z"
+    },
+    {
+      "id": "composio-own-app",
+      "url": "https://docs.composio.dev/docs/authentication/custom-app-vs-managed-app",
+      "title": "Composio: Managed vs custom auth",
+      "kind": "official",
+      "retrievedAt": "2026-12-24T06:57:17.547Z"
     }
   ]
 }

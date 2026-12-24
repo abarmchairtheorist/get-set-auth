@@ -4,6 +4,7 @@ import { EvidenceDetails, SourceLink } from "@/components/guide/evidence-details
 import { GuideHeader } from "@/components/guide/guide-header";
 import { GuideOverview } from "@/components/guide/guide-overview";
 import { GuideSection } from "@/components/guide/guide-section";
+import { CommunityEstimate } from "@/components/guide/guide-status";
 import { GuideStepItem } from "@/components/guide/guide-step";
 import { OwnApp } from "@/components/guide/own-app";
 import { RouteWarning } from "@/components/guide/route-warning";
@@ -184,6 +185,9 @@ export default async function GuidePage({ params }: PageProps<"/guides/[slug]">)
                   </>
                 ) : (
                   <EvidenceDetails evidence={v.wait.evidence} sources={sources} />
+                )}
+                {v.communityWait && (
+                  <CommunityEstimate wait={v.communityWait} sources={sources} />
                 )}
               </div>
             </li>

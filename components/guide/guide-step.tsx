@@ -21,6 +21,7 @@ export function GuideStepItem({ step, number, sources, failure }: Props) {
           {number}. {step.title}
         </h3>
         <span className="text-sm text-muted">
+          {step.stage === "public_launch" && "For public launch: "}
           {effort ? formatEffort(effort) : "Time unknown"}
         </span>
       </div>

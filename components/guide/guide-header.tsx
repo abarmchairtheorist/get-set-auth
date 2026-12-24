@@ -1,22 +1,12 @@
 import { EvidenceLabel } from "@/components/ui/evidence-label";
 import type { Guide } from "@/types/guide";
 import { CopyLink } from "./copy-link";
-
-type GuideHeaderProps = {
-  guide: Pick<
-    Guide,
-    | "appName"
-    | "summary"
-    | "blockers"
-    | "mainBlockerId"
-    | "responsibilitySummary"
-  >;
-};
+import { ApprovalTimeWarning, GuideStatusLine } from "./guide-status";
 
 const row = "py-4 sm:flex sm:items-baseline sm:gap-6";
 const term = "text-sm font-medium sm:w-[140px] sm:shrink-0";
 
-export function GuideHeader({ guide }: GuideHeaderProps) {
+export function GuideHeader({ guide }: { guide: Guide }) {
   const blocker = guide.blockers.find((b) => b.id === guide.mainBlockerId);
 
   return (
@@ -27,7 +17,9 @@ export function GuideHeader({ guide }: GuideHeaderProps) {
         </h1>
         <CopyLink />
       </div>
+      <GuideStatusLine guide={guide} />
       <p className="mt-3 text-muted">{guide.summary}</p>
+      <ApprovalTimeWarning guide={guide} />
       <dl className="mt-6 divide-y divide-border border-y border-border">
         <div className={row}>
           <dt className={term}>Main blocker</dt>

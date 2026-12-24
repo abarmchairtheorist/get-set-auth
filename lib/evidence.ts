@@ -23,7 +23,12 @@ export type EvidenceContext = {
 
 /** Composio is the official source for what Composio offers, and for nothing else. */
 const COMPOSIO_DOMAINS = ["composio.dev"];
-const isComposioClaim = (path: string) => path.startsWith("ownApp.composio");
+const isComposioClaim = (path: string) =>
+  path.startsWith("ownApp.") && !path.startsWith("ownApp.direct.");
+
+/** True when the provider's docs state it, or we inferred it from a quote we can show. */
+export const isSupported = ({ label, support }: Evidence) =>
+  (label === "official" || label === "inferred") && support.length > 0;
 
 export function isOnDomain(url: string, domains: string[]): boolean {
   const host = new URL(url).hostname;
@@ -87,6 +92,8 @@ function listEvidence(guide: Guide): [string, Evidence][] {
       ? [
           ...at("ownApp.direct", [guide.ownApp.direct]),
           ...at("ownApp.composio", guide.ownApp.composio),
+          ...at("ownApp.directory", guide.ownApp.directory ? [guide.ownApp.directory] : []),
+          ...at("ownApp.reasons", guide.ownApp.reasons ?? []),
         ]
       : []),
     ...at("prerequisites", guide.prerequisites),
@@ -104,6 +111,12 @@ function listEvidence(guide: Guide): [string, Evidence][] {
     ...guide.verification.flatMap((v, i) => [
       ...at(`verification.${i}.warning`, v.warning ? [v.warning] : []),
       ...at(`verification.${i}.claims`, v.claims ?? []),
+      ...at(
+        `verification.${i}.communityWait`,
+        [...(v.communityWait?.reports ?? []), ...(v.communityWait?.context ?? [])].map(
+          ({ support }) => ({ evidence: { label: "community", support, note: null } }),
+        ),
+      ),
     ]),
     ...at("blockers", guide.blockers),
   ];
@@ -158,7 +171,11 @@ export function checkEvidence(
     }
   }
 
-  guide.verification.forEach(({ wait }, i) => {
+  guide.verification.forEach(({ wait, communityWait }, i) => {
+    const posts = [...(communityWait?.reports ?? []), ...(communityWait?.context ?? [])];
+    if (posts.flatMap((p) => p.support).some((s) => sources.get(s.sourceId)?.kind === "official")) {
+      fail(`verification.${i}.communityWait`, "A community report must cite a community source");
+    }
     if (
       wait.status === "estimate" &&
       wait.evidence.label !== "official" &&
