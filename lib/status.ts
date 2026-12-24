@@ -22,16 +22,17 @@ export function guideStatus(guide: Guide): GuideStatus {
   const failed = (statement: string) =>
     checkRecord.unverified.some((u) => u.statement === statement);
 
-  const created = steps.some(
+  // Creating an app, applying for access and automatic registration all count.
+  const hasAccess = steps.some(
     (s) =>
-      s.createsApp &&
+      s.access &&
       !failed(s.description) &&
       s.claims.some((c) => isSupported(c.evidence)),
   );
-  if (!created) {
+  if (!hasAccess) {
     return {
       label: "not_enough_evidence",
-      reasons: ["No source confirms how to create the app."],
+      reasons: ["No official source confirms how to get OAuth access."],
     };
   }
 
@@ -69,7 +70,7 @@ export function guideStatus(guide: Guide): GuideStatus {
     : {
         label: "ready",
         reasons: [
-          "Creation steps, prerequisites and whether approval is needed all have sources.",
+          "How to get access, prerequisites and whether approval is needed all have sources.",
         ],
       };
 }

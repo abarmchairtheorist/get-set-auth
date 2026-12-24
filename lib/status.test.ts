@@ -12,10 +12,10 @@ const unknown = { label: "unknown" as const, support: [], note: "Not found." };
 const quote = { sourceId: "docs", quote: "Register an app to get a client ID." };
 const post = { sourceId: "forum", quote: "My review took a week." };
 
-/** The example guide with its app-creation step marked, then changed. */
+/** The example guide with its access step marked, then changed. */
 function changed(change: (g: Guide) => void = () => {}): Guide {
   const g = GuideSchema.parse(guide());
-  g.steps[0].createsApp = true;
+  g.steps[0].access = "self_serve";
   g.steps[0].stage = "test_app";
   g.verification[0].audience = "others";
   change(g);
@@ -23,7 +23,7 @@ function changed(change: (g: Guide) => void = () => {}): Guide {
 }
 const label = (change?: (g: Guide) => void) => guideStatus(changed(change)).label;
 
-test("ready: creation steps, prerequisites and approval are all supported", () => {
+test("ready: access, prerequisites and approval are all supported", () => {
   assert.equal(label(), "ready");
 });
 
@@ -36,15 +36,21 @@ test("an inferred answer counts only with a quote", () => {
   assert.equal(infer([]), "partial");
 });
 
-test("not enough evidence: no verified creation steps", () => {
+test("not enough evidence: no verified way to get access", () => {
   const none = "not_enough_evidence";
-  assert.equal(label((g) => delete g.steps[0].createsApp), none);
+  assert.equal(label((g) => delete g.steps[0].access), none);
   assert.equal(label((g) => (g.steps[0].claims = [])), none);
   assert.equal(label((g) => (g.steps[0].claims[0].evidence.label = "unverified")), none);
   assert.equal(label((g) => (g.steps[0].claims[0].evidence.label = "community")), none);
   const failed = (g: Guide) =>
     g.checkRecord.unverified.push({ statement: g.steps[0].description, reason: "No." });
   assert.equal(label(failed), none);
+});
+
+test("any official way to get access counts", () => {
+  for (const access of ["self_serve", "application", "automatic"] as const) {
+    assert.equal(label((g) => (g.steps[0].access = access)), "ready", access);
+  }
 });
 
 test("partial: a prerequisite is missing or not confirmed", () => {
@@ -54,7 +60,7 @@ test("partial: a prerequisite is missing or not confirmed", () => {
 
 test("partial: a setup step is missing or not confirmed", () => {
   const addStep = (g: Guide) =>
-    g.steps.push({ ...g.steps[0], id: "next", createsApp: undefined, claims: [] });
+    g.steps.push({ ...g.steps[0], id: "next", access: undefined, claims: [] });
   assert.equal(label(addStep), "partial");
   const gap = (affects?: "essential_step") => (g: Guide) =>
     g.checkRecord.unverified.push({ statement: "Where the secret is.", reason: "?", affects });
@@ -131,7 +137,7 @@ test("a community estimate needs dated reports quoted from a community page", ()
 
 test("hands-on time is totalled separately for each stage", () => {
   const { steps } = changed((g) =>
-    g.steps.push({ ...g.steps[0], id: "launch", createsApp: undefined, stage: "public_launch" }),
+    g.steps.push({ ...g.steps[0], id: "launch", access: undefined, stage: "public_launch" }),
   );
   const one = { minMinutes: 10, maxMinutes: 20 };
   assert.deepEqual(stageEffort(steps, "test_app"), one);
@@ -142,7 +148,7 @@ test("hands-on time is totalled separately for each stage", () => {
 
 test("saved guides carry the data the status and time totals need", () => {
   for (const { slug, steps, verification, ownApp } of guides) {
-    assert.ok(steps.some((s) => s.createsApp), slug);
+    assert.ok(steps.some((s) => s.access), slug);
     assert.ok(verification.every((v) => v.audience), slug);
     assert.ok(stageEffort(steps, "test_app") && stageEffort(steps, "public_launch"), slug);
     assert.ok(ownApp?.directory, slug);

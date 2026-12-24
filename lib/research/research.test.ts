@@ -4,7 +4,7 @@ import { checkEvidence, hasQuote, isOfficialPage } from "../evidence.ts";
 import { GuideSchema } from "../schemas.ts";
 import { Budget, BudgetError, costOf } from "./budget.ts";
 import { buildGuide, draftStatements } from "./build-guide.ts";
-import { missingEvidence } from "./stages.ts";
+import { accessClaims } from "./stages.ts";
 import type { CheckedClaims, Claim, Draft, Page, Provider, Verdict } from "./types.ts";
 
 // "Example" is an invented provider.
@@ -67,6 +67,8 @@ const draft = (): Draft => ({
       effortAssumption: "You have an account",
       developer: "Create it",
       agent: null,
+      stage: "test_app",
+      access: "self_serve",
       values: [],
       claimIds: ["c1", "c2"],
     },
@@ -75,6 +77,7 @@ const draft = (): Draft => ({
   verification: [
     {
       condition: "Public app",
+      audience: "others",
       required: "yes",
       submission: [],
       claimIds: ["c4"],
@@ -84,7 +87,7 @@ const draft = (): Draft => ({
   blockers: [
     { title: "Review", detail: "Public apps are reviewed.", resolution: null, claimIds: ["c4"] },
   ],
-  unknowns: [],
+  newQuestions: [],
 });
 
 function build(d: Draft, failing: string[] = []) {
@@ -113,7 +116,7 @@ function build(d: Draft, failing: string[] = []) {
 test("builds a guide that passes both validators", () => {
   const guide = build(draft());
   assert.equal(guide.blockers[0].evidence.label, "official");
-  assert.equal(guide.verification[0].wait.evidence.label, "community");
+  assert.equal(guide.steps[0].access, "self_serve");
   assert.equal(guide.prerequisites[0].evidence.label, "inferred");
   assert.equal(guide.oauthDocs, "https://docs.example.com/oauth");
 });
@@ -130,8 +133,21 @@ test("replaces unsupported answers with unknown", () => {
   assert.equal(guide.checkRecord.unverified.length, 3);
 });
 
+test("never shows a developer's report as the provider's waiting time", () => {
+  const guide = build(draft());
+  assert.equal(guide.verification[0].wait.status, "not_published");
+  assert.match(guide.checkRecord.unverified[0].statement, /Waiting time: One report/);
+});
+
+test("ignores an access step that no official registration claim backs", () => {
+  const d = draft();
+  d.steps[0].claimIds = ["c2"];
+  assert.equal(build(d).steps[0].access, undefined);
+});
+
 test("keeps a published maximum when there is no minimum", () => {
   const d = draft();
+  d.verification[0].wait.claimIds = ["c4"];
   d.verification[0].wait.minDays = null;
   d.verification[0].wait.maxDays = 70;
   const { wait } = build(d).verification[0];
@@ -152,11 +168,11 @@ test("leaves out a manifest that is not valid JSON", () => {
   assert.equal(build(d).readyToUse.status, "not_confirmed");
 });
 
-test("reports insufficient evidence without official registration facts", () => {
-  assert.deepEqual(missingEvidence(checked.kept, pages), []);
-  assert.equal(missingEvidence(checked.kept.slice(1), pages).length, 1);
+test("only an official page can show how to get access", () => {
+  assert.equal(accessClaims(checked.kept, pages).length, 1);
+  assert.equal(accessClaims(checked.kept.slice(1), pages).length, 0);
   const forumOnly = pages.map((p) => ({ ...p, kind: "community" as const }));
-  assert.equal(missingEvidence(checked.kept, forumOnly).length, 2);
+  assert.equal(accessClaims(checked.kept, forumOnly).length, 0);
 });
 
 test("treats forums on a provider's domain as community sources", () => {

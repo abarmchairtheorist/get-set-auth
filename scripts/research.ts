@@ -9,27 +9,24 @@
  * "resume" starts a new run from the saved pages of an earlier one, so it makes no
  * searches or page reads and leaves the earlier results as they were.
  */
-import { checkEvidence } from "../lib/evidence.ts";
-import { GuideSchema } from "../lib/schemas.ts";
+import { guideStatus } from "../lib/status.ts";
 import { Budget } from "../lib/research/budget.ts";
-import { buildGuide, draftStatements } from "../lib/research/build-guide.ts";
 import { Claude } from "../lib/research/claude.ts";
 import {
   checkClaims,
-  checkSupport,
-  missingEvidence,
   readPage,
   research,
   search,
-  writeDraft,
   type Findings,
 } from "../lib/research/stages.ts";
 import { RunStore, spentOn } from "../lib/research/store.ts";
 import type { CheckedClaims, Provider } from "../lib/research/types.ts";
+import { writeGuide } from "../lib/research/write-guide.ts";
+import { looksCutOff } from "../lib/research/look-again.ts";
 
-const RUN_LIMIT = 0.6;
+const RUN_LIMIT = 0.75;
 const TOTAL_LIMIT = 2.35;
-const TIME_LIMIT_MS = 10 * 60 * 1000;
+const TIME_LIMIT_MS = 6 * 60 * 1000;
 
 const [command, ...args] = process.argv.slice(2);
 const startedAt = Date.now();
@@ -96,48 +93,31 @@ async function run(runId: string, from: string, provider?: Provider, source?: st
   }
   store.save("checked", checked);
 
-  const missing = missingEvidence(checked.kept, findings.pages);
-  let status: "ready" | "insufficient_evidence" | "failed";
-  let problems: unknown[] = missing;
-
-  if (missing.length > 0) {
-    status = "insufficient_evidence";
-  } else {
-    console.log("Writing the guide");
-    const draft = await writeDraft(claude, findings.provider, checked, findings.pages);
-    store.save("draft", draft);
-
-    console.log("Checking the guide against its sources");
-    const verdicts = await checkSupport(
-      claude,
-      "check-guide",
-      draftStatements(draft, checked.kept),
-    );
-    const guide = buildGuide({
-      provider: findings.provider,
-      pages: findings.pages,
-      checked,
-      draft,
-      verdicts,
-      researchedAt: new Date().toISOString(),
-    });
-
-    const structure = GuideSchema.safeParse(guide);
-    problems = structure.success
-      ? checkEvidence(structure.data, {
-          recognisedDomains: findings.provider.domains,
-          pages: Object.fromEntries(findings.pages.map((p) => [p.id, p.text])),
-        })
-      : structure.error.issues;
-    status = problems.length === 0 ? "ready" : "failed";
-    store.save(status === "ready" ? "guide" : "rejected-guide", guide);
-  }
+  const outcome = await writeGuide(
+    claude,
+    findings,
+    checked,
+    new Date().toISOString(),
+    (name, data) => store.save(name, data),
+  );
+  if (outcome.status === "written") store.save("guide", outcome.guide);
+  if (outcome.status === "failed") store.save("rejected-guide", outcome.guide);
 
   const report = {
     run: runId,
     resumedFrom: source ?? null,
-    status,
-    problems,
+    status: outcome.status,
+    guideStatus: outcome.status === "written" ? guideStatus(outcome.guide) : null,
+    detail:
+      outcome.status === "failed"
+        ? outcome.problems
+        : outcome.status === "no_outside_access"
+          ? outcome.claims
+          : outcome.status === "not_enough_evidence"
+            ? outcome.reason
+            : null,
+    trustedSites: findings.trusted ?? [],
+    cutOffPages: findings.pages.filter(looksCutOff).map((p) => p.url),
     seconds: Math.round((Date.now() - startedAt) / 1000),
     usage: claude.usage,
     costThisCommand: claude.spent,
@@ -153,7 +133,7 @@ async function run(runId: string, from: string, provider?: Provider, source?: st
   };
   store.save("report", report);
   console.log(JSON.stringify(report, null, 2));
-  if (status === "failed") process.exitCode = 1;
+  if (outcome.status === "failed") process.exitCode = 1;
 }
 
 try {

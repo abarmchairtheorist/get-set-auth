@@ -60,6 +60,8 @@ export function GuideOverview({ guide }: { guide: Guide }) {
                   Community estimate: {reviewed.communityWait.estimate} (
                   {reviewed.communityWait.reports.length}{" "}
                   {reviewed.communityWait.reports.length === 1 ? "report" : "reports"})
+                  {reviewed.communityWait.advice &&
+                    `. Our advice: ${reviewed.communityWait.advice}`}
                 </p>
               )}
             </>

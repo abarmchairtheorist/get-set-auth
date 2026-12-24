@@ -236,7 +236,7 @@
       "title": "Create the app",
       "description": "On the apps page, click Create New App. To configure by hand, select Pick features and click Continue. To use a manifest, paste it, pick a development workspace and click Next.",
       "stage": "test_app",
-      "createsApp": true,
+      "access": "self_serve",
       "effort": {
         "minMinutes": 5,
         "maxMinutes": 15,

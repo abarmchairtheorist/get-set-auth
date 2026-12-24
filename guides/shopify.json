@@ -289,7 +289,7 @@
       "title": "Create the app",
       "description": "In the Dev Dashboard, open Apps, select Create app, then Start from Dev Dashboard. Name the app and select Create.",
       "stage": "test_app",
-      "createsApp": true,
+      "access": "self_serve",
       "effort": {
         "minMinutes": 3,
         "maxMinutes": 10,
@@ -1229,16 +1229,18 @@
             ]
           },
           {
-            "text": "Shopify staff said to expect about 30 days at that time.",
+            "text": "Shopify staff said to expect about 30 days.",
             "postedAt": "2026-03-04",
             "support": [
               {
                 "sourceId": "forum-mar-staff",
                 "quote": "You can expect to see time to review being ~30 days, but we’re actively working on strategies to reduce this."
               }
-            ]
+            ],
+            "prominent": true
           }
-        ]
+        ],
+        "advice": "Plan for about 30 days."
       }
     },
     {

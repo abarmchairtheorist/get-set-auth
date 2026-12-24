@@ -23,20 +23,40 @@ Evidence has three parts:
 
 Run from the command line with `npm run research`. Code is in `lib/research/`.
 
-1. **Search** official domains, then **read** the chosen pages, one model call per page. A second, smaller round looks for what is missing.
-2. **Check claims.** Code confirms each quote is on its page. A separate call then judges whether the quote supports the claim.
-3. **Stop** with `insufficient_evidence` if official sources do not explain registration or basic configuration.
-4. **Write.** The model cites claims by id. Code adds the quotes, addresses, dates and labels, so the model cannot invent them.
-5. **Check the guide** against its claims again. Statements that fail are marked unverified or replaced by "unknown".
-6. **Validate** structure and evidence.
+1. **Search and read.** Essential official pages first, then one extra search for whatever essential is still missing.
+2. **Trust other sites** the provider links to (rules below).
+3. **Check claims.** Code confirms each quote is on its page. A separate call then judges whether the quote supports the claim.
+4. **Look again.** A fixed list of questions (`look-again.ts`) is checked against the claims, then against passages that code picks from the saved pages. Only what is still open may be called unknown.
+5. **Decide.** With no official way to get access, stop with `no_outside_access` if the provider says so outright, or `not_enough_evidence`.
+6. **Write.** The model cites claims by id. Code adds the quotes, addresses, dates and labels, so the model cannot invent them. Questions the writer raises get the same second look.
+7. **Check the guide** against its claims, then validate structure and evidence.
+
+Rules:
+
+- **Supported, implied, overstated, unsupported.** An implied answer is kept as Inferred, with its quote and the reason. Silence implies nothing. Waiting times and "access is closed" must be stated outright.
+- **Overstated sentences are narrowed** to what the quote supports. The narrower wording must pass a check of its own, or the sentence is marked Unverified.
+- **Any official way for an outside developer to get access counts:** creating an app, applying for access, or automatic client registration. The same for every provider.
+- **Which open questions lower the status is fixed in code** (`affects`), never chosen by the model.
+- **If official pages disagree on whether access is open,** the guide is Partial and says so.
+- **Times from developers' posts are not used as waiting times.** The pipeline does not collect dated reports, so a community estimate is added by hand.
+
+Trusting another site (`trust.ts`). All of these must hold:
+
+- An already trusted page links to it, and code finds that link.
+- The link reads like developer docs, and not like a partner, blog or social link.
+- A separate check says the page presents it as the provider's own.
+
+Only that exact host is trusted, never its parent domain. On shared hosts such as GitHub, only the linked section is.
 
 Decisions:
 
 - **Separate calls, not one long conversation.** A long conversation is billed again for everything it has read on every turn.
-- **Spending limits:** $0.60 a run. Each call reserves its worst-case cost first and is not sent if it could pass a limit.
+- **Spending limits:** $0.75 and 6 minutes a run. Each call reserves its worst-case cost first and is not sent if it could pass a limit.
 - **3 searches, not 8.** One search costs about $0.05 because its results are long. More would leave too little for reading.
 - **Everything is saved** in `research-runs/`, which is not committed because it holds copies of provider pages. `resume` redoes the later stages from saved pages.
-- **Official domains are typed in by us** when a run starts. Finding them safely for an unfamiliar app is still to be solved, before live research in Phase 4.
+- **`npm run replay`** runs the saved Slack and Shopify pages through the current rules for free. The model's newer replies are written by hand, so it tests our code, not the model.
+- **Official domains are typed in by us** when a run starts. Confirming the site with the user comes next.
+- **PDFs are skipped** until PDF support is built.
 
 ## What every guide includes
 
@@ -64,15 +84,15 @@ Decisions:
 
 | Status | When |
 |---|---|
-| Not enough evidence | No verified steps for creating the app |
+| Not enough evidence | No official source shows how an outside developer gets OAuth access |
 | Partial | A prerequisite or essential step is missing or not confirmed, or we don't know whether approval is needed |
-| Ready | Creation steps, prerequisites and whether approval is needed all have sources |
+| Ready | How to get access, prerequisites and whether approval is needed all have sources |
 
 - **It judges the route where other people connect.** Each approval route has an `audience`. Routes marked `own_use` are ignored. A route with no audience is judged.
 - **Supported means Official, or Inferred with a quote.** Community posts alone don't count.
 - **Gaps in `checkRecord.unverified` lower the status only if marked `affects`.** Marking one is a judgement made by a person.
 - **Missing times, fees, listing details and blockers don't change the status.** They are shown as Unknown.
-- **Approval needed but no official time:** a warning shows at the top of the guide. A community estimate appears only with dated, linked, first-hand reports. Provider staff posts on a forum are shown but not counted.
+- **Approval needed but no official time:** a warning shows at the top of the guide. A community estimate appears only with dated, linked, first-hand reports. Provider staff posts on a forum are shown but not counted. Any planning advice is labelled as ours.
 - **Ready means supported by sources, not tested by us.** The page says so beside the label.
 
 ## Real setup attempt
@@ -96,25 +116,34 @@ Required:
 - **Simple retry** of a failed job.
 - **Restart:** a Railway restart or redeploy interrupts running jobs. The expected behaviour is a visible failure and a successful retry, not uninterrupted execution.
 
+No heartbeat checks: the time limit catches dead runs.
+
 Optional, only if time allows:
 
-- **Heartbeat** on its own timer, to notice a dead job before the time limit. A slow page must never count as a failure.
 - **Attempt isolation**, so an older job cannot overwrite a newer one.
 
 ### Open issues for Phase 4
 
-- **False unknowns.** The pipeline can say "Unknown" when the evidence says more. Corrected by hand in the Slack and Shopify guides. Not fixed in the pipeline.
-  - When no source states the answer outright but one strongly implies it, return Inferred with the quote, not Unknown. Example: Slack review of unlisted apps.
-  - When a saved page states the answer but it was not extracted as a claim, find it before writing "Unknown". The writer sees only the claims, not the pages. Example: Shopify's table says custom distribution needs no approval.
+- **False unknowns.** The second look and the Inferred rule address both known causes. How well the model uses them is only known after a paid run.
+- **Pages cut off at 8,000 tokens.** Long pages lose their end, which hid some answers in the first runs. The run now names those pages, but does not read the rest.
 
 ## Phases
 
 1. Foundation
 2. Research test from the command line
 3. Home and guide pages
-4. Database, live research and deployment
-5. Sample guides, hand checks and the Slack setup attempt
-6. README, mobile checks and submission
+4. Live research, in this order. Ask before pushing, deploying or any paid run.
+   1. Research rules, without PDF support (done)
+   2. Home page and site confirmation
+   3. Database
+   4. Deploy with saved guides only and live research switched off
+   5. Background runs and real progress
+   6. Limits, then live research switched on
+   7. Paid test: Zoho
+   8. Real Slack setup attempt
+   9. Paid test: Swiggy
+   10. PDF support, then the DigiLocker paid test, only if time and credit allow
+5. README, mobile checks and submission
 
 There is no contextual assistant and no step completion tracking.
 

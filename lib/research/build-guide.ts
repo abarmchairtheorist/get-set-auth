@@ -1,14 +1,17 @@
 import { isOnDomain } from "../evidence.ts";
 import type { Evidence, Guide } from "../../types/guide.ts";
 import type { Statement } from "./stages.ts";
-import type {
-  CheckedClaims,
-  Claim,
-  Draft,
-  Page,
-  Provider,
-  Verdict,
+import {
+  quotesOf,
+  type CheckedClaims,
+  type Claim,
+  type Draft,
+  type Page,
+  type Provider,
+  type Verdict,
 } from "./types.ts";
+
+export type OpenQuestion = Guide["checkRecord"]["unverified"][number];
 
 type Wait = Draft["verification"][number]["wait"];
 
@@ -31,13 +34,13 @@ const describeWait = (wait: Wait) =>
 /** Every sentence in the draft that cites a claim, ready for the support check. */
 export function draftStatements(draft: Draft, claims: Claim[]): Statement[] {
   const quotes = new Map(
-    claims.map(({ id, text, quote }) => [id, `${text}\nQuote: ${quote}`]),
+    claims.map((c) => [c.id, `${c.text}\nQuote: ${quotesOf(c).join(" ... ")}`]),
   );
   const statements: Statement[] = [];
-  const add = (id: string, text: string | null, ids: string[]) => {
+  const add = (id: string, text: string | null, ids: string[], exact = false) => {
     const evidence = ids.flatMap((claimId) => quotes.get(claimId) ?? []);
     if (text && evidence.length > 0) {
-      statements.push({ id, text, evidence: evidence.join("\n") });
+      statements.push({ id, text, evidence: evidence.join("\n"), exact });
     }
   };
 
@@ -52,6 +55,7 @@ export function draftStatements(draft: Draft, claims: Claim[]): Statement[] {
       `ready-${i}`,
       `The provider supports creating an app from ${r.kind === "app_manifest" ? "an app manifest" : "a pre-filled link"}`,
       r.claimIds,
+      true,
     ),
   );
   draft.verification.forEach((v, i) => {
@@ -60,17 +64,19 @@ export function draftStatements(draft: Draft, claims: Claim[]): Statement[] {
         `verification-${i}`,
         `${v.condition}: provider review is ${v.required === "yes" ? "required" : "not required"}`,
         v.claimIds,
+        true,
       );
     }
-    add(`wait-${i}`, describeWait(v.wait), v.wait.claimIds);
+    add(`wait-${i}`, describeWait(v.wait), v.wait.claimIds, true);
   });
   return statements;
 }
 
 /**
  * Turns the draft into a guide. Quotes, URLs, dates and labels come from the
- * saved research, never from the draft. A statement that failed its support
- * check is marked unverified, or replaced by "unknown" where that is possible.
+ * saved research, never from the draft. An overstated sentence is replaced by the
+ * part its evidence supports. A statement that failed its support check is marked
+ * unverified, or replaced by "unknown" where that is possible.
  */
 export function buildGuide(input: {
   provider: Provider;
@@ -78,13 +84,18 @@ export function buildGuide(input: {
   checked: CheckedClaims;
   draft: Draft;
   verdicts: Map<string, Verdict>;
+  /** What a second look through the pages did not settle. */
+  open?: OpenQuestion[];
+  /** Answers to the writer's own questions, shown with the step they concern. */
+  stepAnswers?: { step: number; claimId: string }[];
   researchedAt: string;
 }): Guide {
   const { provider, pages, checked, draft, verdicts, researchedAt } = input;
   const claims = new Map(checked.kept.map((claim) => [claim.id, claim]));
   const pageById = new Map(pages.map((page) => [page.id, page]));
   const cited = new Set<string>();
-  const unverified = [...draft.unknowns];
+  const unverified: OpenQuestion[] = [...(input.open ?? [])];
+  const corrected = [...checked.corrected];
 
   const evidenceFor = (ids: string[], note: string | null): Evidence => {
     const found = [...new Set(ids)].flatMap((id) => claims.get(id) ?? []);
@@ -99,25 +110,48 @@ export function buildGuide(input: {
     const official = found.every(
       (claim) => pageById.get(claim.pageId)?.kind === "official",
     );
+    const reading = found.flatMap((claim) => claim.inferred ?? []);
     return {
-      label: official ? "official" : "community",
-      support: found.map(({ pageId, quote }) => ({ sourceId: pageId, quote })),
-      note,
+      label: !official ? "community" : reading.length > 0 ? "inferred" : "official",
+      support: found.flatMap((claim) =>
+        quotesOf(claim).map((quote) => ({ sourceId: claim.pageId, quote })),
+      ),
+      note: reading.length > 0 ? reading.join(" ") : note,
     };
+  };
+
+  /** An answer the quote implies but does not state is ours, so it is labelled Inferred. */
+  const asInferred = (id: string, evidence: Evidence): Evidence => {
+    const verdict = verdicts.get(id);
+    return verdict?.verdict === "implied" && evidence.label === "official"
+      ? { ...evidence, label: "inferred", note: verdict.reason || "Our reading of the quote." }
+      : evidence;
+  };
+
+  /** The wording that passed its check, which may be narrower than the draft's. */
+  const worded = (id: string, text: string): string => {
+    const verdict = verdicts.get(id);
+    if (verdict?.verdict !== "supported" || !verdict.corrected) return text;
+    corrected.push({
+      before: text,
+      after: verdict.corrected,
+      reason: verdict.reason || "The first wording said more than its source.",
+    });
+    return verdict.corrected;
   };
 
   /** Why a statement failed, or null if it passed or cites nothing to check. */
   const failure = (id: string, evidence: Evidence): string | null => {
     if (evidence.support.length === 0) return null;
     const verdict = verdicts.get(id);
-    if (verdict?.verdict === "supported") return null;
+    if (verdict?.verdict === "supported" || verdict?.verdict === "implied") return null;
     return verdict?.reason || "The support check returned no verdict";
   };
 
   const checkedEvidence = (id: string, text: string, ids: string[]): Evidence => {
     const evidence = evidenceFor(ids, null);
     const reason = failure(id, evidence);
-    if (reason === null) return evidence;
+    if (reason === null) return asInferred(id, evidence);
     unverified.push({ statement: text, reason });
     return { ...evidence, label: "unverified", note: reason };
   };
@@ -151,7 +185,25 @@ export function buildGuide(input: {
       unverified.push({ statement: describeWait(wait) ?? "Waiting time", reason });
       return unknown(reason);
     }
-    if (wait.status === "not_required") return { status: "not_required", evidence };
+    if (wait.status === "not_required") {
+      return { status: "not_required", evidence: asInferred(`wait-${i}`, evidence) };
+    }
+    // Only a time the provider states counts. A community estimate needs dated
+    // reports, which this pipeline does not collect.
+    if (evidence.label !== "official" || verdicts.get(`wait-${i}`)?.verdict === "implied") {
+      unverified.push({
+        statement: `Waiting time: ${wait.note}`,
+        reason: "The provider does not state this time. Do not plan around it.",
+      });
+      return {
+        status: "not_published",
+        evidence: {
+          label: "unknown",
+          support: [],
+          note: "The official pages we read give no waiting time.",
+        },
+      };
+    }
     if (wait.maxDays === null || !wait.note) {
       return unknown("The source gives no usable time.");
     }
@@ -183,11 +235,25 @@ export function buildGuide(input: {
   const steps = draft.steps.map((step, i): Guide["steps"][number] => {
     const evidence = evidenceFor(step.claimIds, null);
     const reason = failure(`step-${i}`, evidence);
-    if (reason !== null) unverified.push({ statement: step.description, reason });
+    const description = worded(`step-${i}`, step.description);
+    if (reason !== null) unverified.push({ statement: description, reason });
+    // The model names the kind of access. An official registration claim must back it.
+    const givesAccess = step.claimIds.some((id) => {
+      const claim = claims.get(id);
+      return (
+        claim?.topic === "registration" &&
+        pageById.get(claim.pageId)?.kind === "official"
+      );
+    });
+    const answers = (input.stepAnswers ?? [])
+      .filter((a) => Math.min(Math.max(a.step, 0), draft.steps.length - 1) === i)
+      .map((a) => a.claimId);
     return {
       id: uniqueId(step.title),
       title: step.title,
-      description: step.description,
+      description,
+      stage: step.stage,
+      ...(step.access && givesAccess && { access: step.access }),
       effort: {
         minMinutes: step.minMinutes,
         maxMinutes: step.maxMinutes,
@@ -195,7 +261,7 @@ export function buildGuide(input: {
       },
       responsibility: { developer: step.developer, agent: step.agent },
       values: step.values,
-      claims: [...new Set(step.claimIds)].flatMap((id) => {
+      claims: [...new Set([...step.claimIds, ...answers])].flatMap((id) => {
         const claim = claims.get(id);
         return claim ? [{ text: claim.text, evidence: evidenceFor([id], null) }] : [];
       }),
@@ -233,7 +299,10 @@ export function buildGuide(input: {
   const blockers = draft.blockers.map((blocker, i) => ({
     id: uniqueId(blocker.title),
     title: blocker.title,
-    detail: blocker.detail,
+    detail: withoutPrefix(
+      worded(`blocker-${i}`, `${blocker.title}. ${blocker.detail}`),
+      `${blocker.title}. `,
+    ),
     resolution: blocker.resolution,
     evidence: checkedEvidence(`blocker-${i}`, blocker.title, blocker.claimIds),
   }));
@@ -244,9 +313,12 @@ export function buildGuide(input: {
       item.condition,
       item.required === "unknown" ? [] : item.claimIds,
     );
-    const settled = evidence.label === "official" || evidence.label === "community";
+    const settled =
+      evidence.support.length > 0 &&
+      ["official", "community", "inferred"].includes(evidence.label);
     return {
       condition: item.condition,
+      audience: item.audience,
       required: settled ? item.required : ("unknown" as const),
       submission: item.submission,
       wait: buildWait(item.wait, i),
@@ -279,7 +351,7 @@ export function buildGuide(input: {
     difficulty: draft.difficulty,
     researchedAt,
     prerequisites: draft.prerequisites.map((p, i) => ({
-      text: p.text,
+      text: worded(`prerequisite-${i}`, p.text),
       evidence: checkedEvidence(`prerequisite-${i}`, p.text, p.claimIds),
     })),
     readyToUse:
@@ -292,7 +364,10 @@ export function buildGuide(input: {
     steps,
     scopes: draft.scopes.map((scope, i) => ({
       name: scope.name,
-      purpose: scope.purpose,
+      purpose: withoutPrefix(
+        worded(`scope-${i}`, `${scope.name}: ${scope.purpose}`),
+        `${scope.name}: `,
+      ),
       requirement: scope.requirement,
       sensitivity: scope.sensitivity,
       evidence: checkedEvidence(`scope-${i}`, scope.name, scope.claimIds),
@@ -305,7 +380,7 @@ export function buildGuide(input: {
         method: "source",
         checkedAt: researchedAt,
       })),
-      corrected: checked.corrected,
+      corrected,
       unverified,
     },
   };
@@ -323,6 +398,9 @@ export function buildGuide(input: {
       })),
   };
 }
+
+const withoutPrefix = (text: string, prefix: string) =>
+  text.startsWith(prefix) ? text.slice(prefix.length) : text;
 
 function isJson(text: string): boolean {
   try {

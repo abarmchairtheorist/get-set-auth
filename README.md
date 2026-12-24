@@ -25,11 +25,12 @@ npm run dev
 
 ## Research a provider
 
-Put `ANTHROPIC_API_KEY=...` in `.env.local`. A run costs about $0.55 and stops before $0.60.
+Put `ANTHROPIC_API_KEY=...` in `.env.local`. Past runs cost about $0.55. A run now stops before $0.75.
 
 ```
 npm run research -- new "Slack" https://slack.com slack.com,slack.dev
 npm run research -- resume <run> check
+npm run replay   # saved Slack and Shopify runs through the current rules, no API cost
 ```
 
 The last part of `new` lists the provider's official domains. Results are saved in

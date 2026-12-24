@@ -65,7 +65,7 @@ export function ApprovalTimeWarning({ guide }: { guide: Guide }) {
 }
 
 export function CommunityEstimate({
-  wait: { estimate, note, reports, context },
+  wait: { estimate, note, reports, context, advice },
   route,
   sources,
 }: {
@@ -75,6 +75,8 @@ export function CommunityEstimate({
 }) {
   const dates = reports.map((r) => r.postedAt).sort();
   const count = reports.length === 1 ? "1 report" : `${reports.length} reports`;
+  const beside = context.filter((c) => c.prominent);
+  const others = context.filter((c) => !c.prominent);
   const [first, last] = [dates[0], dates[dates.length - 1]].map(formatDate);
   return (
     <div className="mt-3 text-sm">
@@ -86,13 +88,40 @@ export function CommunityEstimate({
           Not confirmed by the provider.
         </span>
       </p>
-      {route && <p className="text-muted">For: {route}</p>}
+      {beside.map((c) => (
+        <p key={c.text} className="mt-2">
+          <span className="font-medium">{c.text}</span>
+          <br />
+          <span className="text-muted">
+            Forum post, {formatDate(c.postedAt)}. Not counted as a report.
+          </span>
+        </p>
+      ))}
+      {advice && (
+        <p className="mt-2">
+          <span className="font-medium">Our advice: {advice}</span>
+          <br />
+          <span className="text-muted">This is our suggestion, not a provider promise.</span>
+        </p>
+      )}
+      {route && <p className="mt-2 text-muted">For: {route}</p>}
       <p className="text-muted">{note}</p>
       <details className="mt-1">
         <summary className="w-fit cursor-pointer py-1 text-muted hover:text-text">
           <span className="ml-1 underline underline-offset-4">See the reports</span>
         </summary>
         <ul className="mt-2 space-y-3">
+          {beside.map((c) => (
+            <li key={c.text}>
+              <p>
+                {c.text}{" "}
+                <span className="text-muted">
+                  (posted {formatDate(c.postedAt)}, not counted)
+                </span>
+              </p>
+              <Quotes support={c.support} sources={sources} />
+            </li>
+          ))}
           {reports.map((r) => (
             <li key={r.waited}>
               <p>
@@ -103,11 +132,11 @@ export function CommunityEstimate({
             </li>
           ))}
         </ul>
-        {context.length > 0 && (
+        {others.length > 0 && (
           <>
             <p className="mt-3 font-medium">Other forum posts, not counted</p>
             <ul className="mt-2 space-y-3">
-              {context.map((c) => (
+              {others.map((c) => (
                 <li key={c.text}>
                   <p>
                     {c.text}{" "}

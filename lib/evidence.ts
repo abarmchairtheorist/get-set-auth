@@ -30,9 +30,18 @@ const isComposioClaim = (path: string) =>
 export const isSupported = ({ label, support }: Evidence) =>
   (label === "official" || label === "inferred") && support.length > 0;
 
+/** An entry is a domain, or one section of a shared host such as "github.com/example". */
 export function isOnDomain(url: string, domains: string[]): boolean {
-  const host = new URL(url).hostname;
-  return domains.some((d) => host === d || host.endsWith(`.${d}`));
+  const { hostname, pathname } = new URL(url);
+  return domains.some((entry) => {
+    const slash = entry.indexOf("/");
+    if (slash === -1) return hostname === entry || hostname.endsWith(`.${entry}`);
+    const section = entry.slice(slash);
+    return (
+      hostname === entry.slice(0, slash) &&
+      (pathname === section || pathname.startsWith(`${section}/`))
+    );
+  });
 }
 
 /** Forums on a provider's own domain hold users' posts, not the provider's word. */

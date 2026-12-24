@@ -75,8 +75,12 @@ export const StepSchema = z.object({
   description: text,
   /** What the step is for. Without it on every step, neither time total can be given. */
   stage: z.enum(["test_app", "public_launch"]).optional(),
-  /** Marks the step that registers the app. lib/status.ts needs its evidence. */
-  createsApp: z.literal(true).optional(),
+  /**
+   * Marks a step that gives an outside developer OAuth access. Any official way
+   * counts: creating the app yourself, applying for access, or automatic client
+   * registration. lib/status.ts needs its evidence.
+   */
+  access: z.enum(["self_serve", "application", "automatic"]).optional(),
   /** Null when there is no reasonable basis for an estimate. */
   effort: EffortSchema.nullable(),
   /** The only place that says who acts. Null means that party has nothing to do. */
@@ -119,7 +123,17 @@ export const CommunityWaitSchema = z.object({
     .array(z.object({ waited: text, postedAt: z.iso.date(), support: quotes }))
     .min(1),
   /** Posts that add context but are not counted, such as replies from provider staff. */
-  context: z.array(z.object({ text, postedAt: z.iso.date(), support: quotes })),
+  context: z.array(
+    z.object({
+      text,
+      postedAt: z.iso.date(),
+      support: quotes,
+      /** Shown next to the estimate instead of inside the list of posts. */
+      prominent: z.literal(true).optional(),
+    }),
+  ),
+  /** What we suggest, always labelled as ours. Never the provider's word. */
+  advice: text.optional(),
 });
 
 /** Approval usually depends on scopes or distribution, so it is a list of cases. */

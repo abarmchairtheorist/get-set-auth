@@ -12,6 +12,7 @@ export const TOPICS = [
   "distribution",
   "restriction",
   "ready_to_use",
+  "no_outside_access",
 ] as const;
 
 export type Topic = (typeof TOPICS)[number];
@@ -20,7 +21,7 @@ export type Provider = {
   name: string;
   slug: string;
   website: string;
-  /** Set by us when a run starts. Never taken from model output. */
+  /** Set by us when a run starts. Sites are added only by lib/research/trust.ts. */
   domains: string[];
 };
 
@@ -38,8 +39,14 @@ export type Claim = {
   topic: Topic;
   text: string;
   quote: string;
+  /** A second passage on the same page, such as a table's header row. */
+  moreQuotes?: string[];
   pageId: string;
+  /** Why we conclude this, when the page implies it but does not say it outright. */
+  inferred?: string;
 };
+
+export const quotesOf = (claim: Claim) => [claim.quote, ...(claim.moreQuotes ?? [])];
 
 export type RejectedClaim = Claim & { reason: string };
 
@@ -82,6 +89,8 @@ export const DraftSchema = z.object({
       effortAssumption: z.string(),
       developer: z.string().nullable(),
       agent: z.string().nullable(),
+      stage: z.enum(["test_app", "public_launch"]),
+      access: z.enum(["self_serve", "application", "automatic"]).nullable(),
       values: z.array(z.object({ label: z.string(), value: z.string() })),
       claimIds,
     }),
@@ -98,6 +107,7 @@ export const DraftSchema = z.object({
   verification: z.array(
     z.object({
       condition: z.string(),
+      audience: z.enum(["others", "own_use"]),
       required: z.enum(["yes", "no", "unknown"]),
       submission: z.array(z.string()),
       claimIds,
@@ -119,7 +129,8 @@ export const DraftSchema = z.object({
       claimIds,
     }),
   ),
-  unknowns: z.array(z.object({ statement: z.string(), reason: z.string() })),
+  /** Questions the claims leave open, besides those already known to be open. */
+  newQuestions: z.array(z.object({ text: z.string(), step: z.int() })),
 });
 
 export type Draft = z.infer<typeof DraftSchema>;
@@ -127,8 +138,8 @@ export type Draft = z.infer<typeof DraftSchema>;
 /** The support check's view of one statement. */
 export type Verdict = {
   id: string;
-  verdict: "supported" | "overstated" | "unsupported";
+  verdict: "supported" | "implied" | "overstated" | "unsupported";
   reason: string;
-  /** For an overstated claim: what the quote does support. */
+  /** What the evidence does support, when the first wording said too much. */
   corrected: string | null;
 };
