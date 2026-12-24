@@ -1,9 +1,10 @@
 import Link from "next/link";
+import { Page } from "@/components/layout/page";
 
 export default function GuideNotFound() {
   return (
-    <main className="mx-auto max-w-[1200px] px-4 py-12 md:px-8 md:py-16">
-      <h1 className="text-[28px] leading-9 font-semibold tracking-tight">
+    <Page>
+      <h1 className="type-display">
         There is no guide at this address.
       </h1>
       <p className="mt-3 text-muted">
@@ -13,6 +14,6 @@ export default function GuideNotFound() {
         </Link>
         .
       </p>
-    </main>
+    </Page>
   );
 }

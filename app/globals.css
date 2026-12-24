@@ -2,50 +2,110 @@
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
+/* "bg" and "ink" pairs fill a label. The plain colour is for text and lines on the page. */
 [data-theme="light"] {
   color-scheme: light;
-  --canvas: #ffffff;
-  --surface: #f6f7f9;
-  --border: #e6e8ed;
-  --control: #868d9b;
-  --text: #20242c;
-  --muted: #5b6270;
-  --accent: #6256c7;
+  --canvas: #faf8ff;
+  --raised: #ffffff;
+  --surface: #f3f2fe;
+  --sunken: #ededf9;
+  --border: #c4c5d7;
+  --control: #747686;
+  --text: #1a1b23;
+  --muted: #434655;
+  --accent: #0037b0;
+  --accent-hover: #1d4ed8;
   --on-accent: #ffffff;
-  --success: #1f7a4d;
-  --warning: #8a5a00;
-  --danger: #b3261e;
+  --success: #15803d;
+  --success-bg: #dcfce7;
+  --success-ink: #14532d;
+  --warning: #b45309;
+  --warning-bg: #fef3c7;
+  --warning-ink: #78350f;
+  --info-bg: #e0f2fe;
+  --info-ink: #0c4a6e;
+  --danger: #ba1a1a;
+  --danger-bg: #ffdad6;
+  --danger-ink: #93000a;
 }
 
 [data-theme="dark"] {
   color-scheme: dark;
-  --canvas: #17191f;
-  --surface: #20232b;
-  --border: #343844;
-  --control: #747b8c;
-  --text: #eceef3;
-  --muted: #a3a9b6;
-  --accent: #9a8af5;
-  --on-accent: #17191f;
-  --success: #5fc18d;
-  --warning: #e0a94a;
-  --danger: #f08a80;
+  --canvas: #11131b;
+  --raised: #0c0e16;
+  --surface: #1a1b23;
+  --sunken: #1e1f27;
+  --border: #434655;
+  --control: #8e90a0;
+  --text: #e2e1ed;
+  --muted: #c4c5d7;
+  --accent: #b7c4ff;
+  --accent-hover: #cad3ff;
+  --on-accent: #002682;
+  --success: #dcfce7;
+  --success-bg: #14532d;
+  --success-ink: #dcfce7;
+  --warning: #fef3c7;
+  --warning-bg: #78350f;
+  --warning-ink: #fef3c7;
+  --info-bg: #0c4a6e;
+  --info-ink: #e0f2fe;
+  --danger: #ffb4ab;
+  --danger-bg: #93000a;
+  --danger-ink: #ffdad6;
 }
 
 @theme inline {
   --color-canvas: var(--canvas);
+  --color-raised: var(--raised);
   --color-surface: var(--surface);
+  --color-sunken: var(--sunken);
   --color-border: var(--border);
   --color-control: var(--control);
   --color-text: var(--text);
   --color-muted: var(--muted);
   --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
   --color-on-accent: var(--on-accent);
   --color-success: var(--success);
+  --color-success-bg: var(--success-bg);
+  --color-success-ink: var(--success-ink);
   --color-warning: var(--warning);
+  --color-warning-bg: var(--warning-bg);
+  --color-warning-ink: var(--warning-ink);
+  --color-info-bg: var(--info-bg);
+  --color-info-ink: var(--info-ink);
   --color-danger: var(--danger);
-  --font-sans: var(--font-inter), system-ui, sans-serif;
-  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+  --color-danger-bg: var(--danger-bg);
+  --color-danger-ink: var(--danger-ink);
+  --font-sans: var(--font-body), system-ui, sans-serif;
+  --font-display: var(--font-heading), system-ui, sans-serif;
+  --font-mono: var(--font-code), ui-monospace, monospace;
+  --text-sm: 14px;
+  --text-sm--line-height: 22px;
+  --text-base: 16px;
+  --text-base--line-height: 26px;
+  --default-transition-duration: 100ms;
+}
+
+/* The four heading sizes. Nothing on the site is smaller than text-sm. */
+@utility type-display {
+  font: 600 28px / 34px var(--font-display);
+  letter-spacing: -0.5px;
+  text-wrap: balance;
+  @media (width >= 48rem) {
+    font-size: 36px;
+    line-height: 44px;
+    letter-spacing: -0.75px;
+  }
+}
+@utility type-headline {
+  font: 600 20px / 28px var(--font-display);
+  letter-spacing: -0.25px;
+}
+@utility type-title {
+  font: 600 16px / 24px var(--font-display);
+  letter-spacing: -0.1px;
 }
 
 @layer base {

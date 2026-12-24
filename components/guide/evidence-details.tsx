@@ -20,7 +20,7 @@ export function EvidenceDetails({ evidence, sources, checked }: Props) {
   const { label, support, note } = evidence;
   if (support.length === 0) {
     return (
-      <div className="mt-1 text-sm">
+      <div className="mt-2 text-sm">
         <EvidenceLabel label={label} />
         {note && <p className="text-muted">{note}</p>}
         <CheckedMark on={checked} />
@@ -28,7 +28,7 @@ export function EvidenceDetails({ evidence, sources, checked }: Props) {
     );
   }
   return (
-    <div className="mt-1 text-sm">
+    <div className="mt-2 text-sm">
       <details>
         <summary className="w-fit cursor-pointer py-1 text-muted hover:text-text">
           <span className="ml-1 inline-flex flex-wrap items-center gap-x-3">

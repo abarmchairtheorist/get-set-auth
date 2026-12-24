@@ -8,12 +8,14 @@ export function ConfirmButton({
   site,
   name,
   askName = false,
+  variant,
   children,
 }: {
   site: string;
   name: string;
   /** Lets the visitor give the app's name when the site did not. */
   askName?: boolean;
+  variant?: "primary" | "secondary";
   children: string;
 }) {
   return (
@@ -31,7 +33,7 @@ export function ConfirmButton({
       <input type="hidden" name="site" value={site} />
       <input type="hidden" name="name" value={name} />
       <input type="hidden" name="token" value={signChoice(site, name)} />
-      <Button type="submit" aria-label={`${children}: ${site}`}>
+      <Button type="submit" variant={variant} aria-label={`${children}: ${site}`}>
         {children}
       </Button>
     </form>

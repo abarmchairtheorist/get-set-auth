@@ -3,7 +3,7 @@ import { EvidenceDetails, SourceLink } from "./evidence-details";
 import { ComposioListing } from "./composio-listing";
 import { GuideSection } from "./guide-section";
 
-const heading = "font-semibold";
+const heading = "type-title";
 
 export function OwnApp({ guide: { appName, ownApp, composioListing, sources } }: { guide: Guide }) {
   const entry = ownApp?.directory;

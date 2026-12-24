@@ -19,7 +19,7 @@ export function SearchForm({ query, error, large }: Props) {
         autoComplete="off"
         large={large}
         action={
-          <Button type="submit" className={large ? "h-12" : ""}>
+          <Button type="submit" className={large ? "h-13 px-6" : ""}>
             Find setup requirements
           </Button>
         }

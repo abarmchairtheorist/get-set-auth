@@ -1,32 +1,80 @@
+import { Badge, type Tone } from "@/components/ui/badge";
+import { Icon, type IconName } from "@/components/ui/icon";
 import { formatDate, testContext, testCoverage } from "@/lib/format";
-import { guideStatus, routesWithoutApprovalTime, statusSummary } from "@/lib/status";
+import { guideStatus, routesWithoutApprovalTime, statusSummary, type GuideStatus } from "@/lib/status";
 import type { CommunityWait, Guide, Source } from "@/types/guide";
 import { CheckedMark, Quotes } from "./evidence-details";
 
-const labels = {
-  ready: { name: "Guide ready", color: "text-success" },
-  partial: { name: "Partial", color: "text-warning" },
-  not_enough_evidence: { name: "Not enough evidence", color: "text-warning" },
+type Label = GuideStatus["label"];
+
+const labels: Record<Label, { name: string; tone: Tone; icon: IconName; meaning: string }> = {
+  ready: {
+    name: "Guide ready",
+    tone: "success",
+    icon: "ready",
+    meaning:
+      "How to get access, prerequisites and whether approval is needed all have sources. It does not mean we tested the setup.",
+  },
+  partial: {
+    name: "Partial",
+    tone: "warning",
+    icon: "half",
+    meaning:
+      "A prerequisite or essential setup step is missing, or we don’t know whether approval is needed.",
+  },
+  not_enough_evidence: {
+    name: "Not enough evidence",
+    tone: "danger",
+    icon: "question",
+    meaning: "No official source confirms how to get OAuth access.",
+  },
 };
 
-export function StatusLabel({ guide }: { guide: Guide }) {
-  const { name, color } = labels[guideStatus(guide).label];
-  return <span className={`font-semibold ${color}`}>{name}</span>;
+function StatusBadge({ label }: { label: Label }) {
+  const { name, tone, icon } = labels[label];
+  return (
+    <Badge tone={tone}>
+      <Icon name={icon} size={14} />
+      {name}
+    </Badge>
+  );
+}
+
+export const StatusLabel = ({ guide }: { guide: Guide }) => (
+  <StatusBadge label={guideStatus(guide).label} />
+);
+
+/** Goes with every status: Ready means supported by sources, not tested by us. */
+export function TestedLine({ guide }: { guide: Guide }) {
+  const context = testContext(guide);
+  return (
+    <p className="mt-1 text-sm text-muted">
+      Based on sources. {context && `Tested by us, ${context}. `}
+      {testCoverage(guide)}
+    </p>
+  );
+}
+
+export function StatusKey() {
+  return (
+    <dl className="divide-y divide-border border-y border-border">
+      {(Object.keys(labels) as Label[]).map((label) => (
+        <div key={label} className="py-3 sm:flex sm:gap-6">
+          <dt className="sm:w-[200px] sm:shrink-0">
+            <StatusBadge label={label} />
+          </dt>
+          <dd className="mt-1 sm:mt-0">{labels[label].meaning}</dd>
+        </div>
+      ))}
+    </dl>
+  );
 }
 
 export function GuideStatusLine({ guide }: { guide: Guide }) {
   const { label } = guideStatus(guide);
-  const context = testContext(guide);
   return (
-    <div className="mt-3">
+    <div className="mt-4">
       <p>
-        <StatusLabel guide={guide} />{" "}
-        <span className="text-sm text-muted">
-          Based on sources. {context && `Tested by us, ${context}. `}
-          {testCoverage(guide)}
-        </span>
-      </p>
-      <p className="text-sm text-muted">
         {statusSummary(guide)}{" "}
         {label !== "ready" && (
           <a href="#unknowns" className="text-accent underline underline-offset-4">
@@ -34,6 +82,7 @@ export function GuideStatusLine({ guide }: { guide: Guide }) {
           </a>
         )}
       </p>
+      <TestedLine guide={guide} />
     </div>
   );
 }

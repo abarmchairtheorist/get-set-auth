@@ -6,7 +6,7 @@ export function StepTest({ guide, step }: { guide: Guide; step: GuideStep }) {
   const test = step.testingStatus;
   if (test.status === "documentation_only") {
     return (
-      <p className="mt-4 text-sm text-muted">
+      <p>
         {guide.setupTest
           ? "Not tried. This step comes from documentation."
           : "From documentation. We have not tried this step."}
@@ -14,7 +14,7 @@ export function StepTest({ guide, step }: { guide: Guide; step: GuideStep }) {
     );
   }
   return (
-    <div className="mt-4 rounded-md border border-border bg-surface px-4 py-3 text-sm">
+    <div className="rounded-md border border-border bg-surface px-4 py-3 text-sm">
       <p className="font-medium">
         {test.status === "attempted"
           ? "Tested by us"

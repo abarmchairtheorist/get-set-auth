@@ -29,13 +29,16 @@ export type Run = {
   stage: number;
   createdAt: Date;
   finishedAt: Date | null;
+  /** How long it has taken so far, by the database's clock alone. */
+  seconds: number;
 };
 
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
 const runColumns = () => db()`
   id, app_name as "appName", site, status, problem, stage,
-  created_at as "createdAt", finished_at as "finishedAt"`;
+  created_at as "createdAt", finished_at as "finishedAt",
+  extract(epoch from coalesce(finished_at, now()) - created_at)::int as seconds`;
 
 export async function createPretendRun(appName: string, site: string): Promise<Run> {
   const [run] = await db()<Run[]>`

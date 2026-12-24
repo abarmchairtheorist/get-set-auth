@@ -11,13 +11,17 @@ import { CommunityEstimate } from "@/components/guide/guide-status";
 import { GuideStepItem } from "@/components/guide/guide-step";
 import { OwnApp } from "@/components/guide/own-app";
 import { RouteWarning } from "@/components/guide/route-warning";
+import { StepCount } from "@/components/guide/step-fold";
 import { TestedNote } from "@/components/guide/step-test";
 import { WaitTime } from "@/components/guide/wait-time";
 import { GuideLayout } from "@/components/layout/guide-layout";
+import { buttonClass } from "@/components/ui/button";
 import { CopyValue } from "@/components/ui/copy-value";
 import { EvidenceLabel } from "@/components/ui/evidence-label";
+import { Icon } from "@/components/ui/icon";
 import { approvalAnswer, failedCheck } from "@/lib/format";
 import { findGuide, guides } from "@/lib/guides";
+import { problemReport } from "@/lib/links";
 import { exampleScopes, isOpen, openItems } from "@/lib/open-items";
 import { findSavedGuide } from "@/lib/runs";
 
@@ -31,6 +35,7 @@ const sections = [
   { id: "approval", title: "Approval and waiting" },
   { id: "blockers", title: "Blockers" },
   { id: "unknowns", title: "Unknown or unverified" },
+  { id: "corrections", title: "Corrections" },
   { id: "sources", title: "Sources" },
 ];
 
@@ -58,7 +63,7 @@ export default function GuidePage({ params }: PageProps<"/guides/[slug]">) {
   return (
     <Suspense
       fallback={
-        <main className="mx-auto max-w-[1200px] px-4 py-8 text-muted md:px-8">Opening the guide.</main>
+        <main className="px-4 py-8 text-muted md:px-6">Opening the guide.</main>
       }
     >
       <GuideContent params={params} />
@@ -73,8 +78,15 @@ async function GuideContent({ params }: Pick<PageProps<"/guides/[slug]">, "param
   const open = openItems(guide);
   const examples = exampleScopes(guide);
 
+  const stepIds = guide.steps.map((s) => s.id);
+  const count = <StepCount slug={guide.slug} ids={stepIds} />;
+  const corrected = checkRecord.corrected.length;
+
   return (
-    <GuideLayout sections={sections}>
+    <GuideLayout
+      sections={sections.filter(({ id }) => id !== "corrections" || corrected > 0)}
+      progress={count}
+    >
       <GuideHeader guide={guide} />
       <GuideOverview guide={guide} />
       <OwnApp guide={guide} />
@@ -132,6 +144,9 @@ async function GuideContent({ params }: Pick<PageProps<"/guides/[slug]">, "param
         title="Setup steps"
         intro="Times are our estimates of hands-on work."
       >
+        <p role="status" className="mb-4 text-sm font-medium">
+          {count}
+        </p>
         <ol className={list}>
           {guide.steps.map((step, i) => (
             <GuideStepItem
@@ -159,7 +174,7 @@ async function GuideContent({ params }: Pick<PageProps<"/guides/[slug]">, "param
               <ul className="mt-2 space-y-1">
                 {examples.map(({ step, value }) => (
                   <li key={value}>
-                    <code className="font-mono text-[13px] break-all">{value}</code>{" "}
+                    <code className="font-mono text-sm break-all">{value}</code>{" "}
                     <a href={`#${step.id}`} className="text-sm text-accent underline underline-offset-4">
                       See the step
                     </a>
@@ -175,7 +190,7 @@ async function GuideContent({ params }: Pick<PageProps<"/guides/[slug]">, "param
             {guide.scopes.map((scope) => (
               <li key={scope.name} className="py-4">
                 <div className="flex flex-wrap items-baseline gap-x-3">
-                  <code className="font-mono text-[13px] break-all">{scope.name}</code>
+                  <code className="font-mono text-sm break-all">{scope.name}</code>
                   <span className="text-sm text-muted capitalize">
                     {scope.requirement}
                   </span>
@@ -197,7 +212,7 @@ async function GuideContent({ params }: Pick<PageProps<"/guides/[slug]">, "param
         <ul className={list}>
           {guide.verification.map((v) => (
             <li key={v.condition} className="py-5">
-              <h3 className="font-semibold">{v.condition}</h3>
+              <h3 className="type-title">{v.condition}</h3>
               <AppliesTo guide={guide} products={v.products} />
               <p className="mt-1 font-medium">{approvalAnswer(guide, v)}</p>
               <EvidenceDetails evidence={v.evidence} sources={sources} />
@@ -205,7 +220,7 @@ async function GuideContent({ params }: Pick<PageProps<"/guides/[slug]">, "param
               {v.warning && <RouteWarning warning={v.warning} sources={sources} />}
               {v.claims && (
                 <div className="mt-3">
-                  <h4 className="text-sm font-medium">What to know</h4>
+                  <h4 className="text-sm font-medium text-muted">What to know</h4>
                   <ul className="space-y-2">
                     {v.claims.map((claim) => (
                       <li key={claim.text}>
@@ -222,7 +237,7 @@ async function GuideContent({ params }: Pick<PageProps<"/guides/[slug]">, "param
               )}
               {v.submission.length > 0 && (
                 <div className="mt-3">
-                  <h4 className="text-sm font-medium">What to prepare</h4>
+                  <h4 className="text-sm font-medium text-muted">What to prepare</h4>
                   <ul className="list-disc pl-5 text-muted">
                     {v.submission.map((item) => (
                       <li key={item}>{item}</li>
@@ -231,7 +246,7 @@ async function GuideContent({ params }: Pick<PageProps<"/guides/[slug]">, "param
                 </div>
               )}
               <div className="mt-3">
-                <h4 className="text-sm font-medium">Waiting time</h4>
+                <h4 className="text-sm font-medium text-muted">Waiting time</h4>
                 {v.wait.status === "estimate" || v.wait.status === "not_required" ? (
                   <>
                     <WaitTime wait={v.wait} />
@@ -263,7 +278,7 @@ async function GuideContent({ params }: Pick<PageProps<"/guides/[slug]">, "param
           <ul className={list}>
             {guide.blockers.map((b) => (
               <li key={b.id} className="py-5">
-                <h3 className="font-semibold">
+                <h3 className="type-title">
                   {b.title}
                   {b.id === guide.mainBlockerId && (
                     <span className="ml-3 text-sm font-normal text-muted">
@@ -301,33 +316,26 @@ async function GuideContent({ params }: Pick<PageProps<"/guides/[slug]">, "param
             ))}
           </ul>
         )}
-        {checkRecord.corrected.length > 0 && (
-          // Open on a reviewed or tested guide, so its corrections are in plain sight.
-          <details
-            id="corrections"
-            className="mt-6 scroll-mt-6"
-            open={Boolean(guide.reviewedAt ?? guide.setupTest)}
-          >
-            <summary className="w-fit cursor-pointer py-1 font-semibold">
-              Corrections and conflicts ({checkRecord.corrected.length})
-            </summary>
-            <ul>
-              {checkRecord.corrected.map((c) => (
-                <li key={c.before} className="mt-2">
-                  <p className="text-muted">
-                    Before: <s>{c.before}</s>
-                  </p>
-                  <p>Now: {c.after}</p>
-                  <p className="text-sm text-muted">
-                    {c.foundBy && `${foundBy[c.foundBy]} `}
-                    {c.reason}
-                  </p>
-                </li>
-              ))}
-            </ul>
-          </details>
-        )}
       </GuideSection>
+
+      {corrected > 0 && (
+        <GuideSection id="corrections" title={`Corrections and conflicts (${corrected})`}>
+          <ul className={list}>
+            {checkRecord.corrected.map((c) => (
+              <li key={c.before} className="space-y-1 py-4">
+                <p className="text-muted">
+                  Before: <s>{c.before}</s>
+                </p>
+                <p>Now: {c.after}</p>
+                <p className="text-sm text-muted">
+                  {c.foundBy && `${foundBy[c.foundBy]} `}
+                  {c.reason}
+                </p>
+              </li>
+            ))}
+          </ul>
+        </GuideSection>
+      )}
 
       <GuideSection id="sources" title="Sources">
         <ul className={list}>
@@ -339,6 +347,14 @@ async function GuideContent({ params }: Pick<PageProps<"/guides/[slug]">, "param
           ))}
         </ul>
       </GuideSection>
+
+      <div className="mt-10 border-t border-border pt-8">
+        <a href={problemReport(guide)} target="_blank" rel="noreferrer" className={buttonClass("secondary")}>
+          <Icon name="flag" />
+          Report a problem with this guide
+        </a>
+        <p className="mt-2 text-sm text-muted">Opens a GitHub issue for you to fill in.</p>
+      </div>
     </GuideLayout>
   );
 }

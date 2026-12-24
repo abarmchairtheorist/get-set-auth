@@ -202,12 +202,12 @@ Still unknown until a paid run: how well the second look, the Inferred rule and 
    11. PDF support, then the DigiLocker paid test, only if time and credit allow
 5. README, mobile checks and submission
 
-There is no contextual assistant and no step completion tracking.
+There is no contextual assistant. Step completion is kept only in the browser.
 
 ## Guide header
 
 The header shows, in this order: first step with the developer portal, time to a
-working test app, approval and wait, main blocker, what the agent does, what the
+test app, approval and wait, main blocker, what the agent does, what the
 developer does. Under the status label, one plain sentence gives the main reason for it.
 It also has "Copy link". Overview holds the summary, launch time,
 difficulty, OAuth docs and research date, and does not repeat the header.
@@ -215,6 +215,10 @@ difficulty, OAuth docs and research date, and does not repeat the header.
 ## What is still unknown
 
 `lib/open-items.ts` turns our standard questions into plain statements. If the guide answers one for some routes, only the routes that are left are listed. This is wording only and never changes the status. When approval is unknown for a route where other people connect, the guide offers a short question to send to the provider.
+
+## What stays in the browser
+
+The theme follows the device until someone uses the switch. Their choice and the steps they mark completed are kept in `localStorage`, never sent to us. A run's time so far comes from the database clock, so a refresh or a slow computer clock cannot reset it. Fonts are downloaded at build time and served from our own site.
 
 ## Several products
 

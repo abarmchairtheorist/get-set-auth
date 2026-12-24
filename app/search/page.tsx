@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { connection } from "next/server";
+import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
 import { GuideCards } from "@/components/guide/guide-list";
 import { SearchForm, WebsiteForm } from "@/components/guide/search-form";
+import { Page } from "@/components/layout/page";
 import { PretendNote, StandInNote } from "@/components/research/pretend-note";
 import { SiteChoices } from "@/components/research/site-choices";
+import { Icon } from "@/components/ui/icon";
 import { guides, searchGuides } from "@/lib/guides";
 import { identify } from "@/lib/identify";
 import { CAPS } from "@/lib/limits";
@@ -19,16 +22,19 @@ export const metadata: Metadata = { title: "Search" };
 
 export default function SearchPage({ searchParams }: PageProps<"/search">) {
   return (
-    <main className="mx-auto max-w-[1200px] px-4 py-12 md:px-8 md:py-16">
-      <div className="max-w-[720px]">
-        <h1 className="mb-8 text-[28px] leading-9 font-semibold tracking-tight">
-          Find an app
-        </h1>
-        <Suspense fallback={<SearchForm />}>
-          <Search searchParams={searchParams} />
-        </Suspense>
-      </div>
-    </main>
+    <Page>
+      <Link
+        href="/"
+        className="mb-4 inline-flex items-center gap-2 py-1 text-sm font-medium text-muted hover:text-text"
+      >
+        <Icon name="left" />
+        Back to home
+      </Link>
+      <h1 className="type-title mb-4">Find an app</h1>
+      <Suspense fallback={<SearchForm large />}>
+        <Search searchParams={searchParams} />
+      </Suspense>
+    </Page>
   );
 }
 
@@ -40,14 +46,14 @@ async function Search({ searchParams }: Pick<PageProps<"/search">, "searchParams
 
   return (
     <>
-      <SearchForm query={query} error={missing ? "Enter an app name or website." : undefined} />
+      <SearchForm large query={query} error={missing ? "Enter an app name or website." : undefined} />
       {typeof problem === "string" && PROBLEMS[problem] && researchMode() !== "off" && (
         <p role="alert" className="mt-6 text-danger">
           {PROBLEMS[problem]}
         </p>
       )}
       {query && (
-        <Suspense key={query} fallback={<p className="mt-12 text-muted">Checking the site.</p>}>
+        <Suspense key={query} fallback={<p role="status" className="mt-8 border-t border-border pt-8 text-muted">Checking the site.</p>}>
           <Results query={query} />
         </Suspense>
       )}
@@ -69,8 +75,8 @@ const NO_LOOKUP = {
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="mt-12 space-y-6">
-      <h2 className="text-lg font-semibold tracking-tight wrap-anywhere">{title}</h2>
+    <section className="mt-8 space-y-6 border-t border-border pt-8">
+      <h2 className="type-display">{title}</h2>
       {children}
     </section>
   );
@@ -90,7 +96,7 @@ async function Results({ query }: { query: string }) {
     ) : (
       <Section title={`There is no guide for “${query}” yet.`}>
         <p className="text-muted">{RESEARCH_OFF}</p>
-        <h3 className="font-semibold">Guides you can read now</h3>
+        <h3 className="type-headline">Guides you can read now</h3>
         <GuideCards guides={guides} />
       </Section>
     );
@@ -117,7 +123,7 @@ async function Results({ query }: { query: string }) {
         <Section title={result.sites.length > 1 ? "Which one do you mean?" : "Is this the right site?"}>
           <p className="text-muted">
             There is no guide for this yet. Research starts only after you confirm, and uses
-            only the site you choose.
+            only the site you choose. It usually takes 2 to 3 minutes.
           </p>
           {pretend && (
             <PretendNote title="Pretend mode">

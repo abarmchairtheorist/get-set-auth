@@ -1,35 +1,24 @@
 import type { ReactNode } from "react";
+import { GuideContents, type Section } from "./guide-contents";
 
-type Section = { id: string; title: string };
-
-/** Section navigation beside a readable column. The navigation hides below 1024px. */
+/** Section navigation beside a readable column. */
 export function GuideLayout({
   sections,
+  progress,
   children,
 }: {
   sections: Section[];
+  progress: ReactNode;
   children: ReactNode;
 }) {
   return (
-    <div className="mx-auto flex max-w-[1200px] gap-12 px-4 py-8 md:px-8">
-      <nav
-        aria-label="Guide sections"
-        className="sticky top-8 hidden w-[220px] shrink-0 self-start lg:block"
-      >
-        <ul>
-          {sections.map((section) => (
-            <li key={section.id}>
-              <a
-                href={`#${section.id}`}
-                className="block py-1 text-sm text-muted hover:text-text"
-              >
-                {section.title}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </nav>
-      <main className="w-full min-w-0 max-w-[720px] wrap-anywhere">{children}</main>
+    <div className="lg:flex">
+      <GuideContents sections={sections} progress={progress} />
+      <div className="min-w-0 flex-1 px-4 py-8 md:px-6 md:py-10">
+        <main id="content" className="mx-auto w-full max-w-[820px] wrap-anywhere">
+          {children}
+        </main>
+      </div>
     </div>
   );
 }

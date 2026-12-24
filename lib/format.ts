@@ -83,6 +83,10 @@ export function approvalWaitSummary(guide: Guide): {
   };
 }
 
+/** Time a run has taken, such as "1 min 12 s". */
+export const formatElapsed = (seconds: number) =>
+  seconds < 60 ? `${seconds} s` : `${Math.floor(seconds / 60)} min ${seconds % 60} s`;
+
 export const formatDate = (iso: string) =>
   new Intl.DateTimeFormat("en-GB", { dateStyle: "long", timeZone: "UTC" }).format(
     new Date(iso),
