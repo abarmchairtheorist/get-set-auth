@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { EvidenceDetails, SourceLink } from "@/components/guide/evidence-details";
 import { GuideHeader } from "@/components/guide/guide-header";
 import { GuideOverview } from "@/components/guide/guide-overview";
@@ -14,6 +15,7 @@ import { CopyValue } from "@/components/ui/copy-value";
 import { EvidenceLabel } from "@/components/ui/evidence-label";
 import { approvalAnswer, failedCheck } from "@/lib/format";
 import { findGuide, guides } from "@/lib/guides";
+import { findSavedGuide } from "@/lib/runs";
 
 const sections = [
   { id: "overview", title: "Overview" },
@@ -30,18 +32,33 @@ const sections = [
 
 const list = "divide-y divide-border border-y border-border";
 
+/** Guides in the repo come first and never need the database. */
+const load = async (slug: string) => findGuide(slug) ?? (await findSavedGuide(slug));
+
 export const generateStaticParams = () => guides.map(({ slug }) => ({ slug }));
 
 export async function generateMetadata({
   params,
 }: PageProps<"/guides/[slug]">): Promise<Metadata> {
-  const guide = findGuide((await params).slug);
+  const guide = await load((await params).slug);
   if (!guide) return { title: "Guide not found" };
   return { title: `${guide.appName} OAuth setup`, description: guide.summary };
 }
 
-export default async function GuidePage({ params }: PageProps<"/guides/[slug]">) {
-  const guide = findGuide((await params).slug);
+export default function GuidePage({ params }: PageProps<"/guides/[slug]">) {
+  return (
+    <Suspense
+      fallback={
+        <main className="mx-auto max-w-[1200px] px-4 py-8 text-muted md:px-8">Opening the guide.</main>
+      }
+    >
+      <GuideContent params={params} />
+    </Suspense>
+  );
+}
+
+async function GuideContent({ params }: Pick<PageProps<"/guides/[slug]">, "params">) {
+  const guide = await load((await params).slug);
   if (!guide) notFound();
   const { sources, readyToUse, checkRecord } = guide;
 

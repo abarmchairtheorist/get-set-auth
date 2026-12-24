@@ -29,7 +29,7 @@ export default function RunPage({ params }: PageProps<"/runs/[id]">) {
 async function PretendRun({ params }: Pick<PageProps<"/runs/[id]">, "params">) {
   const run = await findRun((await params).id);
   // Real runs do not exist yet. Showing one here would mislabel it.
-  if (!run?.pretend) notFound();
+  if (run?.status !== "pretend") notFound();
   const stage = pretendStage(run.createdAt, new Date());
   const over = stage === STAGES.length;
 

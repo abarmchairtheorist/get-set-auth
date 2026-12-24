@@ -8,6 +8,7 @@ import { guides, searchGuides } from "@/lib/guides";
 import { identify } from "@/lib/identify";
 import { researchMode } from "@/lib/mode";
 import { pretendSuggest, SAMPLE_NAMES } from "@/lib/pretend";
+import { savedGuides } from "@/lib/runs";
 
 export const metadata: Metadata = { title: "Search" };
 
@@ -27,7 +28,7 @@ export default function SearchPage({ searchParams }: PageProps<"/search">) {
 }
 
 async function Search({ searchParams }: Pick<PageProps<"/search">, "searchParams">) {
-  const { q } = await searchParams;
+  const { q, problem } = await searchParams;
   const typed = Array.isArray(q) ? q[0] : q;
   const query = typed?.trim().slice(0, 200) ?? "";
   const missing = typed !== undefined && !query;
@@ -35,6 +36,11 @@ async function Search({ searchParams }: Pick<PageProps<"/search">, "searchParams
   return (
     <>
       <SearchForm query={query} error={missing ? "Enter an app name or website." : undefined} />
+      {problem === "start" && (
+        <p role="alert" className="mt-6 text-danger">
+          We couldn’t start the run because it could not be saved. Try again in a minute.
+        </p>
+      )}
       {query && (
         <Suspense key={query} fallback={<p className="mt-12 text-muted">Checking the site.</p>}>
           <Results query={query} />
@@ -54,8 +60,9 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 }
 
 async function Results({ query }: { query: string }) {
+  const all = [...guides, ...(await savedGuides())];
   if (researchMode() === "off") {
-    const found = searchGuides(query);
+    const found = searchGuides(query, all);
     return found.length > 0 ? (
       <Section title={`Guides for “${query}”`}>
         <GuideCards guides={found} />
@@ -67,7 +74,7 @@ async function Results({ query }: { query: string }) {
     );
   }
 
-  const result = await identify(query, { guides, suggest: pretendSuggest });
+  const result = await identify(query, { guides: all, suggest: pretendSuggest });
   switch (result.kind) {
     case "empty":
       return null;

@@ -10,6 +10,7 @@ it is a clearly labelled pretend run.
 
 - `/` has the search, `/search` finds a guide or confirms a site, and `/guides/slack` and `/guides/shopify` show guides.
 - `guides/` holds the saved guides. They come from documentation. No setup step has been tried yet.
+- `db/schema.sql` and `lib/runs.ts` hold what the website saves.
 - `lib/schemas.ts` checks a guide's structure.
 - `lib/evidence.ts` checks that sources are official and quotes are real.
 - `lib/research/` researches a provider and writes a guide.
@@ -27,6 +28,16 @@ npm run local
 
 Open http://localhost:3100. This uses pretend mode and never calls the API. With
 `npm run dev` or `npm start`, research on the website is off unless `RESEARCH_MODE=pretend`.
+
+## Database
+
+`npm run local` needs no setup. It keeps its data in `.data/`. To use Supabase instead:
+
+1. In Supabase, press **Connect** and copy the **Session pooler** address.
+2. Put it in `.env.local` as `DATABASE_URL=...`, with your database password in place of the placeholder and its brackets.
+3. Run `npm run db:setup`. It creates the tables and checks that saving works.
+
+`.env.example` lists every setting.
 
 ## Research a provider
 

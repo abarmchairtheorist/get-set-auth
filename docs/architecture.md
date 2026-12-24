@@ -69,7 +69,7 @@ Decisions:
 
 - `/` has the search box, ready guides and apps to try. `/search?q=` finds a guide or asks which site is meant. `/guides/<slug>` shows a guide. `/runs/<id>` shows a run.
 - **An app is listed under "Try it live" only as "Not researched yet".** No other planned app is named until it has a guide.
-- **Guides are JSON files in `guides/`**, copied from `research-runs/`. `lib/guides.ts` checks their structure, so a malformed file fails the build. Phase 4 adds the database.
+- **Guides are JSON files in `guides/`**, copied from `research-runs/`. `lib/guides.ts` checks their structure, so a malformed file fails the build. Guides made on the website are saved in the database and found by search, but join "Ready guides" only after a person checks them.
 - **Waiting times are shown in the provider's own stages and units.** The total in days is our arithmetic and is never shown. `stages` is filled in by hand for Slack. A guide without it shows the published times from the wait's note.
 - **Approval is answered by route**, and each answer names who decides ("Slack review not required"). A route can carry a warning and its own sourced facts. These fields are filled in by hand for Slack.
 - **"Do you need your own OAuth app?"** is answered for connecting directly and through Composio (`ownApp`). Composio's docs count as official only for what Composio offers, never for a provider's rules. Filled in by hand. A guide without it says Unknown.
@@ -90,6 +90,18 @@ Research never starts from a search. It starts when someone presses "Yes, this o
 - **`RESEARCH_MODE`** is off unless set. `pretend` uses sample name suggestions and pretend runs. A pretend run reads nothing, shows no sources and never makes a guide, and every screen says so. Live research will be a third setting.
 
 Before live research is switched on: visitor limits must also cover searches, because each one opens a site and a name will cost a model call. While research is off, "Try it live" needs different wording on the public site.
+
+## Database
+
+Tables are in `db/schema.sql`: runs, the pages they read, their costs, and guides. The code that uses them is `lib/runs.ts`.
+
+- **Slack and Shopify stay as files,** so they open even when the database is down. A page that needs the database then shows an error with "Try again".
+- **The server talks to Postgres directly** with one secret, `DATABASE_URL`. The browser never does. Tables sit in a private `app` schema that Supabase's public API does not serve, with row level security on and no policies.
+- **The database itself enforces two rules:** a pretend run can't have a guide, a page or a cost, and one site can have only one active run. A second person joins the run already going.
+- **A guide and the end of its run are saved together, or not at all.** A result that arrives after a run has ended is ignored.
+- **`npm run local`** uses a real Postgres engine inside Node (PGlite), kept in `.data/`. The tests use the same engine. It is not Supabase, so `npm run db:setup` checks the real one.
+- **The connection to Supabase is encrypted, but its certificate is not checked** against Supabase's own root. Acceptable for this project.
+- Only pretend runs use the website's database today. The research pipeline still saves to files until background runs are built.
 
 ## Guide status
 
@@ -149,7 +161,7 @@ Optional, only if time allows:
 4. Live research, in this order. Ask before pushing, deploying or any paid run.
    1. Research rules, without PDF support (done)
    2. Home page and site confirmation (done)
-   3. Database
+   3. Database (done locally. Supabase still to be connected)
    4. Deploy with saved guides only and live research switched off
    5. Background runs and real progress
    6. Limits, then live research switched on
