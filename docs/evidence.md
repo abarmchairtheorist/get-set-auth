@@ -1,0 +1,168 @@
+# Evidence
+
+The detail behind the [README](../README.md): what was tested, what was corrected, what is still unknown and how agents were used. Everything here happened on or before 24 December 2026.
+
+## What was tested
+
+| What | How | Result |
+|---|---|---|
+| Slack, steps 1 to 4 | For real, in one new free workspace | Worked. About 18 minutes for a small test app |
+| Slack, step 5 | We read the public launch checklist | Nothing was ticked or activated |
+| Slack, steps 6 and 7 | Not tried | These cover getting 10 active workspaces and submitting to the Marketplace |
+| Shopify, Zoho and Swiggy setup | Not tried | These guides come from documentation |
+| Research with the real AI | Full runs for Slack, Shopify, Zoho and Swiggy, on our own computer | All four produced a guide, and all four needed corrections |
+| Finding an app by name | Five real searches | See below |
+| Limits and failure messages | Made-up replies, on real pages and in automated tests | Each limit stopped the run with a clear message |
+| Live research on the public site | Not tried | Switched off |
+| Installing the project | A fresh copy on the same computer, with no keys | Installed, built and opened |
+| Provider approval | Never requested | Unknown |
+
+About 14 of the 18 minutes in the Slack test were spent waiting on steps that needed a person. Some of that was the agent's mistake: twice it left the wrong tab in front.
+
+Our test app asking for permission in Slack:
+
+<img src="images/slack-permission-screen.jpg" alt="Slack's permission screen for the test app, asking to send messages" width="380">
+
+### Name searches
+
+Saved guides were skipped, so Swiggy was really looked up. The five searches cost $0.0106 in total.
+
+| Name | Sites offered, in order |
+|---|---|
+| Swiggy | Developer site `mcp.swiggy.com`, then main site `swiggy.com`, which we could not read |
+| Notion | Main site `notion.com`, then developer site `developers.notion.com` |
+| Razorpay | Main site `razorpay.com` |
+| Linear | Main site `linear.app` |
+| Mercury | `mercury.com` and its developer site `docs.mercury.com`, then `mercuryinsurance.com` and `mercurycards.com` |
+
+## Do you need your own OAuth app?
+
+Each guide answers this before the setup steps, because the answer can make them unnecessary. With a Composio managed app, Composio has already registered the OAuth app. You may still want your own, for example to show your own name on the permission screen or to ask for other permissions.
+
+| Provider | Managed app in Composio's directory on 24 December 2026 |
+|---|---|
+| Slack | Yes |
+| Shopify | No, so you need your own |
+| Zoho | Yes |
+| Swiggy | No entry found |
+
+## One fixed form did not suit every provider
+
+A form with one app to create, one client secret, one approval answer and one waiting time does not fit all four. Slack has two review stages. Zoho has several products with different rules. Swiggy has no app to create, because the client registers itself. So a guide holds separate answers for each product and each way of sharing.
+
+## Corrections
+
+This list covers every correction logged in the guides, in short form. Each guide page shows the full before and after wording.
+
+### Slack (18)
+
+1. The manifest example listed an optional permission in a way Slack rejected.
+2. The guide did not say that posting to channels the app has not joined also needs `chat:write`.
+3. HTTPS was listed as a prerequisite for every redirect address. `http://localhost` worked in our own workspace.
+4. The same HTTPS wording was corrected in step 3.
+5. The HTTPS rule is now worded as what Slack's OAuth page says, because our test showed it is not enforced for `http://localhost`.
+6. With a manifest link, creating and installing the app are one action, not two.
+7. Slack also creates an app-level token, which the guide did not mention.
+8. The install step now says the app may already be installed.
+9. The four items on the public launch checklist were unknown. They are now listed.
+10. Whether own-workspace use needs a review is still unknown, but the guide now says Slack did not ask for one in our test.
+11. Approval time was one long total. It is really two stages.
+12. The token address and the place to find the client ID were missing.
+13. Whether access tokens expire was missing. They do not, unless you turn on token rotation.
+14. The format of a manifest link was missing.
+15. The 10-workspace rule left out an exemption, and the need to stay at 10 during the review.
+16. The minimum was given as 5 active workspaces. A newer Slack source says 10.
+17. The place to find the client secret was missing.
+18. The HTTPS rule for other request addresses left out that it applies only when other workspaces can install the app.
+
+### Shopify (6)
+
+1. Whether custom distribution needs approval was unknown. Shopify does not require it, but some data and permissions still need approval.
+2. The authorization and token addresses were missing.
+3. How to request customer data and restricted permissions was missing, because our saved page was cut off.
+4. How long offline tokens last was missing. It is 1 hour, with a 90-day refresh token.
+5. The rule on expiring tokens was too narrow. It covers all apps created on or after 1 December 2026.
+6. Shopify's limits on submitting new apps were missing.
+
+### Zoho (15)
+
+1. Self Client was described for any account. The source is only about Zoho Calendar.
+2. A console address was removed because the quotes did not show it.
+3. The same address was removed from the Zoho People step.
+4. Advice to request only the permissions you need was removed because the quotes did not say it.
+5. "By default" was lost from the rule on client secrets, so an option looked fixed.
+6. Steps, approval routes, waits and blockers did not say which Zoho product they apply to.
+7. Private installation links apply only to Zoho CRM.
+8. The public listing route is for Zoho CRM extensions.
+9. The 24 to 48 hour review time applies only to Zoho CRM extensions.
+10. The one-week review time applies only to Zoho Commerce.
+11. The limit of 20 refresh tokens comes from Zoho People and was not confirmed for other products.
+12. The CRM and Commerce publishing processes had been merged.
+13. Two reviews run by different Zoho teams had been merged.
+14. The summary now names the products its review times apply to.
+15. Internal wording such as "the claims do not say" was replaced.
+
+### Swiggy (16)
+
+1. Form addresses were removed because the quotes did not show them. They were later added back as links from Swiggy's own page.
+2. A repository name was removed because the quote did not show it.
+3. A statement linking automatic registration to production access was removed because the quotes did not say it.
+4. The app was called `mcp.swiggy.com` instead of Swiggy.
+5. The summary did not say that the cost of going live is unknown.
+6. The developer portal link went to the application page, which is only for going live.
+7. The client ID and secret were listed as unknown. There are none to look up, because the client registers itself.
+8. After a 401 error, the guide said to sign in again. Swiggy's sign-in page says to try a refresh first.
+9. What to have ready was listed as unknown, although Swiggy publishes a list.
+10. The application step had no links to the two forms.
+11. What to prepare left out three items, such as a technical contact.
+12. One developer's report of a long wait is now also shown beside the unknown approval time.
+13. The enterprise wait of "typically 4+ weeks" was missing.
+14. What enterprises must prepare was incomplete.
+15. Open questions now say what Swiggy does publish and what is still missing.
+16. Composio's directory was searched for the address. It is now searched for "Swiggy", and there is still no entry.
+
+### The product itself
+
+- **Composio lookup:** the Zoho page said Composio had no entry for Zoho, but the lookup had never run. Zoho is listed. Now every new app is looked up, and a failed check says "We could not check".
+- **Waits with no upper limit:** "typically 4+ weeks" was dropped. Now it is kept, and shown only for the group the source names.
+- **Automatic registration:** a missing client ID or secret was counted as a gap even when the client registers itself. Now the guide explains the registration.
+
+### Who checked them
+
+- **Found in the Slack setup test:** 10 of Slack's corrections.
+- **Found in AI-assisted review:** corrections found by Claude after a run. They carry that label on the page.
+- **Checked by Abhinav:** five claims, where Abhinav opened the source personally. Two are about Slack, one about Shopify, and two about Zoho, one of which is its Composio entry.
+
+Everything else was checked by code and by Claude, not by a person.
+
+## How Swiggy got its name
+
+Swiggy's main site refuses our tool, and we did not try to get around that. For the research run, Abhinav entered `mcp.swiggy.com`, Swiggy's developer site, instead of the name. Its front page asks for a sign-in, so our tool found no name there and called the guide `mcp.swiggy.com`. We corrected it to "Swiggy" from the publisher name on its own pages.
+
+That run did not test finding Swiggy by name. We fixed name search afterwards for every app and tested it separately, as shown above. There is no code written only for Swiggy.
+
+## What we could not verify
+
+- **Slack:** whether using an app only in your own workspace needs a review. Slack did not ask for one in our test.
+- **Shopify:** an official review time. Developers report about 10 days to 3 weeks.
+- **Zoho and Swiggy:** whether every way of sharing an app needs approval.
+- **Swiggy:** whether production access has a fee, how long approval takes for an individual developer, and whether its servers can be called before approval. Its own pages disagree on the last one.
+
+Each guide has its own full list under "Unknown or unverified".
+
+## How agents were used
+
+**Building it.** Claude Code wrote the code. Abhinav directed the product decisions, including the status rules, spending limits, evidence labels and which apps to cover.
+
+**Inside the product.** Claude Sonnet 5.6 does these jobs in order:
+
+1. Suggests sites for a name. A person then confirms one.
+2. Searches the confirmed site and reads its pages.
+3. Pulls out claims, each with a quote.
+4. Checks each claim against its quote, and narrows or drops the ones that go too far.
+5. Looks again through the saved pages for missing answers.
+6. Writes the guide, which is then checked against its sources.
+
+Fixed code decides which sites can be read, how much can be spent, whether a quote is really on the page, and the guide's status.
+
+**In the Slack test.** Claude prepared the app's settings, wrote and ran the OAuth test and sent the test message. Abhinav signed in, created the workspace and the app, allowed access, and copied the client secret into a private file. Claude never read or typed the secret.
