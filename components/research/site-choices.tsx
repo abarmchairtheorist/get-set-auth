@@ -2,10 +2,12 @@ import type { SiteChoice } from "@/lib/identify";
 import { cleanName } from "@/lib/visitor";
 import { ConfirmButton } from "./confirm-button";
 
+const KIND = { main: "Main site. ", developer: "Developer site. " };
+
 export function SiteChoices({ sites }: { sites: SiteChoice[] }) {
   return (
     <ul className="divide-y divide-border border-y border-border">
-      {sites.map(({ site, name, description, readable, from }) => (
+      {sites.map(({ site, name, kind, description, readable, from }) => (
         <li
           key={site}
           className="flex flex-col gap-3 py-4 sm:flex-row sm:items-start sm:justify-between sm:gap-6"
@@ -22,6 +24,7 @@ export function SiteChoices({ sites }: { sites: SiteChoice[] }) {
             </a>
             {from && <p className="text-sm text-muted">{from} leads here.</p>}
             <p className="mt-1 text-sm text-muted">
+              {kind && KIND[kind]}
               {readable
                 ? (description ?? "The site gives no description.")
                 : "We could not read this site. Open it to check before you confirm."}

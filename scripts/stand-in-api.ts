@@ -105,7 +105,7 @@ function reply(kind: Kind, body: Body, b: Behaviour): { blocks: unknown[]; answe
       const { name } = JSON.parse(prompt);
       return {
         blocks: [],
-        answer: { sites: name.includes("unknown") ? [] : [{ name: "Example", site: "example.com" }] },
+        answer: { sites: name.includes("unknown") ? [] : [{ name: "Example", site: "example.com", developerSite: null }] },
       };
     }
     case "search": {

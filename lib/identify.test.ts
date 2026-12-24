@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { approvalWaitSummary } from "./format.ts";
+import { findDeveloperSite } from "./developer-site.ts";
 import { findGuide, guides } from "./guides.ts";
 import { identify } from "./identify.ts";
 import { researchMode } from "./mode.ts";
@@ -16,7 +17,8 @@ const open = async (site: string): Promise<OpenedSite> => {
   if (site === "old.com") return { status: "open", site: "new.com", name: "New", description: "Moved." };
   return { status: "open", site, name: `Name of ${site}`, description: "What it does." };
 };
-const find = (query: string) => identify(query, { guides, suggest: pretendSuggest, open });
+const none = async () => null;
+const find = (query: string) => identify(query, { guides, suggest: pretendSuggest, open, developer: none });
 const sites = async (query: string) => {
   const result = await find(query);
   assert.ok(result.kind === "sites", `${query}: ${result.kind}`);
@@ -135,4 +137,80 @@ test("cards give the provider's wait, or say it is unknown", () => {
   assert.equal(approvalWaitSummary(findGuide("slack")!).advice, null);
   assert.equal(approvalWaitSummary(findGuide("shopify")!).advice, "Plan for about 30 days");
   assert.match(approvalWaitSummary(findGuide("shopify")!).wait, /^Unknown\. Community estimate: about/);
+});
+
+// ---------------------------------------------------------------- developer sites
+
+/** A made-up web: each site's answer, and which ones publish sign-in details. */
+const web = (sites: Record<string, OpenedSite>, signIn: string[] = []) => {
+  const asked: string[] = [];
+  const openIt = async (site: string) => sites[site] ?? { status: "not_found" as const };
+  const developer: typeof findDeveloperSite = (main, hint) =>
+    findDeveloperSite(main, hint, {
+      open: openIt,
+      signIn: async (site) => (asked.push(site), signIn.includes(site)),
+    });
+  return { open: openIt, developer, asked };
+};
+const page = (site: string, name: string, description: string | null = null): OpenedSite => ({
+  status: "open", site, name, description,
+});
+const refused = (site: string, code: number): OpenedSite => ({ status: "unreadable", site, code });
+const choose = async (tools: ReturnType<typeof web>, developerSite: string | null = null, query = "Acme") => {
+  const result = await identify(query, {
+    guides: [], suggest: async () => [{ name: "Acme", site: "acme.com", developerSite }], ...tools,
+  });
+  assert.ok(result.kind === "sites", result.kind);
+  return result.sites.map((s) => [s.site, s.kind, s.name, s.readable]);
+};
+
+test("a name offers the main site and the developer site, each labelled", async () => {
+  const tools = web({ "acme.com": page("acme.com", "Acme"), "developers.acme.com": page("developers.acme.com", "Acme Developers") });
+  assert.deepEqual(await choose(tools), [
+    ["acme.com", "main", "Acme", true],
+    ["developers.acme.com", "developer", "Acme", true],
+  ]);
+});
+
+test("a refusing main site puts the developer site first, and is not asked again", async () => {
+  const tools = web({ "acme.com": refused("acme.com", 202), "mcp.acme.com": refused("mcp.acme.com", 401) }, ["mcp.acme.com"]);
+  assert.deepEqual(await choose(tools), [
+    ["mcp.acme.com", "developer", "Acme", true],
+    ["acme.com", "main", "Acme", false],
+  ]);
+  assert.deepEqual(tools.asked, ["mcp.acme.com"]);
+});
+
+test("a developer address that refuses us is left alone", async () => {
+  for (const code of [202, 403, 429, 503]) {
+    const tools = web({ "acme.com": refused("acme.com", 403), "api.acme.com": refused("api.acme.com", code) }, ["api.acme.com"]);
+    assert.deepEqual(await choose(tools), [["acme.com", "main", "Acme", false]], String(code));
+    assert.deepEqual(tools.asked, []);
+  }
+});
+
+test("only a site for developers on the company's own domain is offered", async () => {
+  const main = page("acme.com", "Acme");
+  // Not about developers, leads back to the main site, leads to another company.
+  for (const other of [page("docs.acme.com", "Acme handbook"), main, page("docs.elsewhere.com", "Developer docs")]) {
+    assert.equal((await choose(web({ "acme.com": main, "docs.acme.com": other }))).length, 1);
+  }
+  // Its name is enough, unless it only repeats the home page.
+  const named = (name: string) => web({ "acme.com": main, "developer.acme.com": page("developer.acme.com", name) });
+  assert.equal((await choose(named("Home")))[1][0], "developer.acme.com");
+  assert.equal((await choose(named("Acme"))).length, 1);
+  // Sign-in details alone are not enough when the main site can be read.
+  const bare = web({ "acme.com": main, "mcp.acme.com": refused("mcp.acme.com", 404) }, ["mcp.acme.com"]);
+  assert.equal((await choose(bare)).length, 1);
+  // A suggestion passes the same checks, and cannot name another domain.
+  const build = web({ "acme.com": main, "build.acme.com": page("build.acme.com", "Acme API"), "evil.com": page("evil.com", "Acme API") });
+  assert.equal((await choose(build, "build.acme.com"))[1][0], "build.acme.com");
+  assert.equal((await choose(build, "evil.com")).length, 1);
+  assert.equal((await choose(build, "notacme.com")).length, 1);
+});
+
+test("typing the main address finds the developer site too", async () => {
+  const tools = web({ "acme.com": refused("acme.com", 403), "docs.acme.com": page("docs.acme.com", "Acme API documentation") });
+  assert.deepEqual((await choose(tools, null, "acme.com")).map((s) => s.slice(0, 2)), [["docs.acme.com", "developer"], ["acme.com", "main"]]);
+  assert.deepEqual((await choose(tools, null, "docs.acme.com")).map((s) => s.slice(0, 2)), [["docs.acme.com", null]]);
 });

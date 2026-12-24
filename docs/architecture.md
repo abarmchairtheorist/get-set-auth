@@ -169,6 +169,7 @@ What we asked, and what we found:
 - **A run that found no guide to write is kept for 30 days.** Asking again shows it instead of paying again.
 - **Waits with no upper limit are kept,** such as "typically 4+ weeks", and are shown only for the group the source names.
 - **Automatic client registration** settles where to find a client ID and secret, but only when an official page says clients register themselves and the guide has no app to create.
+- **Finding a site by name.** `lib/developer-site.ts` looks for a developer site on the company's own domain: the one the AI suggests, then `developers.`, `developer.`, `docs.`, `api.` and `mcp.`. Its page must show it is for developers. If the main site cannot be read, public OAuth details at the standard address also count. A refusal, such as 403, is never followed by another request to that site. The same rules apply to every company.
 - **App names.** If a site's front page gives no name, the name comes from its official pages after they are read, and at least two must agree. A visitor can type a name, but it is used only if those pages show it. Otherwise the address stays. The Composio lookup runs after this.
 - **A late result can't replace a run that has ended.**
 - **Cut-off pages.** We read 8,000 tokens of a page. If an essential answer is missing and an official page was cut off, up to 2 of those pages are read again to 40,000 tokens, leaving $0.25 to write and check the guide.

@@ -11,7 +11,7 @@ import { BlockList, isIP, type LookupFunction } from "node:net";
 export type OpenedSite =
   | { status: "open"; site: string; name: string | null; description: string | null }
   /** The site exists but would not let us read it. */
-  | { status: "unreadable"; site: string }
+  | { status: "unreadable"; site: string; code?: number }
   | { status: "not_found" };
 
 const TIMEOUT_MS = 8000;
@@ -71,7 +71,12 @@ const publicLookup: LookupFunction = (hostname, options, callback) => {
 
 export type Fetched = { status: number; location?: string; html: string };
 
-function get(url: string, signal: AbortSignal): Promise<Fetched> {
+/** One request to a public address. Reads only the kind of file asked for. */
+export function fetchPublic(
+  url: string,
+  signal: AbortSignal,
+  accept: "text/html" | "application/json" = "text/html",
+): Promise<Fetched> {
   return new Promise((resolve, reject) => {
     const req = request(
       url,
@@ -80,7 +85,7 @@ function get(url: string, signal: AbortSignal): Promise<Fetched> {
         signal,
         agent: false,
         headers: {
-          accept: "text/html",
+          accept,
           "accept-encoding": "identity",
           "accept-language": "en",
           "user-agent": "Mozilla/5.0 (compatible; SitePreview/1.0)",
@@ -93,7 +98,8 @@ function get(url: string, signal: AbortSignal): Promise<Fetched> {
           resolve({ status, location: headers.location, html });
           response.destroy();
         };
-        if (headers.location || !/html/.test(headers["content-type"] ?? "")) return done();
+        const wanted = accept === "text/html" ? "html" : "json";
+        if (headers.location || !(headers["content-type"] ?? "").includes(wanted)) return done();
         response.setEncoding("utf8");
         response.on("data", (chunk: string) => {
           html += chunk;
@@ -108,8 +114,8 @@ function get(url: string, signal: AbortSignal): Promise<Fetched> {
   });
 }
 
-export async function openSite(site: string, fetchPage = get): Promise<OpenedSite> {
-  const signal = AbortSignal.timeout(TIMEOUT_MS);
+export async function openSite(site: string, fetchPage: typeof fetchPublic = fetchPublic, timeoutMs = TIMEOUT_MS): Promise<OpenedSite> {
+  const signal = AbortSignal.timeout(timeoutMs);
   let url = `https://${site}/`;
   let current = site;
   try {
@@ -124,7 +130,7 @@ export async function openSite(site: string, fetchPage = get): Promise<OpenedSit
         current = nextSite;
         continue;
       }
-      if (page.status !== 200) return { status: "unreadable", site: current };
+      if (page.status !== 200) return { status: "unreadable", site: current, code: page.status };
       const { name, description } = describe(page.html);
       return { status: "open", site: current, name: name && shortName(name, current), description };
     }

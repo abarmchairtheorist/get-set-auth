@@ -1,4 +1,5 @@
 import type { Guide } from "../types/guide.ts";
+import { findDeveloperSite } from "./developer-site.ts";
 import { hostOf, searchGuides } from "./guides.ts";
 import type { Limit } from "./limits.ts";
 import { openSite, siteOf, type OpenedSite } from "./site.ts";
@@ -8,6 +9,8 @@ export type SiteChoice = {
   /** What a run is tied to, such as "spotify.com". */
   site: string;
   name: string;
+  /** Null for an address the visitor typed, unless we found its developer site too. */
+  kind: "main" | "developer" | null;
   /** From the site itself. Null when the site gave none or could not be read. */
   description: string | null;
   readable: boolean;
@@ -25,7 +28,7 @@ export type Identified =
   | { kind: "bad_address" }
   | { kind: "site_not_found" };
 
-export type Suggestion = { name: string; site: string };
+export type Suggestion = { name: string; site: string; developerSite?: string | null };
 export type Suggested = Suggestion[] | { unavailable: Limit | "service" };
 
 type Tools = {
@@ -33,12 +36,13 @@ type Tools = {
   /** Turns a name into possible sites. It may cost money, so it is asked last. */
   suggest: (name: string) => Promise<Suggested>;
   open?: (site: string) => Promise<OpenedSite>;
+  developer?: typeof findDeveloperSite;
 };
 
 /** Works out which site a search means. It never starts research. */
 export async function identify(
   query: string,
-  { guides, suggest, open = openSite }: Tools,
+  { guides, suggest, open = openSite, developer = findDeveloperSite }: Tools,
 ): Promise<Identified> {
   const text = query.trim();
   if (!text) return { kind: "empty" };
@@ -47,7 +51,7 @@ export async function identify(
   if (known.length > 0) return { kind: "guides", guides: known };
 
   const typedAddress = hostOf(text.toLowerCase()) !== null;
-  let wanted: { name: string | null; site: string }[];
+  let wanted: { name: string | null; site: string; developerSite?: string | null }[];
   if (typedAddress) {
     const site = siteOf(text);
     if (!site) return { kind: "bad_address" };
@@ -60,22 +64,37 @@ export async function identify(
   }
 
   const opened = await Promise.all(
-    wanted.map(async ({ name, site }): Promise<SiteChoice | null> => {
+    wanted.map(async ({ name, site, developerSite }): Promise<SiteChoice[]> => {
       const result = await open(site);
-      if (result.status === "not_found") return null;
+      if (result.status === "not_found") return [];
       // spotify.com opens open.spotify.com. Keep the whole site, or the run
       // could not use developer.spotify.com.
       if (result.site.endsWith(`.${site}`)) result.site = site;
-      return {
+      const readable = result.status === "open";
+      const home = readable ? result : { name: null, description: null };
+      const found = await developer({ ...home, site: result.site, readable }, developerSite);
+      const main: SiteChoice = {
         site: result.site,
+        kind: typedAddress && !found ? null : "main",
         name: name ?? (result.status === "open" ? result.name : null) ?? result.site,
         description: result.status === "open" ? result.description : null,
         readable: result.status === "open",
         from: result.site === site ? null : site,
       };
+      if (!found) return [main];
+      const own: SiteChoice = {
+        site: found.site,
+        kind: "developer",
+        name: main.name === main.site ? found.site : main.name,
+        description: found.description,
+        readable: true,
+        from: null,
+      };
+      // Research on a site that refuses us would find nothing, so it goes last.
+      return main.readable ? [main, own] : [own, main];
     }),
   );
-  const sites = opened.filter((s) => s !== null);
+  const sites = [...new Map(opened.flat().map((s) => [s.site, s])).values()];
   if (sites.length === 0) return { kind: typedAddress ? "site_not_found" : "unknown_name" };
 
   // An old address can lead to a site we already have a guide for.
