@@ -4,6 +4,7 @@ import { db, describeDbError, hasDatabase } from "./db.ts";
 import { findGuide } from "./guides.ts";
 import type { Suggestion } from "./identify.ts";
 import { CAPS, LimitError, siteBudget, type Limit } from "./limits.ts";
+import { isMadeUp, showsMadeUp, usesStandIns } from "./mode.ts";
 import type { Page } from "./research/types.ts";
 import { GuideSchema } from "./schemas.ts";
 
@@ -140,7 +141,8 @@ export async function finishRun(
 
 /** Saves the guide and ends its run together, or does neither. */
 export async function saveGuide(runId: string, guide: Guide): Promise<boolean> {
-  const checked = GuideSchema.parse(guide);
+  // Anything written while stand-ins answer is made up, and says so wherever it goes.
+  const checked = GuideSchema.parse(usesStandIns() ? { ...guide, madeUp: true } : guide);
   if (findGuide(checked.slug)) throw new Error(`"${checked.slug}" belongs to a guide in the repo`);
   return db().begin(async (sql) => {
     const [run] = await sql<{ site: string }[]>`
@@ -202,9 +204,12 @@ export async function savedGuides(): Promise<Guide[]> {
 }
 
 function readGuide(data: unknown): Guide | null {
-  const result = GuideSchema.safeParse(data);
-  if (!result.success) console.error("A saved guide does not match the current structure.");
-  return result.success ? result.data : null;
+  const { success, data: guide } = GuideSchema.safeParse(data);
+  if (!success) {
+    console.error("A saved guide does not match the current structure.");
+    return null;
+  }
+  return isMadeUp(guide) && !showsMadeUp() ? null : guide;
 }
 
 export async function savePages(runId: string, pages: Page[]): Promise<void> {

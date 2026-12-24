@@ -83,6 +83,50 @@ export function approvalWaitSummary(guide: Guide): {
   };
 }
 
+/** The provider's own words are used while they fit beside a label. */
+const SHORT = 45;
+
+/** One route's wait in a few words. The guide shows the full wording under the route. */
+export function routeWait({ wait }: Guide["verification"][number], appName: string): string {
+  switch (wait.status) {
+    case "not_required":
+      return "No wait for review";
+    case "not_published":
+      return "Not published";
+    case "unknown":
+      return "Unknown";
+    case "estimate": {
+      const { stages, evidence } = wait;
+      if (stages) return stages.map((s, i) => (i === 0 ? s.time : s.time.toLowerCase())).join(", then ");
+      const note = evidence.note?.replace(/\.$/, "").replace(`${appName} `, "");
+      return note && note.length <= SHORT ? note : waitInDays(wait);
+    }
+  }
+}
+
+/**
+ * The wait for a card. Anything left out must not change the meaning, so it says
+ * when a time covers only some routes.
+ */
+export function shortWait(guide: Guide): string {
+  const routes = guide.verification.filter((v) => v.audience !== "own_use");
+  const needed = routes.filter((v) => v.required === "yes");
+  if (needed.length === 0) return approvalWaitSummary(guide).wait;
+  const timed = needed.filter((v) => v.wait.status === "estimate");
+  if (timed.length === 0) {
+    const advice = needed.flatMap((v) => v.communityWait?.advice ?? [])[0];
+    return advice ? `Not published, ${lowerStart(advice)}` : "Not published";
+  }
+  const [first] = needed;
+  if (first.wait.status !== "estimate") {
+    return `Not published for ${needed.length - timed.length} of ${needed.length} routes`;
+  }
+  const time = routeWait(first, guide.appName);
+  const open = routes.some((v) => v.required === "unknown") || timed.length < needed.length;
+  // The provider's note names what it covers. A bare time does not.
+  return open && !time.includes(":") ? `${time}, one route` : time;
+}
+
 /** Time a run has taken, such as "1 min 12 s". */
 export const formatElapsed = (seconds: number) =>
   seconds < 60 ? `${seconds} s` : `${Math.floor(seconds / 60)} min ${seconds % 60} s`;
@@ -122,6 +166,13 @@ export function testCoverage({ steps }: Guide): string {
     .join(" ");
 }
 
+/** The steps we tried and when, in one sentence. Each step says the rest. */
+export function testedLine({ steps, setupTest }: Guide): string {
+  const tested = steps.flatMap((s, i) => (s.testingStatus.status === "attempted" ? [i + 1] : []));
+  if (!setupTest || tested.length === 0) return "We have not tested this setup.";
+  return `${stepNumbers(tested)} tested by us on ${formatDate(setupTest.testedAt)}.`;
+}
+
 /** Names who decides, so an answer is never a bare "Not required". */
 export const approvalAnswer = (guide: Guide, route: Guide["verification"][number]) =>
   route.answer ??
@@ -130,6 +181,13 @@ export const approvalAnswer = (guide: Guide, route: Guide["verification"][number
     no: `${guide.appName} approval not required`,
     unknown: `Unknown whether ${guide.appName} approval is required`,
   }[route.required];
+
+/** The same answer beside the app's own name, where repeating it adds nothing. */
+export function shortAnswer(guide: Guide, route: Guide["verification"][number]): string {
+  if (route.required === "unknown") return "Unknown";
+  const answer = approvalAnswer(guide, route).replace(`${guide.appName} `, "");
+  return answer[0].toUpperCase() + answer.slice(1);
+}
 
 const listed = new Intl.ListFormat("en-GB", { type: "conjunction" });
 

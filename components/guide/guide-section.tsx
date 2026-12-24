@@ -3,30 +3,24 @@ import type { ReactNode } from "react";
 export function GuideSection({
   id,
   title,
-  intro,
+  action,
   children,
 }: {
   id: string;
   title: string;
-  intro?: ReactNode;
+  /** A button at the end of the heading's line. */
+  action?: ReactNode;
   children: ReactNode;
 }) {
   return (
-    <section id={id} aria-labelledby={`${id}-title`} className="mt-10 scroll-mt-12 border-t border-border pt-8 lg:scroll-mt-14">
-      <h2 id={`${id}-title`} className="type-headline">
-        {title}
-      </h2>
-      {intro && <p className="mt-1 text-muted">{intro}</p>}
-      <div className="mt-4">{children}</div>
+    <section id={id} aria-labelledby={`${id}-title`} className="mt-[30px]">
+      <div className="mb-2 flex items-center justify-between gap-4">
+        <h2 id={`${id}-title`} className="type-section">
+          {title}
+        </h2>
+        {action}
+      </div>
+      {children}
     </section>
-  );
-}
-
-export function Row({ term, children }: { term: string; children: ReactNode }) {
-  return (
-    <div className="py-3 sm:flex sm:items-baseline sm:gap-6">
-      <dt className="text-sm font-medium text-muted sm:w-[180px] sm:shrink-0">{term}</dt>
-      <dd className="min-w-0">{children}</dd>
-    </div>
   );
 }

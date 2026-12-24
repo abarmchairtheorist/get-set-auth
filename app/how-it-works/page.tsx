@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { StatusKey } from "@/components/guide/guide-status";
-import { Page } from "@/components/layout/page";
+import { Page, SectionHead } from "@/components/layout/page";
 import { Badge } from "@/components/ui/badge";
+import { box } from "@/components/ui/box";
 import { EvidenceKey } from "@/components/ui/evidence-label";
 import { CAPS } from "@/lib/limits";
 
@@ -41,19 +42,19 @@ const next = [
 export default function HowItWorks() {
   return (
     <Page>
-      <h1 className="type-display">How Get Set Auth works</h1>
-      <p className="mt-2 text-muted">
+      <h1 className="type-page">How Get Set Auth works</h1>
+      <p className="mt-1.5 text-muted">
         Guides are built from a provider’s own pages, plus developer reports that are labelled as
         such. What we could not confirm is shown, not guessed.
       </p>
 
       <Section title="Who does what">
-        <ol className="grid gap-4 md:grid-cols-3">
+        <ol className="grid gap-3 md:grid-cols-3">
           {parts.map(({ title, text }, i) => (
-            <li key={title} className="rounded-md border border-border bg-raised p-4">
-              <p className="font-mono text-sm text-accent">{i + 1}</p>
-              <h3 className="type-title mt-2">{title}</h3>
-              <p className="mt-1 text-muted">{text}</p>
+            <li key={title} className="rounded-lg border border-border bg-raised px-4 py-3.5">
+              <p className="font-mono text-sm text-muted">{i + 1}</p>
+              <h3 className="type-name mt-1">{title}</h3>
+              <p className="mt-1 text-sm text-muted">{text}</p>
             </li>
           ))}
         </ol>
@@ -61,7 +62,7 @@ export default function HowItWorks() {
 
       <Section title="Guide statuses">
         <StatusKey />
-        <p className="mt-3 text-sm text-muted">
+        <p className="mt-2 text-sm text-muted">
           Missing approval times, fees, listing details or blockers don’t change the status. They are
           shown as Unknown.
         </p>
@@ -72,9 +73,9 @@ export default function HowItWorks() {
       </Section>
 
       <Section title="What’s next" badge={<Badge tone="neutral">Not built yet</Badge>}>
-        <ul className="list-disc space-y-3 pl-5">
+        <ul className={box}>
           {next.map(({ title, text }) => (
-            <li key={title}>
+            <li key={title} className="px-3.5 py-2.5">
               <span className="font-medium">{title}</span> <span className="text-muted">{text}</span>
             </li>
           ))}
@@ -86,11 +87,8 @@ export default function HowItWorks() {
 
 function Section({ title, badge, children }: { title: string; badge?: ReactNode; children: ReactNode }) {
   return (
-    <section className="mt-10 border-t border-border pt-8">
-      <div className="mb-4 flex flex-wrap items-center gap-3">
-        <h2 className="type-headline">{title}</h2>
-        {badge}
-      </div>
+    <section>
+      <SectionHead title={title} note={badge} />
       {children}
     </section>
   );

@@ -1,3 +1,5 @@
+import { Badge } from "@/components/ui/badge";
+import { LetterTile, link } from "@/components/ui/box";
 import { Icon } from "@/components/ui/icon";
 import type { SiteChoice } from "@/lib/identify";
 import { cleanName } from "@/lib/visitor";
@@ -7,31 +9,34 @@ const KIND = { main: "Main site", developer: "Developer site" };
 
 export function SiteChoices({ sites }: { sites: SiteChoice[] }) {
   return (
-    <ul className="space-y-4">
+    <ul className="space-y-3">
       {sites.map(({ site, name, kind, description, readable, from }) => {
         const askName = (cleanName(name) || site) === site;
         return (
           <li
             key={site}
-            className={`flex flex-col gap-4 rounded-md border border-border p-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:p-6 ${readable ? "bg-raised" : "bg-surface"}`}
+            className={`flex flex-col gap-4 rounded-lg border border-border px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:gap-6 ${readable ? "bg-raised" : "bg-surface"}`}
           >
             <div className="min-w-0">
-              {kind && <p className="text-sm font-medium text-accent">{KIND[kind]}</p>}
-              <h3 className="type-headline">{name}</h3>
+              <div className="flex items-center gap-2.5">
+                <LetterTile name={name} />
+                <h3 className="type-name">{name}</h3>
+                {kind && <Badge tone="neutral">{KIND[kind]}</Badge>}
+              </div>
               <a
                 href={`https://${site}`}
                 target="_blank"
                 rel="noreferrer"
-                className="font-mono text-sm text-accent underline underline-offset-4"
+                className={`mt-1.5 inline-block text-sm ${link}`}
               >
                 {site}
               </a>
               {from && <p className="text-sm text-muted">{from} leads here.</p>}
               {readable ? (
-                <p className="mt-2 text-muted">{description ?? "The site gives no description."}</p>
+                <p className="mt-0.5 text-sm text-muted">{description ?? "The site gives no description."}</p>
               ) : (
-                <p className="mt-2 flex gap-2">
-                  <Icon name="warning" className="mt-1 text-warning" />
+                <p className="mt-1 flex gap-2 text-sm">
+                  <Icon name="warning" className="mt-0.5 text-warning-ink" />
                   We could not read this site. Open it to check before you confirm.
                 </p>
               )}

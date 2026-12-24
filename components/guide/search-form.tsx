@@ -2,27 +2,49 @@ import Form from "next/form";
 import { Button } from "@/components/ui/button";
 import { TextInput } from "@/components/ui/text-input";
 
-type Props = { query?: string; error?: string; large?: boolean };
+const field = {
+  id: "app",
+  name: "q",
+  placeholder: "Slack or slack.com",
+  maxLength: 200,
+  autoComplete: "off",
+};
+const LABEL = "App name or website";
+const SUBMIT = "Find setup requirements";
 
-export function SearchForm({ query, error, large }: Props) {
+/** The home page's search, with the moving border. */
+export function HomeSearch() {
+  return (
+    <Form
+      action="/search"
+      role="search"
+      className="glow relative flex flex-col gap-1.5 rounded-xl p-1.5 outline-offset-3 outline-accent focus-within:outline-2 sm:flex-row"
+    >
+      <label htmlFor={field.id} className="sr-only">
+        {LABEL}
+      </label>
+      {/* The form's own outline shows the focus. */}
+      <input
+        {...field}
+        className="min-w-0 flex-1 bg-transparent px-3 py-[9px] text-[15px]/[22px] outline-none placeholder:text-muted"
+      />
+      <Button type="submit" className="px-[18px] text-base! max-sm:w-full max-sm:py-2.5">
+        {SUBMIT}
+      </Button>
+    </Form>
+  );
+}
+
+export function SearchForm({ query, error }: { query?: string; error?: string }) {
   return (
     <Form action="/search" role="search">
       <TextInput
         key={query}
-        id="app"
-        name="q"
-        label="App name or website"
-        placeholder="Slack or slack.com"
+        {...field}
+        label={LABEL}
         defaultValue={query}
         error={error}
-        maxLength={200}
-        autoComplete="off"
-        large={large}
-        action={
-          <Button type="submit" className={large ? "h-13 px-6" : ""}>
-            Find setup requirements
-          </Button>
-        }
+        action={<Button type="submit">{SUBMIT}</Button>}
       />
     </Form>
   );

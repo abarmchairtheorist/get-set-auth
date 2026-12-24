@@ -28,6 +28,9 @@ function subscribe(listener: () => void) {
 
 const parse = (saved: string) => saved.split(",").filter(Boolean);
 
+/** Straight from the browser, for use before React has caught up with it. */
+export const isStepDone = (slug: string, id: string) => parse(read(slug)).includes(id);
+
 export function useStepsDone(slug: string) {
   const done = parse(useSyncExternalStore(subscribe, () => read(slug), () => ""));
 

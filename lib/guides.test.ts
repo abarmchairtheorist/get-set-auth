@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { checkEvidence } from "./evidence.ts";
-import { formatEffort, testContext, testCoverage } from "./format.ts";
+import { formatEffort, shortAnswer, testContext, testCoverage, testedLine } from "./format.ts";
 import { findGuide, guides, searchGuides } from "./guides.ts";
 
 const domains: Record<string, string[]> = {
@@ -71,6 +71,12 @@ test("Slack's page says exactly what we tested", () => {
   assert.equal(testContext(slack), "24 December 2026, one free workspace");
   assert.equal(testCoverage(slack), "Steps 1 to 4 tested. Step 5: checklist read only. Steps 6 and 7 not tried.");
   assert.equal(testCoverage(findGuide("shopify")!), "We have not tested this setup.");
+  assert.equal(testedLine(slack), "Steps 1 to 4 tested by us on 24 December 2026.");
+  assert.equal(testedLine(findGuide("shopify")!), "We have not tested this setup.");
+  assert.deepEqual(
+    slack.verification.map((v) => shortAnswer(slack, v)),
+    ["Unknown", "Review not required", "Review required", "Review required"],
+  );
   const own = slack.verification.find((v) => v.audience === "own_use")!;
   assert.equal(own.required, "unknown");
   assert.match(own.tested!, /not Slack's rule/);

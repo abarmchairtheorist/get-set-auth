@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 import { GuideContents, type Section } from "./guide-contents";
+import { OpenLinked } from "./open-linked";
 
-/** Section navigation beside a readable column. */
+/** Section links beside the guide. */
 export function GuideLayout({
   sections,
   progress,
@@ -12,13 +13,12 @@ export function GuideLayout({
   children: ReactNode;
 }) {
   return (
-    <div className="lg:flex">
+    <div className="mx-auto max-w-[1040px] gap-12 px-4 pt-7 pb-12 md:grid md:grid-cols-[200px_minmax(0,1fr)] md:px-6 md:pb-16">
       <GuideContents sections={sections} progress={progress} />
-      <div className="min-w-0 flex-1 px-4 py-8 md:px-6 md:py-10">
-        <main id="content" className="mx-auto w-full max-w-[820px] wrap-anywhere">
-          {children}
-        </main>
-      </div>
+      <main id="content" className="min-w-0 wrap-anywhere">
+        {children}
+        <OpenLinked />
+      </main>
     </div>
   );
 }

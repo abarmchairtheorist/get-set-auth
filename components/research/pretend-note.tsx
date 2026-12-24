@@ -2,9 +2,11 @@ import type { ReactNode } from "react";
 
 export function PretendNote({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div role="note" className="rounded-md border-2 border-dashed border-warning bg-surface px-4 py-3">
-      <p className="font-semibold text-warning">{title}</p>
-      <p className="text-sm">{children}</p>
+    <div
+      role="note"
+      className="mb-5 rounded-lg border border-dashed border-warning-ink bg-warning-bg px-3.5 py-2.5 text-sm text-warning-ink"
+    >
+      <span className="font-semibold">{title}.</span> {children}
     </div>
   );
 }
@@ -18,3 +20,10 @@ export function StandInNote({ show }: { show: boolean }) {
     </PretendNote>
   ) : null;
 }
+
+export const MadeUpNote = () => (
+  <PretendNote title="Made-up test">
+    This guide was written from stand-in replies, not real pages. Do not use anything here as
+    guidance.
+  </PretendNote>
+);

@@ -1,37 +1,36 @@
 import Link from "next/link";
-import { Icon } from "@/components/ui/icon";
-import { approvalWaitSummary, formatEffort, stageEffort } from "@/lib/format";
+import { LetterTile } from "@/components/ui/box";
+import { formatEffort, shortWait, stageEffort } from "@/lib/format";
 import type { Guide } from "@/types/guide";
 import { StatusLabel } from "./guide-status";
 
-const card = "group block h-full rounded-md border border-border p-4 transition-colors hover:border-accent";
-const name = "type-title transition-colors group-hover:text-accent";
+const grid = "grid gap-3 md:grid-cols-2";
 
+/** Short values only. The guide has the full wording. */
 export function GuideCards({ guides }: { guides: Guide[] }) {
   return (
-    <ul className="grid gap-4 sm:grid-cols-2">
+    <ul className={grid}>
       {guides.map((guide) => {
         const testApp = stageEffort(guide.steps, "test_app");
-        const { wait, route, advice } = approvalWaitSummary(guide);
         return (
           <li key={guide.slug}>
-            <Link href={`/guides/${guide.slug}`} className={`${card} bg-raised`}>
-              <span className="flex items-center justify-between gap-3">
-                <span className={name}>{guide.appName}</span>
+            <Link
+              href={`/guides/${guide.slug}`}
+              className="block h-full rounded-lg border border-border bg-raised px-4 py-3.5 hover:border-accent"
+            >
+              <span className="flex items-center gap-2.5">
+                <LetterTile name={guide.appName} />
+                <span className="type-name min-w-0 flex-1">{guide.appName}</span>
                 <StatusLabel guide={guide} />
               </span>
-              <span className="mt-3 grid grid-cols-[2fr_3fr] gap-4 border-t border-border pt-3">
+              <span className="mt-2.5 grid grid-cols-[1fr_1.9fr] sm:grid-cols-[1fr_2.4fr] gap-3 text-sm leading-[18px]">
                 <span>
-                  <span className="block text-sm font-medium text-muted">Time to a test app</span>
-                  <span className="mt-1 block">
-                    {testApp ? `${formatEffort(testApp)} (our estimate)` : "Unknown"}
-                  </span>
+                  <span className="block text-xs leading-[18px] text-muted">Test app</span>
+                  {testApp ? formatEffort(testApp) : "Unknown"}
                 </span>
                 <span>
-                  <span className="block text-sm font-medium text-muted">Approval wait</span>
-                  <span className="mt-1 block">{wait}</span>
-                  {advice && <span className="block">{advice} (our advice)</span>}
-                  {route && <span className="mt-1 block text-sm text-muted">For: {route}</span>}
+                  <span className="block text-xs leading-[18px] text-muted">Approval wait</span>
+                  {shortWait(guide)}
                 </span>
               </span>
             </Link>
@@ -43,22 +42,34 @@ export function GuideCards({ guides }: { guides: Guide[] }) {
 }
 
 /** Apps without a guide. Each opens the site check, never research. */
-export function TryCards({ names }: { names: string[] }) {
+export function TryCards({ names, on }: { names: string[]; on: boolean }) {
   return (
-    <ul className="grid gap-4 sm:grid-cols-2">
-      {names.map((app) => (
-        <li key={app}>
-          <Link href={`/search?q=${encodeURIComponent(app)}`} className={`${card} bg-surface`}>
-            <span className="flex items-center justify-between gap-4">
-              <span>
-                <span className={`block ${name}`}>{app}</span>
-                <span className="text-sm text-muted">Not researched yet</span>
-              </span>
-              <Icon name="right" size={20} className="text-muted" />
-            </span>
-          </Link>
-        </li>
-      ))}
+    <ul className={grid}>
+      {names.map((app) => {
+        const row = (
+          <>
+            <LetterTile name={app} />
+            <span className="type-name">{app}</span>
+            <span className="ml-auto text-sm text-muted">Not researched yet</span>
+          </>
+        );
+        const shape = "flex items-center gap-2.5 rounded-lg px-3.5 py-2.5";
+        return (
+          <li key={app}>
+            {on ? (
+              <Link
+                href={`/search?q=${encodeURIComponent(app)}`}
+                className={`${shape} border border-border bg-surface hover:border-accent`}
+              >
+                {row}
+              </Link>
+            ) : (
+              // No box, so it does not look like something to click.
+              <div className={shape}>{row}</div>
+            )}
+          </li>
+        );
+      })}
     </ul>
   );
 }

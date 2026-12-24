@@ -1,63 +1,78 @@
+import { link } from "@/components/ui/box";
 import { EvidenceLabel } from "@/components/ui/evidence-label";
-import { formatDate } from "@/lib/format";
 import { plainText } from "@/lib/evidence";
-import type { Evidence, Source } from "@/types/guide";
+import { formatDate } from "@/lib/format";
+import type { Evidence, Guide, Source } from "@/types/guide";
 
-type Props = {
-  evidence: Evidence;
-  sources: Source[];
-  /** The claim's `checkedByAbhinav`. */
-  checked?: string;
-};
+type Claim = Guide["steps"][number]["claims"][number];
 
 /** Says a person opened the source and confirmed this statement. */
 export function CheckedMark({ on }: { on?: string }) {
   return on ? <p className="text-sm text-muted">Checked by Abhinav, {formatDate(on)}</p> : null;
 }
 
-/** A claim's label, its note, and the quotes behind it on request. */
-export function EvidenceDetails({ evidence, sources, checked }: Props) {
-  const { label, support, note } = evidence;
-  if (support.length === 0) {
-    return (
-      <div className="mt-2 text-sm">
-        <EvidenceLabel label={label} />
-        {note && <p className="text-muted">{note}</p>}
-        <CheckedMark on={checked} />
-      </div>
-    );
-  }
+/** A claim's label and note, with the quotes behind it on request. */
+export function EvidenceDetails({
+  evidence: { label, support, note },
+  sources,
+  checked,
+}: {
+  evidence: Evidence;
+  sources: Source[];
+  /** The claim's `checkedByAbhinav`. */
+  checked?: string;
+}) {
   return (
-    <div className="mt-2 text-sm">
-      <details>
-        <summary className="w-fit cursor-pointer py-1 text-muted hover:text-text">
-          <span className="ml-1 inline-flex flex-wrap items-center gap-x-3">
+    <div className="mt-1 text-sm">
+      {support.length === 0 ? (
+        <EvidenceLabel label={label} />
+      ) : (
+        <details>
+          <summary className="arrow flex w-fit items-center gap-2 py-0.5 text-xs text-muted hover:text-text">
             <EvidenceLabel label={label} />
-            <span className="underline underline-offset-4">Quote</span>
-          </span>
-        </summary>
-        <Quotes support={support} sources={sources} />
-      </details>
+            {quoteCount(support)}
+          </summary>
+          <Quotes support={support} sources={sources} />
+        </details>
+      )}
       {note && <p className="text-muted">{note}</p>}
       <CheckedMark on={checked} />
     </div>
   );
 }
 
+const quoteCount = (support: Evidence["support"]) => {
+  const count = new Set(support.map((s) => s.quote)).size;
+  return count === 1 ? "1 quote" : `${count} quotes`;
+};
+
+/** Facts with their labels and quotes in full. For use inside something that opens. */
+export function Claims({ claims, sources }: { claims: Claim[]; sources: Source[] }) {
+  return (
+    <ul className="space-y-3">
+      {claims.map(({ text, evidence, checkedByAbhinav }) => (
+        <li key={text}>
+          <div className="flex items-start justify-between gap-3">
+            <p>{text}</p>
+            <EvidenceLabel label={evidence.label} />
+          </div>
+          {evidence.support.length > 0 && <Quotes support={evidence.support} sources={sources} />}
+          {evidence.note && <p className="text-muted">{evidence.note}</p>}
+          <CheckedMark on={checkedByAbhinav} />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 /** Pages that carry the same words are listed under one quote. */
-export function Quotes({
-  support,
-  sources,
-}: {
-  support: Evidence["support"];
-  sources: Source[];
-}) {
+export function Quotes({ support, sources }: { support: Evidence["support"]; sources: Source[] }) {
   const byQuote = Map.groupBy(support, (s) => s.quote);
   return (
-    <ul className="mt-1 mb-2 space-y-3 border-l-2 border-border pl-4 text-sm">
+    <ul className="my-1 space-y-2 border-l-2 border-border pl-3 text-sm">
       {[...byQuote].map(([quote, cited]) => (
         <li key={quote}>
-          <blockquote className="break-words">“{plainText(quote)}”</blockquote>
+          <blockquote>“{plainText(quote)}”</blockquote>
           {cited.map(({ sourceId }) => {
             const source = sources.find((s) => s.id === sourceId);
             return source && <SourceLink key={sourceId} source={source} />;
@@ -71,12 +86,7 @@ export function Quotes({
 export function SourceLink({ source }: { source: Source }) {
   return (
     <p className="text-muted">
-      <a
-        href={source.url}
-        target="_blank"
-        rel="noreferrer"
-        className="break-words text-accent underline underline-offset-4"
-      >
+      <a href={source.url} target="_blank" rel="noreferrer" className={link}>
         {source.title}
       </a>{" "}
       <span className="break-all">({new URL(source.url).hostname})</span>, read{" "}

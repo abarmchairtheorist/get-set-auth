@@ -204,17 +204,29 @@ Still unknown until a paid run: how well the second look, the Inferred rule and 
 
 There is no contextual assistant. Step completion is kept only in the browser.
 
-## Guide header
+## Guide page
 
-The header shows, in this order: first step with the developer portal, time to a
-test app, approval and wait, main blocker, what the agent does, what the
-developer does. Under the status label, one plain sentence gives the main reason for it.
-It also has "Copy link". Overview holds the summary, launch time,
-difficulty, OAuth docs and research date, and does not repeat the header.
+The top shows the status with its reason, whether we tested the setup, the first step, the time to a
+test app and a public launch, the approval wait and the main blocker. If approval is needed and no
+official time was found, the "Approval time unknown" warning is there too.
+
+Below it: your own app, prerequisites, setup steps, approval, then details and sources. Only the
+first step starts open. Quotes, test notes, blockers, scopes, unknowns, corrections and sources are
+folded, each with a count. Warnings are never inside a fold. `open-linked.tsx` opens whatever hides
+the part of the page an address points to.
+
+Cards on the home page use `shortWait()`. It names the route or says how many routes have no time,
+so a short value never passes for a general answer.
 
 ## What is still unknown
 
 `lib/open-items.ts` turns our standard questions into plain statements. If the guide answers one for some routes, only the routes that are left are listed. This is wording only and never changes the status. When approval is unknown for a route where other people connect, the guide offers a short question to send to the provider.
+
+## Made-up guides
+
+`saveGuide()` marks any guide written while stand-in replies are in use with `madeUp`. The guide page
+then shows a "Made-up test" warning. `readGuide()` returns such a guide only on the computer running
+the test, never on a public site.
 
 ## What stays in the browser
 

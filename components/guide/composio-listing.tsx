@@ -1,3 +1,4 @@
+import { link } from "@/components/ui/box";
 import { formatDate } from "@/lib/format";
 import type { Guide } from "@/types/guide";
 import { CheckedMark } from "./evidence-details";
@@ -5,7 +6,7 @@ import { CheckedMark } from "./evidence-details";
 type Listing = NonNullable<Guide["composioListing"]>;
 type Entry = Extract<Listing, { status: "found" }>["entries"][number];
 
-const link = "text-accent underline underline-offset-4";
+
 const says = {
   yes: "Composio-managed OAuth available",
   no: "Composio-managed OAuth not available",
@@ -26,13 +27,13 @@ function EntryLine({ entry }: { entry: Entry }) {
 /** What Composio's list says. A lookup that failed is never shown as "no entry". */
 export function ComposioListing({ listing }: { listing?: Listing }) {
   if (!listing || listing.status === "failed") {
-    return <p className="mt-1 font-medium">We could not check Composio&apos;s directory.</p>;
+    return <p className="font-medium">We could not check Composio&apos;s directory.</p>;
   }
   const checked = `Checked on ${formatDate(listing.checkedAt)}.`;
   if (listing.status === "none") {
     return (
       <>
-        <p className="mt-1 font-medium">No entry named “{listing.searched}” was found.</p>
+        <p className="font-medium">No entry named “{listing.searched}” was found.</p>
         <p className="text-sm text-muted">{checked} It may be listed under another name.</p>
       </>
     );
@@ -51,14 +52,14 @@ export function ComposioListing({ listing }: { listing?: Listing }) {
         </div>
       ))}
       {exact.length === 0 && (
-        <p className="mt-1 font-medium">
+        <p className="font-medium">
           No single entry for “{listing.searched}”, but its products may be listed separately.
         </p>
       )}
       {family.length > 0 && (
         <details className="mt-1 text-sm">
-          <summary className="w-fit cursor-pointer py-1 text-muted hover:text-text">
-            <span className="ml-1 underline underline-offset-4">
+          <summary className="arrow flex w-fit items-center gap-2 py-1 text-muted hover:text-text">
+            <span>
               {family.length} {exact.length > 0 && "more "}
               {family.length === 1 ? "entry starts" : "entries start"} with “{listing.searched}”,{" "}
               {managed} with managed OAuth

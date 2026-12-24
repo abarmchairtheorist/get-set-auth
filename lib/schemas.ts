@@ -263,6 +263,8 @@ export const CheckRecordSchema = z.object({
 });
 
 const GuideShape = z.object({
+  /** Written from stand-in replies during a test. Never set on real research. */
+  madeUp: z.literal(true).optional(),
   schemaVersion: z.literal(1),
   slug,
   appName: text,

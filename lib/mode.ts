@@ -1,3 +1,4 @@
+import type { Guide } from "../types/guide.ts";
 import { siteBudget } from "./limits.ts";
 
 /**
@@ -19,7 +20,7 @@ export function researchMode(): ResearchMode {
   if (RESEARCH_MODE !== "live") return "off";
   if (!ANTHROPIC_API_KEY || !DATABASE_URL || siteBudget() === 0) return "off";
   // Made-up results must never reach the public site or its database.
-  if (usesStandIns() && (onPublicHost() || !onThisComputer(DATABASE_URL))) return "off";
+  if (usesStandIns() && !showsMadeUp()) return "off";
   return "live";
 }
 
@@ -27,6 +28,17 @@ export function researchMode(): ResearchMode {
 export function usesStandIns(): boolean {
   return onThisComputer(process.env.ANTHROPIC_BASE_URL);
 }
+
+/** Only a test on this computer, with its own database, may show made-up guides. */
+export const showsMadeUp = () =>
+  usesStandIns() && !onPublicHost() && onThisComputer(process.env.DATABASE_URL);
+
+/**
+ * True for a guide written from stand-in replies. The page titles catch one that
+ * was saved before guides carried the mark.
+ */
+export const isMadeUp = ({ madeUp, sources }: Pick<Guide, "madeUp" | "sources">) =>
+  madeUp === true || sources.some((s) => s.title.startsWith("Stand-in page "));
 
 const onThisComputer = (address = "") =>
   URL.canParse(address) && ["127.0.0.1", "localhost"].includes(new URL(address).hostname);

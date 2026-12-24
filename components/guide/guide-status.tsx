@@ -1,108 +1,123 @@
 import { Badge, type Tone } from "@/components/ui/badge";
-import { Icon, type IconName } from "@/components/ui/icon";
-import { formatDate, testContext, testCoverage } from "@/lib/format";
+import { KeyList, link } from "@/components/ui/box";
+import { formatDate, testedLine } from "@/lib/format";
+import { providerQuestion } from "@/lib/open-items";
 import { guideStatus, routesWithoutApprovalTime, statusSummary, type GuideStatus } from "@/lib/status";
 import type { CommunityWait, Guide, Source } from "@/types/guide";
 import { CheckedMark, Quotes } from "./evidence-details";
 
 type Label = GuideStatus["label"];
 
-const labels: Record<Label, { name: string; tone: Tone; icon: IconName; meaning: string }> = {
+const labels: Record<Label, { name: string; tone: Tone; meaning: string }> = {
   ready: {
     name: "Guide ready",
     tone: "success",
-    icon: "ready",
     meaning:
       "How to get access, prerequisites and whether approval is needed all have sources. It does not mean we tested the setup.",
   },
   partial: {
     name: "Partial",
     tone: "warning",
-    icon: "half",
     meaning:
       "A prerequisite or essential setup step is missing, or we don’t know whether approval is needed.",
   },
   not_enough_evidence: {
     name: "Not enough evidence",
     tone: "danger",
-    icon: "question",
     meaning: "No official source confirms how to get OAuth access.",
   },
 };
 
-function StatusBadge({ label }: { label: Label }) {
-  const { name, tone, icon } = labels[label];
-  return (
-    <Badge tone={tone}>
-      <Icon name={icon} size={14} />
-      {name}
-    </Badge>
-  );
-}
+const StatusBadge = ({ label }: { label: Label }) => (
+  <Badge tone={labels[label].tone}>{labels[label].name}</Badge>
+);
 
 export const StatusLabel = ({ guide }: { guide: Guide }) => (
   <StatusBadge label={guideStatus(guide).label} />
 );
 
-/** Goes with every status: Ready means supported by sources, not tested by us. */
-export function TestedLine({ guide }: { guide: Guide }) {
-  const context = testContext(guide);
+export const StatusKey = () => (
+  <KeyList
+    rows={(Object.keys(labels) as Label[]).map((label) => ({
+      id: label,
+      term: <StatusBadge label={label} />,
+      text: labels[label].meaning,
+    }))}
+  />
+);
+
+/**
+ * Goes with every status: the reason for it, and what we tested. Ready means
+ * supported by sources, never that we tried the setup.
+ */
+export function StatusReason({ guide }: { guide: Guide }) {
+  const reason =
+    guideStatus(guide).label === "ready" ? "Main answers have sources." : statusSummary(guide);
+  return `${reason} ${testedLine(guide)}`;
+}
+
+export function GuideStatusLine({ guide }: { guide: Guide }) {
   return (
-    <p className="mt-1 text-sm text-muted">
-      Based on sources. {context && `Tested by us, ${context}. `}
-      {testCoverage(guide)}
+    <p className="mt-1.5 text-sm/[21px] text-muted">
+      <StatusReason guide={guide} />
+      {guideStatus(guide).label !== "ready" && (
+        <>
+          {" "}
+          <a href="#unknowns" className={link}>
+            See everything we could not confirm
+          </a>
+        </>
+      )}
+      {providerQuestion(guide) && (
+        <>
+          {" "}
+          <a href="#ask-provider" className={link}>
+            Ask {guide.appName} about approval
+          </a>
+        </>
+      )}
     </p>
   );
 }
 
-export function StatusKey() {
-  return (
-    <dl className="divide-y divide-border border-y border-border">
-      {(Object.keys(labels) as Label[]).map((label) => (
-        <div key={label} className="py-3 sm:flex sm:gap-6">
-          <dt className="sm:w-[200px] sm:shrink-0">
-            <StatusBadge label={label} />
-          </dt>
-          <dd className="mt-1 sm:mt-0">{labels[label].meaning}</dd>
-        </div>
-      ))}
-    </dl>
-  );
-}
+const warning = "mt-2.5 rounded-lg bg-warning-bg px-3.5 py-2.5 text-warning-ink";
 
-export function GuideStatusLine({ guide }: { guide: Guide }) {
-  const { label } = guideStatus(guide);
+export function MainBlocker({ guide }: { guide: Guide }) {
+  const blocker = guide.blockers.find((b) => b.id === guide.mainBlockerId);
   return (
-    <div className="mt-4">
+    <div role="note" className={`${warning} md:flex md:gap-3`}>
+      <p className="font-semibold whitespace-nowrap">Main blocker</p>
       <p>
-        {statusSummary(guide)}{" "}
-        {label !== "ready" && (
-          <a href="#unknowns" className="text-accent underline underline-offset-4">
-            See everything we could not confirm
-          </a>
+        {blocker ? (
+          <>
+            <span className="font-medium">{blocker.title}.</span>{" "}
+            {blocker.detail.match(/^.*?\.(?= [A-Z]|$)/)?.[0] ?? blocker.detail}{" "}
+            <a href={`#${blockerId(blocker)}`} className="underline underline-offset-[3px]">
+              What to do
+            </a>
+          </>
+        ) : (
+          "No blocker found in the sources checked."
         )}
       </p>
-      <TestedLine guide={guide} />
     </div>
   );
 }
+
+/** A blocker's address. Its own id could match a step's. */
+export const blockerId = ({ id }: Guide["blockers"][number]) => `blocker-${id}`;
 
 /** Shown at the top when approval is needed and the provider gives no time. */
 export function ApprovalTimeWarning({ guide }: { guide: Guide }) {
   const routes = routesWithoutApprovalTime(guide);
   if (routes.length === 0) return null;
   return (
-    <div role="note" className="mt-6 border-l-4 border-warning bg-surface px-4 py-3">
-      <p className="font-medium">
-        <span className="font-semibold text-warning">Approval time unknown.</span>{" "}
-        Don&apos;t commit to a launch date until the provider confirms.
+    <div role="note" className={warning}>
+      <p>
+        <span className="font-semibold">Approval time unknown.</span> Don&apos;t commit to a launch
+        date until the provider confirms.
       </p>
-      <p className="mt-1 text-sm text-muted">Applies to:</p>
-      <ul className="list-disc pl-5 text-sm text-muted">
-        {routes.map((v) => (
-          <li key={v.condition}>{v.condition}</li>
-        ))}
-      </ul>
+      <p className="text-sm">Applies to: {routes.map((v) => v.condition).join("; ")}.</p>
       {routes.map(
         (v) =>
           v.communityWait && (
@@ -124,85 +139,52 @@ export function CommunityEstimate({
   sources,
 }: {
   wait: CommunityWait;
-  route?: string;
+  route: string;
   sources: Source[];
 }) {
   const dates = reports.map((r) => r.postedAt).sort();
   const count = reports.length === 1 ? "1 report" : `${reports.length} reports`;
+  const [first, last] = [dates[0], dates[dates.length - 1]].map(formatDate);
   const beside = context.filter((c) => c.prominent);
   const others = context.filter((c) => !c.prominent);
-  const [first, last] = [dates[0], dates[dates.length - 1]].map(formatDate);
-  return (
-    <div className="mt-3 text-sm">
+  const post = (text: string, postedAt: string, support: CommunityWait["reports"][number]["support"], checked?: string) => (
+    <li key={text}>
       <p>
-        <span className="font-medium">Community estimate: {estimate}</span>
-        <br />
-        <span className="text-muted">
-          {count} from developers, {first === last ? first : `${first} to ${last}`}.
-          Not confirmed by the provider.
-        </span>
+        {text} <span className="text-muted">(posted {formatDate(postedAt)})</span>
       </p>
-      {beside.map((c) => (
-        <div key={c.text} className="mt-2">
-          <p className="font-medium">{c.text}</p>
-          <p className="text-muted">
-            Forum post, {formatDate(c.postedAt)}. Not counted as a report.
+      <Quotes support={support} sources={sources} />
+      <CheckedMark on={checked} />
+    </li>
+  );
+  return (
+    <details className="mt-1.5">
+      <summary className="arrow flex items-baseline gap-2.5 py-1">
+        <span className="min-w-0 text-sm">
+          <span className="font-medium">Community estimate: {estimate}.</span> {count} from
+          developers, {first === last ? first : `${first} to ${last}`}. Not confirmed by the provider.
+        </span>
+      </summary>
+      <div className="mt-1.5 space-y-3 rounded-md bg-raised px-3.5 py-3 text-sm text-text">
+        {advice && (
+          <p>
+            <span className="font-medium">Our advice: {advice}</span> This is our suggestion, not a
+            provider promise.
           </p>
-          <CheckedMark on={c.checkedByAbhinav} />
-        </div>
-      ))}
-      {advice && (
-        <p className="mt-2">
-          <span className="font-medium">Our advice: {advice}</span>
-          <br />
-          <span className="text-muted">This is our suggestion, not a provider promise.</span>
+        )}
+        <p className="text-muted">
+          For: {route}. {note}
         </p>
-      )}
-      {route && <p className="mt-2 text-muted">For: {route}</p>}
-      <p className="text-muted">{note}</p>
-      <details className="mt-1">
-        <summary className="w-fit cursor-pointer py-1 text-muted hover:text-text">
-          <span className="ml-1 underline underline-offset-4">See the reports</span>
-        </summary>
-        <ul className="mt-2 space-y-3">
-          {beside.map((c) => (
-            <li key={c.text}>
-              <p>
-                {c.text}{" "}
-                <span className="text-muted">
-                  (posted {formatDate(c.postedAt)}, not counted)
-                </span>
-              </p>
-              <Quotes support={c.support} sources={sources} />
-            </li>
-          ))}
-          {reports.map((r) => (
-            <li key={r.waited}>
-              <p>
-                {r.waited}{" "}
-                <span className="text-muted">(posted {formatDate(r.postedAt)})</span>
-              </p>
-              <Quotes support={r.support} sources={sources} />
-            </li>
-          ))}
-        </ul>
-        {others.length > 0 && (
+        <p className="font-medium">Reports</p>
+        <ul className="space-y-3">{reports.map((r) => post(r.waited, r.postedAt, r.support))}</ul>
+        {context.length > 0 && (
           <>
-            <p className="mt-3 font-medium">Other forum posts, not counted</p>
-            <ul className="mt-2 space-y-3">
-              {others.map((c) => (
-                <li key={c.text}>
-                  <p>
-                    {c.text}{" "}
-                    <span className="text-muted">(posted {formatDate(c.postedAt)})</span>
-                  </p>
-                  <Quotes support={c.support} sources={sources} />
-                </li>
-              ))}
+            <p className="font-medium">Other forum posts, not counted</p>
+            <ul className="space-y-3">
+              {[...beside, ...others].map((c) => post(c.text, c.postedAt, c.support, c.checkedByAbhinav))}
             </ul>
           </>
         )}
-      </details>
-    </div>
+      </div>
+    </details>
   );
 }

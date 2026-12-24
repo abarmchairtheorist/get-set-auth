@@ -4,10 +4,10 @@ import { Page } from "@/components/layout/page";
 export default function GuideNotFound() {
   return (
     <Page>
-      <h1 className="type-display">
+      <h1 className="type-page">
         There is no guide at this address.
       </h1>
-      <p className="mt-3 text-muted">
+      <p className="mt-1.5 text-muted">
         Check the link, or{" "}
         <Link href="/" className="text-accent underline underline-offset-4">
           search for the app

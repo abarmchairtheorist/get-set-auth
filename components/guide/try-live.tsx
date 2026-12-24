@@ -1,14 +1,13 @@
 import { connection } from "next/server";
 import { TryCards } from "@/components/guide/guide-list";
+import { SectionHead } from "@/components/layout/page";
 import { RESEARCH_OFF, researchMode } from "@/lib/mode";
 
-/** Plain text while research is off, so nothing looks clickable that does nothing. */
-export function NotYet({ names }: { names: string[] }) {
+export function TryApps({ names, on }: { names: string[]; on: boolean }) {
   return (
     <>
-      <h2 className="type-headline mb-4">Try it live</h2>
-      <p>{names.join(" and ")}</p>
-      <p className="text-sm text-muted">{RESEARCH_OFF}</p>
+      <SectionHead title="Try it live" note={on ? "About 2 to 3 minutes" : RESEARCH_OFF} />
+      <TryCards names={names} on={on} />
     </>
   );
 }
@@ -16,11 +15,5 @@ export function NotYet({ names }: { names: string[] }) {
 export async function TryLive({ names }: { names: string[] }) {
   // Read the setting from the running site, not from when it was built.
   await connection();
-  if (researchMode() === "off") return <NotYet names={names} />;
-  return (
-    <>
-      <h2 className="type-headline mb-4">Try it live</h2>
-      <TryCards names={names} />
-    </>
-  );
+  return <TryApps names={names} on={researchMode() !== "off"} />;
 }

@@ -1,5 +1,29 @@
+import { Badge } from "@/components/ui/badge";
 import { testContext } from "@/lib/format";
 import type { Guide, GuideStep } from "@/types/guide";
+
+const upperFirst = (text: string) => text[0].toUpperCase() + text.slice(1);
+
+export function TestedTag({ step: { testingStatus: test } }: { step: GuideStep }) {
+  if (test.status === "attempted") {
+    return (
+      <Badge tone="tested" mark="check">
+        Tested by us
+      </Badge>
+    );
+  }
+  return (
+    <Badge tone="neutral" mark="dash">
+      {test.status === "read_only" ? `${upperFirst(test.read)} read` : "Not tested"}
+    </Badge>
+  );
+}
+
+/** How many notes StepTest lists. */
+export const noteCount = ({ testingStatus: t }: GuideStep) =>
+  t.status === "documentation_only"
+    ? 0
+    : 1 + (t.findings?.length ?? 0) + (t.agent ? 1 : 0) + t.person.length;
 
 /** What happened when we tried a step, who did it, and why a person was needed. */
 export function StepTest({ guide, step }: { guide: Guide; step: GuideStep }) {
@@ -14,23 +38,21 @@ export function StepTest({ guide, step }: { guide: Guide; step: GuideStep }) {
     );
   }
   return (
-    <div className="rounded-md border border-border bg-surface px-4 py-3 text-sm">
+    <>
       <p className="font-medium">
-        {test.status === "attempted"
-          ? "Tested by us"
-          : `${test.read[0].toUpperCase()}${test.read.slice(1)} read only`}
-        , {testContext(guide)}
+        {test.status === "attempted" ? "Tested by us" : `${upperFirst(test.read)} read only`},{" "}
+        {testContext(guide)}
       </p>
-      <p className="mt-1">{test.result}</p>
+      <p>{test.result}</p>
       {test.findings && (
-        <ul className="mt-2 list-disc space-y-1 pl-5">
+        <ul className="mt-1 list-disc space-y-1 pl-[18px]">
           {test.findings.map((finding) => (
             <li key={finding}>{finding}</li>
           ))}
         </ul>
       )}
-      <p className="mt-3 font-medium">Who did it</p>
-      <ul className="mt-1 space-y-2">
+      <p className="mt-2 font-medium">Who did it</p>
+      <ul className="space-y-1">
         {test.agent && <li>Agent: {test.agent}</li>}
         {test.person.map((p) => (
           <li key={p.did}>
@@ -41,16 +63,6 @@ export function StepTest({ guide, step }: { guide: Guide; step: GuideStep }) {
         ))}
         {test.person.length === 0 && <li className="text-muted">No person was needed.</li>}
       </ul>
-    </div>
-  );
-}
-
-/** Our own result beside an answer, kept apart from what the provider says. */
-export function TestedNote({ guide, text }: { guide: Guide; text?: string }) {
-  if (!text) return null;
-  return (
-    <p className="mt-1 text-sm">
-      <span className="font-medium">Tested by us, {testContext(guide)}:</span> {text}
-    </p>
+    </>
   );
 }

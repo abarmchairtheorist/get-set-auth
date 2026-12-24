@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Guide } from "../types/guide.ts";
 import { lookUpComposio, matchEntries, readList } from "./composio.ts";
-import { approvalWaitSummary, ownAppAnswer, productAnswer } from "./format.ts";
+import { approvalWaitSummary, ownAppAnswer, productAnswer, shortWait } from "./format.ts";
 import { guides } from "./guides.ts";
 import { openItems, providerQuestion } from "./open-items.ts";
 import { QUESTIONS } from "./research/look-again.ts";
@@ -115,6 +115,17 @@ test("products are shown only when a guide covers several", () => {
 test("a card does not pass off one route's wait as the answer for all", () => {
   assert.doesNotMatch(approvalWaitSummary(changed(() => {})).route!, /Unknown/);
   assert.match(approvalWaitSummary(changed((g) => addRoute(g))).route!, /Unknown for 1 other route\.$/);
+});
+
+test("the short wait on a card keeps the meaning of the full one", () => {
+  const short = (slug: string) => shortWait(guides.find((g) => g.slug === slug)!);
+  assert.equal(short("slack"), "Up to 10 business days, then up to 10 weeks");
+  assert.equal(short("shopify"), "Not published, plan for about 30 days");
+  assert.equal(short("zoho"), "CRM extensions: usually 24-48 hours");
+  assert.equal(short("swiggy"), "Not published for 1 of 2 routes");
+  // A time for one route says so when another route is still unknown.
+  assert.doesNotMatch(shortWait(changed(() => {})), /one route/);
+  assert.match(shortWait(changed((g) => addRoute(g))), /, one route$/);
 });
 
 test("guides in the repo keep their status and their own list of unknowns", () => {

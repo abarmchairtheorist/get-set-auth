@@ -8,7 +8,6 @@ import { SearchForm, WebsiteForm } from "@/components/guide/search-form";
 import { Page } from "@/components/layout/page";
 import { PretendNote, StandInNote } from "@/components/research/pretend-note";
 import { SiteChoices } from "@/components/research/site-choices";
-import { Icon } from "@/components/ui/icon";
 import { guides, searchGuides } from "@/lib/guides";
 import { identify } from "@/lib/identify";
 import { CAPS } from "@/lib/limits";
@@ -25,13 +24,12 @@ export default function SearchPage({ searchParams }: PageProps<"/search">) {
     <Page>
       <Link
         href="/"
-        className="mb-4 inline-flex items-center gap-2 py-1 text-sm font-medium text-muted hover:text-text"
+        className="mb-2 inline-block text-sm text-muted hover:text-accent"
       >
-        <Icon name="left" />
-        Back to home
+        ← Back to home
       </Link>
-      <h1 className="type-title mb-4">Find an app</h1>
-      <Suspense fallback={<SearchForm large />}>
+      <h1 className="type-section mb-2.5">Find an app</h1>
+      <Suspense fallback={<SearchForm />}>
         <Search searchParams={searchParams} />
       </Suspense>
     </Page>
@@ -46,14 +44,14 @@ async function Search({ searchParams }: Pick<PageProps<"/search">, "searchParams
 
   return (
     <>
-      <SearchForm large query={query} error={missing ? "Enter an app name or website." : undefined} />
+      <SearchForm query={query} error={missing ? "Enter an app name or website." : undefined} />
       {typeof problem === "string" && PROBLEMS[problem] && researchMode() !== "off" && (
-        <p role="alert" className="mt-6 text-danger">
+        <p role="alert" className="mt-4 text-danger-ink">
           {PROBLEMS[problem]}
         </p>
       )}
       {query && (
-        <Suspense key={query} fallback={<p role="status" className="mt-8 border-t border-border pt-8 text-muted">Checking the site.</p>}>
+        <Suspense key={query} fallback={<p role="status" className="mt-8 text-muted">Checking the site.</p>}>
           <Results query={query} />
         </Suspense>
       )}
@@ -75,9 +73,9 @@ const NO_LOOKUP = {
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="mt-8 space-y-6 border-t border-border pt-8">
-      <h2 className="type-display">{title}</h2>
-      {children}
+    <section className="mt-8">
+      <h2 className="type-page mb-1.5">{title}</h2>
+      <div className="space-y-5">{children}</div>
     </section>
   );
 }
@@ -96,7 +94,7 @@ async function Results({ query }: { query: string }) {
     ) : (
       <Section title={`There is no guide for “${query}” yet.`}>
         <p className="text-muted">{RESEARCH_OFF}</p>
-        <h3 className="type-headline">Guides you can read now</h3>
+        <h3 className="type-section">Guides you can read now</h3>
         <GuideCards guides={guides} />
       </Section>
     );

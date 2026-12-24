@@ -1,7 +1,7 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
-import { iconButton } from "./nav-links";
 
 /**
  * Remembers a choice in this browser. Until then the theme follows the device, which
@@ -22,15 +22,14 @@ export function ThemeSwitch() {
   }
 
   return (
-    <button type="button" onClick={toggle} className={iconButton}>
-      <span className="dark:hidden">
-        <Icon name="moon" />
-        <span className="sr-only">Dark theme</span>
+    <Button variant="small" onClick={toggle} className="max-sm:px-[5px]!">
+      <Icon name="moon" className="sm:hidden dark:hidden" />
+      <Icon name="sun" className="hidden dark:max-sm:block" />
+      <span className="max-sm:sr-only">
+        Theme<span className="sr-only">: switch to </span>
+        <span className="sr-only dark:hidden">dark</span>
+        <span className="hidden dark:inline dark:sr-only">light</span>
       </span>
-      <span className="hidden dark:inline">
-        <Icon name="sun" />
-        <span className="sr-only">Light theme</span>
-      </span>
-    </button>
+    </Button>
   );
 }

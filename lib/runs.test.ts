@@ -101,6 +101,29 @@ test("a pretend run can never have a guide, a page or a cost", async () => {
   assert.equal(await finishRun(run.id, "failed"), false);
 });
 
+test("a guide made from stand-in replies carries a mark and stays off a public site", async () => {
+  const { run } = await startOrJoinRun("Made up", "made-up.test");
+  process.env.ANTHROPIC_BASE_URL = "http://127.0.0.1:9";
+  try {
+    assert.equal(await saveGuide(run.id, guide("made-up")), true);
+    assert.equal((await findSavedGuide("made-up"))?.madeUp, true);
+    process.env.RAILWAY_ENVIRONMENT_NAME = "production";
+    assert.equal(await findSavedGuide("made-up"), null, "even if stand-ins are set there");
+  } finally {
+    delete process.env.RAILWAY_ENVIRONMENT_NAME;
+    delete process.env.ANTHROPIC_BASE_URL;
+  }
+  assert.equal(await findSavedGuide("made-up"), null);
+  assert.ok((await savedGuides()).every((g) => g.slug !== "made-up"));
+
+  // One saved before the mark existed is caught by its page titles.
+  const old = guide("old-made-up");
+  old.sources = old.sources.map((s) => ({ ...s, title: "Stand-in page /oauth" }));
+  const second = await startOrJoinRun("Old made up", "old-made-up.test");
+  await saveGuide(second.run.id, old);
+  assert.equal(await findSavedGuide("old-made-up"), null);
+});
+
 test("two people starting the same app share one run", async () => {
   const results = await Promise.all(
     Array.from({ length: 5 }, () => startOrJoinRun("Shared", "shared.test")),

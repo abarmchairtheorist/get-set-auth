@@ -15,5 +15,5 @@ export function Elapsed({ seconds }: { seconds: number }) {
     }, 1000);
     return () => clearInterval(timer);
   }, [seconds]);
-  return <>{formatElapsed(shown)} so far.</>;
+  return formatElapsed(shown);
 }
