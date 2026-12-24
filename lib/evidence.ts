@@ -54,10 +54,11 @@ export function quoteContext(
   );
 }
 
-/** Drops Markdown links, emphasis and code marks, keeping the words. */
+/** Drops Markdown links, emphasis, code marks and table line breaks, keeping the words. */
 export function plainText(text: string): string {
   return text
     .replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1")
+    .replace(/<br\s*\/?>/gi, " ")
     .replace(/\*\*|`|\\/g, "");
 }
 
@@ -89,6 +90,10 @@ function listEvidence(guide: Guide): [string, Evidence][] {
     ...guide.verification.map((v, i): [string, Evidence] => [
       `verification.${i}.wait`,
       v.wait.evidence,
+    ]),
+    ...guide.verification.flatMap((v, i) => [
+      ...at(`verification.${i}.warning`, v.warning ? [v.warning] : []),
+      ...at(`verification.${i}.claims`, v.claims ?? []),
     ]),
     ...at("blockers", guide.blockers),
   ];

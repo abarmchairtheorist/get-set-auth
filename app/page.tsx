@@ -1,9 +1,10 @@
-import { Button } from "@/components/ui/button";
+import { GuideList } from "@/components/guide/guide-list";
+import { SearchForm } from "@/components/guide/search-form";
 import { EvidenceKey } from "@/components/ui/evidence-label";
-import { TextInput } from "@/components/ui/text-input";
+import { guides } from "@/lib/guides";
 
-// Planned sample guides. Each row becomes a link once its guide exists.
-const plannedGuides = ["Google", "Slack", "Notion"];
+// Planned samples without a guide yet.
+const plannedGuides = ["Google", "Notion"];
 
 export default function Home() {
   return (
@@ -17,28 +18,12 @@ export default function Home() {
         </p>
 
         <div className="mt-8">
-          {/* Phase 1: layout only. Search is connected in Phase 4. */}
-          <TextInput
-            id="app"
-            name="app"
-            label="App name or website"
-            placeholder="Search an app or enter its developer website."
-            hint="Search is not connected in this build."
-            disabled
-            action={<Button disabled>Find setup requirements</Button>}
-          />
+          <SearchForm />
         </div>
 
         <section className="mt-12">
           <h2 className="mb-3 text-lg font-semibold tracking-tight">Guides</h2>
-          <ul className="divide-y divide-border border-y border-border">
-            {plannedGuides.map((name) => (
-              <li key={name} className="flex items-baseline justify-between gap-4 py-3">
-                <span className="font-medium">{name}</span>
-                <span className="text-sm text-muted">Not researched yet</span>
-              </li>
-            ))}
-          </ul>
+          <GuideList guides={guides} planned={plannedGuides} />
         </section>
 
         <section className="mt-12">

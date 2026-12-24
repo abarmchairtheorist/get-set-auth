@@ -1,0 +1,1419 @@
+{
+  "schemaVersion": 1,
+  "slug": "shopify",
+  "appName": "Shopify",
+  "website": "https://www.shopify.com",
+  "developerPortal": "https://dev.shopify.com/dashboard",
+  "oauthDocs": "https://shopify.dev/docs/apps/build/authentication-authorization/access-tokens/authorization-code-grant",
+  "summary": "Create the app in Shopify's Dev Dashboard, set scopes and redirect URLs on an app version, then use the OAuth flow that matches who will install it. Stores in your own organization can use the client credentials grant. Standalone and API-only apps for other merchants use the authorization code grant. Public distribution requires App Store registration with a one-time fee and app review. You can't change the distribution method once selected.",
+  "mainBlockerId": "app-store-review-for-public-apps",
+  "responsibilitySummary": {
+    "agent": "Drafts the app configuration, implements the OAuth or client credentials flow, checks redirect URIs and scopes, and prepares review materials.",
+    "developer": "Signs in to the Dev Dashboard, chooses the permanent distribution method, creates the app, handles the secret, pays the App Store fee if public, and submits for review and approvals."
+  },
+  "difficulty": {
+    "level": "medium",
+    "reason": "Creating the app is short. Public distribution adds a fee, testing and app review, and some scopes or data need separate approval. Use only within your own organization is simpler."
+  },
+  "researchedAt": "2026-12-24T04:40:13.501Z",
+  "prerequisites": [
+    {
+      "text": "A user account with app development permissions.",
+      "evidence": {
+        "label": "official",
+        "support": [
+          {
+            "sourceId": "p5",
+            "quote": "You're a user with app development permissions."
+          }
+        ],
+        "note": null
+      }
+    },
+    {
+      "text": "For public distribution: Shopify App Store registration, which has a one-time fee.",
+      "evidence": {
+        "label": "official",
+        "support": [
+          {
+            "sourceId": "p2",
+            "quote": "Public distribution also requires registering for the Shopify App Store, which has a one-time fee."
+          }
+        ],
+        "note": null
+      }
+    },
+    {
+      "text": "A development store to test the app before review.",
+      "evidence": {
+        "label": "official",
+        "support": [
+          {
+            "sourceId": "p3",
+            "quote": "Before you submit your app for review, you need to test it on a development store to check for any bugs or errors."
+          }
+        ],
+        "note": null
+      }
+    },
+    {
+      "text": "For the authorization code grant: a callback URL on your app's server.",
+      "evidence": {
+        "label": "official",
+        "support": [
+          {
+            "sourceId": "p5",
+            "quote": "Shopify sends merchants to one of these URLs after they approve your app during the authorization code grant. If you authenticate with the client credentials grant"
+          }
+        ],
+        "note": null
+      }
+    }
+  ],
+  "readyToUse": {
+    "status": "not_confirmed",
+    "note": "The pages we read do not show a manifest or pre-filled link that we could prepare for you."
+  },
+  "steps": [
+    {
+      "id": "choose-distribution-and-auth-flow",
+      "title": "Choose distribution and auth flow",
+      "description": "If the app only acts on stores in your own organization, use the client credentials grant. Public distribution is typical for many merchants. Custom distribution is typical for one specific merchant. It covers a single store, multiple stores in the same Plus organization, or development stores, and can't use Shopify's app billing. Apps built with App Home UI extensions can only use custom distribution. The distribution choice is permanent once selected.",
+      "effort": {
+        "minMinutes": 10,
+        "maxMinutes": 30,
+        "assumption": "You already know which merchants will use the app."
+      },
+      "responsibility": {
+        "developer": "Decide who will install the app and whether you need Shopify app billing.",
+        "agent": "Compare your use case with the distribution limits."
+      },
+      "values": [],
+      "claims": [
+        {
+          "text": "If your app only acts on stores in your own Shopify organization, use the client credentials grant instead, which skips the merchant authorization flow.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p1",
+                "quote": "If your app only acts on stores in your own Shopify organization, use the client credentials grant instead. It skips the merchant authorization flow."
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "You can't change the distribution method after you select it.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p2",
+                "quote": "You can't change the distribution method after you select it. Compare the capabilities and requirements of each type before choosing."
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "Building for a specific merchant typically uses custom distribution; building for many merchants uses public distribution.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p2",
+                "quote": "Building for a specific merchant: You'll typically use custom distribution.\n- Building for many merchants: You'll use public distribution."
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "Custom distribution apps are installed on a single Shopify store, on multiple stores in the same Plus organization, or on development stores.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p2",
+                "quote": "Installed on a single Shopify store, on multiple stores that belong to the same Plus organization, or on development stores"
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "Custom distribution apps can't charge merchants through Shopify's app billing system.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p2",
+                "quote": "Can't charge merchants through Shopify's app billing system"
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "Apps built with App Home UI extensions can use only custom distribution.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p2",
+                "quote": "Building with App Home UI extensions: You can use only custom distribution."
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "The client credentials grant can be used if the app is only used by stores in your own organization.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p5",
+                "quote": "If your app is only used by stores in your own organization, you can use the client credentials grant:"
+              }
+            ],
+            "note": null
+          }
+        }
+      ],
+      "testingStatus": {
+        "status": "documentation_only"
+      }
+    },
+    {
+      "id": "create-the-app",
+      "title": "Create the app",
+      "description": "In the Dev Dashboard, open Apps, select Create app, then Start from Dev Dashboard. Name the app and select Create.",
+      "effort": {
+        "minMinutes": 3,
+        "maxMinutes": 10,
+        "assumption": "Your account already has app development permissions."
+      },
+      "responsibility": {
+        "developer": "Sign in and create the app.",
+        "agent": null
+      },
+      "values": [],
+      "claims": [
+        {
+          "text": "In the Dev Dashboard, on Apps, select Create app, then Start from Dev Dashboard, name the app and select Create.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p5",
+                "quote": "From the Dev Dashboard, be sure you're on Apps in the left-panel navigation and select Create app in the top, right corner of the screen."
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "You need to be a user with app development permissions.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p5",
+                "quote": "You're a user with app development permissions."
+              }
+            ],
+            "note": null
+          }
+        }
+      ],
+      "testingStatus": {
+        "status": "documentation_only"
+      }
+    },
+    {
+      "id": "configure-a-version-with-scopes-and-redirect-urls",
+      "title": "Configure a version with scopes and redirect URLs",
+      "description": "An app needs at least one version before it can be installed. Set scopes in the Scopes field, or under [access_scopes] in shopify.app.toml. Add redirect URLs to Allowed redirection URL(s), or to the [auth] section. Leave redirect URLs empty for the client credentials grant.",
+      "effort": {
+        "minMinutes": 10,
+        "maxMinutes": 30,
+        "assumption": "Your scopes and callback URL are already known."
+      },
+      "responsibility": {
+        "developer": "Approve the scope list and create the version in the Dev Dashboard, or deploy the configuration.",
+        "agent": "Draft the TOML sections and check that each scope is needed. A write scope also grants read access."
+      },
+      "values": [
+        {
+          "label": "Scopes section in shopify.app.toml",
+          "value": "[access_scopes]"
+        },
+        {
+          "label": "Scopes field in that section",
+          "value": "scopes"
+        },
+        {
+          "label": "Redirect section in shopify.app.toml",
+          "value": "[auth]"
+        }
+      ],
+      "claims": [
+        {
+          "text": "Add the redirect URI to **Allowed redirection URL(s)** on an app version in the Dev Dashboard, or to the `[auth]` section of `shopify.app.toml`.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p1",
+                "quote": "You've added your app's redirect URI to Allowed redirection URL(s) on an app version in the Dev Dashboard, or to the [auth] section of your shopify.app.toml."
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "Declare all scope types in the `scopes` field of the `[access_scopes]` section of the app configuration file; if you manage the app in the Dev Dashboard, set scopes in the **Scopes** field when you create a version.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p4",
+                "quote": "You declare all three types in the same scopes field, in the [[access_scopes] section](https://shopify.dev/docs/apps/build/cli-for-apps/app-configuration#access_scopes) of your app's configuration file. If you manage your app in the Dev Dashboard instead"
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "Any scope that writes a resource also grants read access to it, so request the write scope only when your app needs both.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p4",
+                "quote": "Any scope that writes a resource also grants read access to it, so request the write scope only when your app needs both."
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "For a new app, declare the scopes it needs and deploy the app; merchants approve the scopes when they install it.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p4",
+                "quote": "and deploy your app. Merchants approve the scopes when they install it."
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "An app must have at least one version before it can be installed on a store. A version is a snapshot of the app's configuration, URLs and settings.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p5",
+                "quote": "A version is a snapshot of your app's current configuration, URLs, and settings. Your app must have at least one version before it can be installed on a store."
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "Allowed redirection URL(s) are callback URLs on your app's server, where Shopify sends merchants after approval during the authorization code grant. Leave the field empty if using the client credentials grant.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p5",
+                "quote": "Shopify sends merchants to one of these URLs after they approve your app during the authorization code grant. If you authenticate with the client credentials grant"
+              }
+            ],
+            "note": null
+          }
+        }
+      ],
+      "testingStatus": {
+        "status": "documentation_only"
+      }
+    },
+    {
+      "id": "get-and-store-credentials",
+      "title": "Get and store credentials",
+      "description": "Open Apps, select your app, click Settings and find Credentials. The client ID may also be called the API key, and the client secret the API secret. Never put the secret in browser or client-side code.",
+      "effort": {
+        "minMinutes": 3,
+        "maxMinutes": 10,
+        "assumption": "You have a server-side secret store or environment file."
+      },
+      "responsibility": {
+        "developer": "Copy the client ID and secret into your server's secret storage.",
+        "agent": "Wire up environment variables and check that the secret isn't in client code."
+      },
+      "values": [
+        {
+          "label": "Client ID variable",
+          "value": "SHOPIFY_API_KEY"
+        },
+        {
+          "label": "Client secret variable",
+          "value": "SHOPIFY_API_SECRET"
+        }
+      ],
+      "claims": [
+        {
+          "text": "You need your app's client ID and client secret from the Dev Dashboard.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p1",
+                "quote": "You have your app's client ID and client secret from the Dev Dashboard."
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "Client credentials are found in the Dev Dashboard: click Apps, select your app, click Settings, then view or copy the client ID and secret under Credentials.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p6",
+                "quote": "Click Apps and select your app. 3. Click Settings. 4. View or copy your client ID and secret under Credentials."
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "The client ID identifies the app and the client secret authorizes OAuth calls. Some tools and documentation call them API key and API secret: `SHOPIFY_API_KEY` is the client ID and `SHOPIFY_API_SECRET` is the client secret.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p6",
+                "quote": "Some tools and documentation call these the API key and API secret: SHOPIFY_API_KEY holds your client ID, and SHOPIFY_API_SECRET holds your client secret."
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "The client ID is safe to include in frontend code, but the client secret must never be exposed to the browser or included in client-side code.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p6",
+                "quote": "Your client ID is safe to include in frontend code. Your client secret must never be exposed to the browser or included in client-side code."
+              }
+            ],
+            "note": null
+          }
+        }
+      ],
+      "testingStatus": {
+        "status": "documentation_only"
+      }
+    },
+    {
+      "id": "implement-the-token-flow",
+      "title": "Implement the token flow",
+      "description": "Standalone and API-only apps use the authorization code grant. Send scopes as a comma-separated list. redirect_uri must exactly match a configured URI. Public apps must use expiring offline tokens for GraphQL Admin API requests. For your own organization's stores, POST the client credentials to get a token that expires after 24 hours.",
+      "effort": {
+        "minMinutes": 30,
+        "maxMinutes": 240,
+        "assumption": "An existing server app. The low end assumes a library or the simpler client credentials grant."
+      },
+      "responsibility": {
+        "developer": "Review the code and approve a test installation.",
+        "agent": "Implement the flow, token storage and token renewal, and check that redirect URIs match."
+      },
+      "values": [
+        {
+          "label": "Authorization URL (authorization code grant)",
+          "value": "https://YOUR_SHOP.myshopify.com/admin/oauth/authorize"
+        },
+        {
+          "label": "Token URL (authorization code and client credentials grants)",
+          "value": "https://YOUR_SHOP.myshopify.com/admin/oauth/access_token"
+        }
+      ],
+      "claims": [
+        {
+          "text": "`redirect_uri` must exactly match a redirect URI configured in the Dev Dashboard or the app's configuration TOML file.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p1",
+                "quote": "Must exactly match a redirect URI you've configured in the Dev Dashboard or your app's configuration TOML file."
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "The `scope` parameter is a comma-separated list of the access scopes your app needs.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p1",
+                "quote": "A comma-separated list of access scopes your app needs."
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "Standalone and API-only apps can't use ID tokens, so they authenticate with the OAuth authorization code grant flow.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p1",
+                "quote": "Because they can't use ID tokens, they authenticate using the OAuth authorization code grant flow"
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "Client credentials tokens come from a POST to https://{shop}.myshopify.com/admin/oauth/access_token and expire after 24 hours.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p5",
+                "quote": "Send these credentials in a POST request to your store's token endpoint. The response includes an access token. Tokens expire after 24 hours, so your code can request a new one when needed."
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "Public apps must use expiring offline tokens for GraphQL Admin API requests.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p6",
+                "quote": "Public apps must use expiring offline tokens for GraphQL Admin API requests, so if yours is public and still holds non-expiring tokens, re-pin them to finish rotation"
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "If the app acts only on stores in your own organization, you can exchange the client credentials for an access token directly.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p6",
+                "quote": "If your app acts only on stores in your own organization, you can exchange them for a token directly."
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "For the authorization code grant, Shopify's example code sends the merchant to /admin/oauth/authorize on the store's myshopify.com address.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p1",
+                "quote": "const authUrl = `https://${shop}/admin/oauth/authorize?`"
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "The example code then exchanges the code for a token at /admin/oauth/access_token on the same address.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p1",
+                "quote": "const tokenResponse = await shopifyFetch(`https://${shop}/admin/oauth/access_token`, {"
+              }
+            ],
+            "note": null
+          }
+        }
+      ],
+      "testingStatus": {
+        "status": "documentation_only"
+      }
+    },
+    {
+      "id": "request-restricted-access-if-needed",
+      "title": "Request restricted access if needed",
+      "description": "Scopes labeled \"Shopify approval required\" must be approved before you can declare them. Protected customer data also needs approval and adds requirements. Shopify restricts scopes for apps without a legitimate use for the data. Do this before finalizing the version if you need these scopes.",
+      "effort": {
+        "minMinutes": 0,
+        "maxMinutes": 60,
+        "assumption": "Zero if you need no restricted scopes or protected data."
+      },
+      "responsibility": {
+        "developer": "Submit the access requests and accept the data requirements.",
+        "agent": "Draft the justification for each scope and data type."
+      },
+      "values": [],
+      "claims": [
+        {
+          "text": "Some scopes grant access to protected customer data, which places additional requirements on your app.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p1",
+                "quote": "Some scopes grant access to protected customer data, which places additional requirements on your app."
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "For scopes labeled \"Shopify approval required\", Shopify has to approve your app for the scope before you can declare it.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p4",
+                "quote": "Shopify approval required Shopify has to approve your app for the scope before you can declare it."
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "Shopify restricts access to scopes for apps that don't have a legitimate use for the associated data.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p4",
+                "quote": "Shopify restricts access to scopes for apps that don't have a legitimate use for the associated data."
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "Access to protected customer data or other sensitive information requires approval.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p5",
+                "quote": "Access to protected customer data or other sensitive information requires approval."
+              }
+            ],
+            "note": null
+          }
+        }
+      ],
+      "testingStatus": {
+        "status": "documentation_only"
+      }
+    },
+    {
+      "id": "select-distribution-and-test",
+      "title": "Select distribution and test",
+      "description": "Select the distribution method. If you have separate development and production apps, select it on the production app. Test on a development store and fix errors. After scope changes, merchants who already installed the app must approve the new scopes.",
+      "effort": {
+        "minMinutes": 30,
+        "maxMinutes": 120,
+        "assumption": "A working app and an available development store."
+      },
+      "responsibility": {
+        "developer": "Confirm the permanent distribution choice and test the installation.",
+        "agent": "Run checks on the configuration and fix bugs found in testing."
+      },
+      "values": [],
+      "claims": [
+        {
+          "text": "You can't change the distribution method after you select it.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p2",
+                "quote": "You can't change the distribution method after you select it. Compare the capabilities and requirements of each type before choosing."
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "If you have separate development and production apps, select the distribution method on the production app.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p2",
+                "quote": "If you have separate apps for development and production, then select the distribution method on the production app."
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "Before submitting for review, the app needs to be tested on a development store to check for bugs or errors.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p3",
+                "quote": "Before you submit your app for review, you need to test it on a development store to check for any bugs or errors."
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "Updated scopes in a new version aren't applied automatically to stores that have the app installed; merchants must manually approve them in the Shopify admin.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p5",
+                "quote": "When you update scopes in a new version of your app, updates aren't applied automatically to the stores your app is installed on. Merchants still need to manually approve the new scopes"
+              }
+            ],
+            "note": null
+          }
+        }
+      ],
+      "testingStatus": {
+        "status": "documentation_only"
+      }
+    },
+    {
+      "id": "submit-a-public-app-for-review",
+      "title": "Submit a public app for review",
+      "description": "Public apps start in Draft. Fix all issues on the Shopify App Store review page, then submit. A Paused status comes with an email listing required changes. In Reviewed status, you must reply to the email to continue. Approval moves the app to Published.",
+      "effort": {
+        "minMinutes": 60,
+        "maxMinutes": 240,
+        "assumption": "Public distribution only, including listing content and one round of fixes."
+      },
+      "responsibility": {
+        "developer": "Register for the App Store, pay the fee, submit and reply to the reviewer.",
+        "agent": "Draft listing content and fix the issues raised."
+      },
+      "values": [],
+      "claims": [
+        {
+          "text": "Public distribution requires registering for the Shopify App Store, which has a one-time fee.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p2",
+                "quote": "Public distribution also requires registering for the Shopify App Store, which has a one-time fee."
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "A submitted app goes through app review to check it meets Shopify's requirements for safe, quality apps; for apps to be listed on the Shopify App Store, the listing content is reviewed too.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p3",
+                "quote": "When you submit an app, it goes through an app review process to make sure that it meets Shopify's [requirements for safe, quality apps]"
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "A public app starts in Draft status, and all issues identified on the Shopify App Store review page must be fixed before it can be submitted for review.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p3",
+                "quote": "When you create a public app, it starts with the Draft status. You must fix any issues that are identified on the Shopify App Store review page before you can"
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "If the app doesn't meet core requirements that prevent review, it moves to Paused status and you receive an email outlining required changes.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p3",
+                "quote": "If your app doesn't meet core requirements that prevent a reviewer from reviewing your app, then your app moves to the Paused status and then you’ll receive an email that outlines required changes."
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "If the app needs additional fixes to be discussed with the reviewer, it moves to Reviewed status, and you must reply to the email to continue.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p3",
+                "quote": "If your app requires additional fixes that need to be discussed with your reviewer, then it moves to the Reviewed status. You'll receive an email that outlines the next steps and you need to reply to continue the process."
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "After approval, you receive an email confirming the app has moved to Published status and displays on the Shopify App Store.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p3",
+                "quote": "After your app has been approved by the app review team, you'll receive an email confirming that your app has moved to the Published status and now displays on the Shopify App Store."
+              }
+            ],
+            "note": null
+          }
+        }
+      ],
+      "testingStatus": {
+        "status": "documentation_only"
+      }
+    }
+  ],
+  "scopes": [
+    {
+      "name": "read_orders",
+      "purpose": "Read orders. The default window is 60 days. Request it only if your app needs orders.",
+      "requirement": "optional",
+      "sensitivity": "unknown",
+      "evidence": {
+        "label": "official",
+        "support": [
+          {
+            "sourceId": "p4",
+            "quote": "All relevant orders rather than the default window of orders created within the last 60 days.<br>Doesn't grant access on its own. Declare it alongside read_orders or write_orders"
+          }
+        ],
+        "note": null
+      }
+    },
+    {
+      "name": "write_orders",
+      "purpose": "Write orders, which also grants read access. Request it only if your app needs both.",
+      "requirement": "optional",
+      "sensitivity": "unknown",
+      "evidence": {
+        "label": "official",
+        "support": [
+          {
+            "sourceId": "p4",
+            "quote": "All relevant orders rather than the default window of orders created within the last 60 days.<br>Doesn't grant access on its own. Declare it alongside read_orders or write_orders"
+          },
+          {
+            "sourceId": "p4",
+            "quote": "Any scope that writes a resource also grants read access to it, so request the write scope only when your app needs both."
+          }
+        ],
+        "note": null
+      }
+    },
+    {
+      "name": "read_all_orders",
+      "purpose": "Access all relevant orders beyond the 60-day window. Declare it with read_orders or write_orders.",
+      "requirement": "optional",
+      "sensitivity": "unknown",
+      "evidence": {
+        "label": "official",
+        "support": [
+          {
+            "sourceId": "p4",
+            "quote": "All relevant orders rather than the default window of orders created within the last 60 days.<br>Doesn't grant access on its own. Declare it alongside read_orders or write_orders"
+          }
+        ],
+        "note": null
+      }
+    }
+  ],
+  "verification": [
+    {
+      "condition": "Public distribution, with full or limited visibility",
+      "required": "yes",
+      "submission": [
+        "Shopify App Store registration and one-time fee",
+        "App tested on a development store",
+        "All issues on the App Store review page fixed",
+        "Listing content, for apps to be listed on the App Store"
+      ],
+      "wait": {
+        "status": "not_published",
+        "evidence": {
+          "label": "unknown",
+          "support": [],
+          "note": "We read 6 Shopify pages and found no waiting time."
+        }
+      },
+      "evidence": {
+        "label": "official",
+        "support": [
+          {
+            "sourceId": "p2",
+            "quote": "Public distribution also requires registering for the Shopify App Store, which has a one-time fee."
+          },
+          {
+            "sourceId": "p3",
+            "quote": "When you submit an app, it goes through an app review process to make sure that it meets Shopify's [requirements for safe, quality apps]"
+          },
+          {
+            "sourceId": "p3",
+            "quote": "Shopify's app requirements are the same for both fully visible and limited visibility public apps."
+          },
+          {
+            "sourceId": "p3",
+            "quote": "When you create a public app, it starts with the Draft status. You must fix any issues that are identified on the Shopify App Store review page before you can"
+          },
+          {
+            "sourceId": "p3",
+            "quote": "Before you submit your app for review, you need to test it on a development store to check for any bugs or errors."
+          }
+        ],
+        "note": null
+      }
+    },
+    {
+      "condition": "Scopes labeled \"Shopify approval required\", or protected customer data",
+      "required": "yes",
+      "submission": [
+        "Approval request for the scope or data"
+      ],
+      "wait": {
+        "status": "not_published",
+        "evidence": {
+          "label": "unknown",
+          "support": [],
+          "note": "We read 6 Shopify pages and found no waiting time."
+        }
+      },
+      "evidence": {
+        "label": "official",
+        "support": [
+          {
+            "sourceId": "p4",
+            "quote": "Shopify approval required Shopify has to approve your app for the scope before you can declare it."
+          },
+          {
+            "sourceId": "p5",
+            "quote": "Access to protected customer data or other sensitive information requires approval."
+          }
+        ],
+        "note": null
+      }
+    },
+    {
+      "condition": "Custom distribution for a specific merchant",
+      "required": "no",
+      "submission": [],
+      "wait": {
+        "status": "not_required",
+        "evidence": {
+          "label": "official",
+          "support": [
+            {
+              "sourceId": "p2",
+              "quote": "Authorization or authentication method | Approval required | Limitations"
+            },
+            {
+              "sourceId": "p2",
+              "quote": "Custom distribution | Installed on a single Shopify store, on multiple stores that belong to the same Plus organization, or on development stores | Custom | If your app is embedded, then use token exchange If your app isn't embedded, then use authorization code grant See choosing an approach for all options | No | Can't charge merchants through Shopify's app billing system"
+            }
+          ],
+          "note": null
+        }
+      },
+      "evidence": {
+        "label": "official",
+        "support": [
+          {
+            "sourceId": "p2",
+            "quote": "Authorization or authentication method | Approval required | Limitations"
+          },
+          {
+            "sourceId": "p2",
+            "quote": "Custom distribution | Installed on a single Shopify store, on multiple stores that belong to the same Plus organization, or on development stores | Custom | If your app is embedded, then use token exchange If your app isn't embedded, then use authorization code grant See choosing an approach for all options | No | Can't charge merchants through Shopify's app billing system"
+          }
+        ],
+        "note": "Shopify's table lists \"No\" under \"Approval required\". Restricted scopes and protected customer data still need approval."
+      }
+    },
+    {
+      "condition": "Use only on stores in your own organization",
+      "required": "unknown",
+      "submission": [],
+      "wait": {
+        "status": "unknown",
+        "evidence": {
+          "label": "unknown",
+          "support": [],
+          "note": "The pages we read do not say whether any review applies."
+        }
+      },
+      "evidence": {
+        "label": "unknown",
+        "support": [],
+        "note": "The pages we read do not say."
+      }
+    }
+  ],
+  "blockers": [
+    {
+      "id": "app-store-review-for-public-apps",
+      "title": "App Store review for public apps",
+      "detail": "The app can't be submitted until the issues on the review page are fixed. It can be paused or need further fixes during review.",
+      "resolution": "Test on a development store, clear every listed issue and answer reviewer emails.",
+      "evidence": {
+        "label": "official",
+        "support": [
+          {
+            "sourceId": "p3",
+            "quote": "When you create a public app, it starts with the Draft status. You must fix any issues that are identified on the Shopify App Store review page before you can"
+          },
+          {
+            "sourceId": "p3",
+            "quote": "If your app doesn't meet core requirements that prevent a reviewer from reviewing your app, then your app moves to the Paused status and then you’ll receive an email that outlines required changes."
+          },
+          {
+            "sourceId": "p3",
+            "quote": "If your app requires additional fixes that need to be discussed with your reviewer, then it moves to the Reviewed status. You'll receive an email that outlines the next steps and you need to reply to continue the process."
+          },
+          {
+            "sourceId": "p3",
+            "quote": "Before you submit your app for review, you need to test it on a development store to check for any bugs or errors."
+          }
+        ],
+        "note": null
+      }
+    },
+    {
+      "id": "approval-for-restricted-scopes-and-protected-data",
+      "title": "Approval for restricted scopes and protected data",
+      "detail": "Some scopes can't be declared until Shopify approves them. Protected customer data brings extra requirements.",
+      "resolution": "Request only what the app needs and apply early.",
+      "evidence": {
+        "label": "official",
+        "support": [
+          {
+            "sourceId": "p1",
+            "quote": "Some scopes grant access to protected customer data, which places additional requirements on your app."
+          },
+          {
+            "sourceId": "p4",
+            "quote": "Shopify approval required Shopify has to approve your app for the scope before you can declare it."
+          },
+          {
+            "sourceId": "p4",
+            "quote": "Shopify restricts access to scopes for apps that don't have a legitimate use for the associated data."
+          },
+          {
+            "sourceId": "p5",
+            "quote": "Access to protected customer data or other sensitive information requires approval."
+          }
+        ],
+        "note": null
+      }
+    },
+    {
+      "id": "distribution-method-is-permanent",
+      "title": "Distribution method is permanent",
+      "detail": "A wrong choice can't be changed. Custom distribution limits which stores can install and can't use Shopify app billing.",
+      "resolution": "Settle your target merchants and billing before selecting.",
+      "evidence": {
+        "label": "official",
+        "support": [
+          {
+            "sourceId": "p2",
+            "quote": "You can't change the distribution method after you select it. Compare the capabilities and requirements of each type before choosing."
+          },
+          {
+            "sourceId": "p2",
+            "quote": "Installed on a single Shopify store, on multiple stores that belong to the same Plus organization, or on development stores"
+          },
+          {
+            "sourceId": "p2",
+            "quote": "Can't charge merchants through Shopify's app billing system"
+          }
+        ],
+        "note": null
+      }
+    },
+    {
+      "id": "older-app-types-are-not-an-option",
+      "title": "Older app types are not an option",
+      "detail": "Shopify admin custom apps can no longer be created. Legacy private or unpublished apps don't get new access scopes.",
+      "resolution": "Create a public or custom distribution app in the Dev Dashboard.",
+      "evidence": {
+        "label": "official",
+        "support": [
+          {
+            "sourceId": "p2",
+            "quote": "Can't be created anymore, though existing apps keep working"
+          },
+          {
+            "sourceId": "p4",
+            "quote": "Shopify grants access scopes only to public or custom apps. Legacy app types, such as private or unpublished apps, don't get new access scopes."
+          },
+          {
+            "sourceId": "p5",
+            "quote": "From the Dev Dashboard, be sure you're on Apps in the left-panel navigation and select Create app in the top, right corner of the screen."
+          }
+        ],
+        "note": null
+      }
+    }
+  ],
+  "checkRecord": {
+    "checked": [
+      {
+        "statement": "You need your app's client ID and client secret from the Dev Dashboard.",
+        "method": "source",
+        "checkedAt": "2026-12-24T04:40:13.501Z"
+      },
+      {
+        "statement": "Add the redirect URI to **Allowed redirection URL(s)** on an app version in the Dev Dashboard, or to the `[auth]` section of `shopify.app.toml`.",
+        "method": "source",
+        "checkedAt": "2026-12-24T04:40:13.501Z"
+      },
+      {
+        "statement": "`redirect_uri` must exactly match a redirect URI configured in the Dev Dashboard or the app's configuration TOML file.",
+        "method": "source",
+        "checkedAt": "2026-12-24T04:40:13.501Z"
+      },
+      {
+        "statement": "The `scope` parameter is a comma-separated list of the access scopes your app needs.",
+        "method": "source",
+        "checkedAt": "2026-12-24T04:40:13.501Z"
+      },
+      {
+        "statement": "Some scopes grant access to protected customer data, which places additional requirements on your app.",
+        "method": "source",
+        "checkedAt": "2026-12-24T04:40:13.501Z"
+      },
+      {
+        "statement": "Standalone and API-only apps can't use ID tokens, so they authenticate with the OAuth authorization code grant flow.",
+        "method": "source",
+        "checkedAt": "2026-12-24T04:40:13.501Z"
+      },
+      {
+        "statement": "If your app only acts on stores in your own Shopify organization, use the client credentials grant instead, which skips the merchant authorization flow.",
+        "method": "source",
+        "checkedAt": "2026-12-24T04:40:13.501Z"
+      },
+      {
+        "statement": "You can't change the distribution method after you select it.",
+        "method": "source",
+        "checkedAt": "2026-12-24T04:40:13.501Z"
+      },
+      {
+        "statement": "Building for a specific merchant typically uses custom distribution; building for many merchants uses public distribution.",
+        "method": "source",
+        "checkedAt": "2026-12-24T04:40:13.501Z"
+      },
+      {
+        "statement": "Custom distribution apps are installed on a single Shopify store, on multiple stores in the same Plus organization, or on development stores.",
+        "method": "source",
+        "checkedAt": "2026-12-24T04:40:13.501Z"
+      },
+      {
+        "statement": "Public distribution requires registering for the Shopify App Store, which has a one-time fee.",
+        "method": "source",
+        "checkedAt": "2026-12-24T04:40:13.501Z"
+      },
+      {
+        "statement": "Custom distribution apps can't charge merchants through Shopify's app billing system.",
+        "method": "source",
+        "checkedAt": "2026-12-24T04:40:13.501Z"
+      },
+      {
+        "statement": "Apps built with App Home UI extensions can use only custom distribution.",
+        "method": "source",
+        "checkedAt": "2026-12-24T04:40:13.501Z"
+      },
+      {
+        "statement": "If you have separate development and production apps, select the distribution method on the production app.",
+        "method": "source",
+        "checkedAt": "2026-12-24T04:40:13.501Z"
+      },
+      {
+        "statement": "Shopify admin custom apps can't be created anymore, though existing apps keep working.",
+        "method": "source",
+        "checkedAt": "2026-12-24T04:40:13.501Z"
+      },
+      {
+        "statement": "A submitted app goes through app review to check it meets Shopify's requirements for safe, quality apps; for apps to be listed on the Shopify App Store, the listing content is reviewed too.",
+        "method": "source",
+        "checkedAt": "2026-12-24T04:40:13.501Z"
+      },
+      {
+        "statement": "App requirements are the same for both fully visible and limited visibility public apps.",
+        "method": "source",
+        "checkedAt": "2026-12-24T04:40:13.501Z"
+      },
+      {
+        "statement": "A public app starts in Draft status, and all issues identified on the Shopify App Store review page must be fixed before it can be submitted for review.",
+        "method": "source",
+        "checkedAt": "2026-12-24T04:40:13.501Z"
+      },
+      {
+        "statement": "If the app doesn't meet core requirements that prevent review, it moves to Paused status and you receive an email outlining required changes.",
+        "method": "source",
+        "checkedAt": "2026-12-24T04:40:13.501Z"
+      },
+      {
+        "statement": "If the app needs additional fixes to be discussed with the reviewer, it moves to Reviewed status, and you must reply to the email to continue.",
+        "method": "source",
+        "checkedAt": "2026-12-24T04:40:13.501Z"
+      },
+      {
+        "statement": "After approval, you receive an email confirming the app has moved to Published status and displays on the Shopify App Store.",
+        "method": "source",
+        "checkedAt": "2026-12-24T04:40:13.501Z"
+      },
+      {
+        "statement": "By default, all approved app listings are visible in the Shopify App Store.",
+        "method": "source",
+        "checkedAt": "2026-12-24T04:40:13.501Z"
+      },
+      {
+        "statement": "Before submitting for review, the app needs to be tested on a development store to check for bugs or errors.",
+        "method": "source",
+        "checkedAt": "2026-12-24T04:40:13.501Z"
+      },
+      {
+        "statement": "Shopify grants access scopes only to public or custom apps; legacy app types, such as private or unpublished apps, don't get new access scopes.",
+        "method": "source",
+        "checkedAt": "2026-12-24T04:40:13.501Z"
+      },
+      {
+        "statement": "Declare all scope types in the `scopes` field of the `[access_scopes]` section of the app configuration file; if you manage the app in the Dev Dashboard, set scopes in the **Scopes** field when you create a version.",
+        "method": "source",
+        "checkedAt": "2026-12-24T04:40:13.501Z"
+      },
+      {
+        "statement": "For scopes labeled \"Shopify approval required\", Shopify has to approve your app for the scope before you can declare it.",
+        "method": "source",
+        "checkedAt": "2026-12-24T04:40:13.501Z"
+      },
+      {
+        "statement": "Shopify restricts access to scopes for apps that don't have a legitimate use for the associated data.",
+        "method": "source",
+        "checkedAt": "2026-12-24T04:40:13.501Z"
+      },
+      {
+        "statement": "`read_all_orders` gives all relevant orders rather than the default 60-day window, and must be declared alongside `read_orders` or `write_orders`.",
+        "method": "source",
+        "checkedAt": "2026-12-24T04:40:13.501Z"
+      },
+      {
+        "statement": "Any scope that writes a resource also grants read access to it, so request the write scope only when your app needs both.",
+        "method": "source",
+        "checkedAt": "2026-12-24T04:40:13.501Z"
+      },
+      {
+        "statement": "For a new app, declare the scopes it needs and deploy the app; merchants approve the scopes when they install it.",
+        "method": "source",
+        "checkedAt": "2026-12-24T04:40:13.501Z"
+      },
+      {
+        "statement": "Types labeled Shopify Plus are only available to finance embedded apps, or to apps installed on a Shopify Plus or Advanced store; contact Shopify Support to enable it.",
+        "method": "source",
+        "checkedAt": "2026-12-24T04:40:13.501Z"
+      },
+      {
+        "statement": "In the Dev Dashboard, on Apps, select Create app, then Start from Dev Dashboard, name the app and select Create.",
+        "method": "source",
+        "checkedAt": "2026-12-24T04:40:13.501Z"
+      },
+      {
+        "statement": "An app must have at least one version before it can be installed on a store. A version is a snapshot of the app's configuration, URLs and settings.",
+        "method": "source",
+        "checkedAt": "2026-12-24T04:40:13.501Z"
+      },
+      {
+        "statement": "Allowed redirection URL(s) are callback URLs on your app's server, where Shopify sends merchants after approval during the authorization code grant. Leave the field empty if using the client credentials grant.",
+        "method": "source",
+        "checkedAt": "2026-12-24T04:40:13.501Z"
+      },
+      {
+        "statement": "Access to protected customer data or other sensitive information requires approval.",
+        "method": "source",
+        "checkedAt": "2026-12-24T04:40:13.501Z"
+      },
+      {
+        "statement": "The client credentials grant can be used if the app is only used by stores in your own organization.",
+        "method": "source",
+        "checkedAt": "2026-12-24T04:40:13.501Z"
+      },
+      {
+        "statement": "Updated scopes in a new version aren't applied automatically to stores that have the app installed; merchants must manually approve them in the Shopify admin.",
+        "method": "source",
+        "checkedAt": "2026-12-24T04:40:13.501Z"
+      },
+      {
+        "statement": "Client credentials tokens come from a POST to https://{shop}.myshopify.com/admin/oauth/access_token and expire after 24 hours.",
+        "method": "source",
+        "checkedAt": "2026-12-24T04:40:13.501Z"
+      },
+      {
+        "statement": "You need to be a user with app development permissions.",
+        "method": "source",
+        "checkedAt": "2026-12-24T04:40:13.501Z"
+      },
+      {
+        "statement": "Client credentials are found in the Dev Dashboard: click Apps, select your app, click Settings, then view or copy the client ID and secret under Credentials.",
+        "method": "source",
+        "checkedAt": "2026-12-24T04:40:13.501Z"
+      },
+      {
+        "statement": "The client ID identifies the app and the client secret authorizes OAuth calls. Some tools and documentation call them API key and API secret: `SHOPIFY_API_KEY` is the client ID and `SHOPIFY_API_SECRET` is the client secret.",
+        "method": "source",
+        "checkedAt": "2026-12-24T04:40:13.501Z"
+      },
+      {
+        "statement": "The client ID is safe to include in frontend code, but the client secret must never be exposed to the browser or included in client-side code.",
+        "method": "source",
+        "checkedAt": "2026-12-24T04:40:13.501Z"
+      },
+      {
+        "statement": "Public apps must use expiring offline tokens for GraphQL Admin API requests.",
+        "method": "source",
+        "checkedAt": "2026-12-24T04:40:13.501Z"
+      },
+      {
+        "statement": "To rotate the client secret, in the Credentials section click Rotate next to the secret, then Generate new secret. The old secret stays active until you revoke it.",
+        "method": "source",
+        "checkedAt": "2026-12-24T04:40:13.501Z"
+      },
+      {
+        "statement": "Public keys are app settings, not part of app versions or `shopify.app.toml`, so adding or revoking one needs no version release. An app can have up to two active keys.",
+        "method": "source",
+        "checkedAt": "2026-12-24T04:40:13.501Z"
+      },
+      {
+        "statement": "If the app acts only on stores in your own organization, you can exchange the client credentials for an access token directly.",
+        "method": "source",
+        "checkedAt": "2026-12-24T04:40:13.501Z"
+      },
+      {
+        "statement": "For the authorization code grant, Shopify's example code sends the merchant to /admin/oauth/authorize on the store's myshopify.com address.",
+        "method": "source",
+        "checkedAt": "2026-12-24T06:35:03.530Z"
+      },
+      {
+        "statement": "The example code then exchanges the code for a token at /admin/oauth/access_token on the same address.",
+        "method": "source",
+        "checkedAt": "2026-12-24T06:35:03.530Z"
+      },
+      {
+        "statement": "Custom distribution does not require approval.",
+        "method": "source",
+        "checkedAt": "2026-12-24T06:35:03.530Z"
+      }
+    ],
+    "corrected": [
+      {
+        "before": "It was unknown whether custom distribution needs approval.",
+        "after": "Shopify does not require approval for custom distribution. Restricted scopes and protected customer data still need it.",
+        "reason": "This was on a page we had already read. The first version of the guide missed it."
+      },
+      {
+        "before": "The authorization and token addresses for the authorization code grant were unknown.",
+        "after": "Both addresses are now listed in step 5.",
+        "reason": "This was on a page we had already read. The first version of the guide missed it."
+      }
+    ],
+    "unverified": [
+      {
+        "statement": "How long app review and access approvals take.",
+        "reason": "The pages we read give no times."
+      },
+      {
+        "statement": "The amount of the App Store registration fee.",
+        "reason": "Shopify says there is a one-time fee. The pages we read do not give the amount."
+      },
+      {
+        "statement": "How to file a request for approval-required scopes or protected customer data.",
+        "reason": "Shopify says approval is required. Our saved copy of the page that explains how to ask for it was cut off."
+      },
+      {
+        "statement": "How long offline access tokens last.",
+        "reason": "The pages we read do not say. Our saved copy of the authorization page was cut off."
+      },
+      {
+        "statement": "Whether redirect URIs must use HTTPS or can point to localhost.",
+        "reason": "The pages we read say only that the address must exactly match one you have configured."
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "p1",
+      "url": "https://shopify.dev/docs/apps/build/authentication-authorization/access-tokens/authorization-code-grant",
+      "title": "Authenticate a standalone or API-only app",
+      "kind": "official",
+      "retrievedAt": "2026-12-24T04:35:01.000Z"
+    },
+    {
+      "id": "p2",
+      "url": "https://shopify.dev/docs/apps/launch/distribution",
+      "title": "About app distribution",
+      "kind": "official",
+      "retrievedAt": "2026-12-23T18:34:32.000Z"
+    },
+    {
+      "id": "p3",
+      "url": "https://shopify.dev/docs/apps/launch/app-store-review/review-process",
+      "title": "About the app review process",
+      "kind": "official",
+      "retrievedAt": "2026-12-23T10:32:05.000Z"
+    },
+    {
+      "id": "p4",
+      "url": "https://shopify.dev/docs/api/usage/access-scopes",
+      "title": "Shopify API access scopes",
+      "kind": "official",
+      "retrievedAt": "2026-12-23T14:57:48.000Z"
+    },
+    {
+      "id": "p5",
+      "url": "https://shopify.dev/docs/apps/build/dev-dashboard/create-apps-using-dev-dashboard",
+      "title": "Create apps using the Dev Dashboard",
+      "kind": "official",
+      "retrievedAt": "2026-12-23T12:40:00.000Z"
+    },
+    {
+      "id": "p6",
+      "url": "https://shopify.dev/docs/apps/build/authentication-authorization/manage-credentials",
+      "title": "Manage your app credentials",
+      "kind": "official",
+      "retrievedAt": "2026-12-23T14:47:42.000Z"
+    }
+  ]
+}

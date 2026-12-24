@@ -1,0 +1,265 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { EvidenceDetails, SourceLink } from "@/components/guide/evidence-details";
+import { GuideHeader } from "@/components/guide/guide-header";
+import { GuideOverview } from "@/components/guide/guide-overview";
+import { GuideSection } from "@/components/guide/guide-section";
+import { GuideStepItem } from "@/components/guide/guide-step";
+import { RouteWarning } from "@/components/guide/route-warning";
+import { WaitTime } from "@/components/guide/wait-time";
+import { GuideLayout } from "@/components/layout/guide-layout";
+import { CopyValue } from "@/components/ui/copy-value";
+import { EvidenceLabel } from "@/components/ui/evidence-label";
+import { approvalAnswer, failedCheck } from "@/lib/format";
+import { findGuide, guides } from "@/lib/guides";
+
+const sections = [
+  { id: "overview", title: "Overview" },
+  { id: "prerequisites", title: "Before you start" },
+  { id: "ready-to-use", title: "Ready to use" },
+  { id: "steps", title: "Setup steps" },
+  { id: "scopes", title: "Scopes" },
+  { id: "approval", title: "Approval and waiting" },
+  { id: "blockers", title: "Blockers" },
+  { id: "unknowns", title: "Unknown or unverified" },
+  { id: "sources", title: "Sources" },
+];
+
+const list = "divide-y divide-border border-y border-border";
+
+export const generateStaticParams = () => guides.map(({ slug }) => ({ slug }));
+
+export async function generateMetadata({
+  params,
+}: PageProps<"/guides/[slug]">): Promise<Metadata> {
+  const guide = findGuide((await params).slug);
+  if (!guide) return { title: "Guide not found" };
+  return { title: `${guide.appName} OAuth setup`, description: guide.summary };
+}
+
+export default async function GuidePage({ params }: PageProps<"/guides/[slug]">) {
+  const guide = findGuide((await params).slug);
+  if (!guide) notFound();
+  const { sources, readyToUse, checkRecord } = guide;
+
+  return (
+    <GuideLayout sections={sections}>
+      <GuideHeader guide={guide} />
+      <GuideOverview guide={guide} />
+
+      <GuideSection id="prerequisites" title="Before you start">
+        {guide.prerequisites.length === 0 ? (
+          <p>Unknown. The pages we read did not list any prerequisites.</p>
+        ) : (
+          <ul className={list}>
+            {guide.prerequisites.map((p) => (
+              <li key={p.text} className="py-4">
+                {p.text}
+                <EvidenceDetails evidence={p.evidence} sources={sources} />
+              </li>
+            ))}
+          </ul>
+        )}
+      </GuideSection>
+
+      <GuideSection id="ready-to-use" title="Ready to use">
+        {readyToUse.status === "not_confirmed" ? (
+          <p>{readyToUse.note}</p>
+        ) : (
+          <ul className="space-y-6">
+            {readyToUse.items.map((item) => (
+              <li key={item.title}>
+                <p className="mb-3 text-muted">{item.instructions}</p>
+                <CopyValue
+                  label={item.title}
+                  value={
+                    item.kind === "prefilled_link"
+                      ? item.url
+                      : item.format === "json"
+                        ? JSON.stringify(JSON.parse(item.content), null, 2)
+                        : item.content
+                  }
+                />
+                <EvidenceDetails evidence={item.evidence} sources={sources} />
+              </li>
+            ))}
+          </ul>
+        )}
+      </GuideSection>
+
+      <GuideSection
+        id="steps"
+        title="Setup steps"
+        intro="Times are our estimates of hands-on work."
+      >
+        <ol className={list}>
+          {guide.steps.map((step, i) => (
+            <GuideStepItem
+              key={step.id}
+              step={step}
+              number={i + 1}
+              sources={sources}
+              failure={failedCheck(guide, step.description)}
+            />
+          ))}
+        </ol>
+      </GuideSection>
+
+      <GuideSection
+        id="scopes"
+        title="Scopes"
+        intro="Only scopes named in the pages we read. Your app may need others."
+      >
+        {guide.scopes.length === 0 ? (
+          <p>Unknown. The pages we read did not name any scopes.</p>
+        ) : (
+          <ul className={list}>
+            {guide.scopes.map((scope) => (
+              <li key={scope.name} className="py-4">
+                <div className="flex flex-wrap items-baseline gap-x-3">
+                  <code className="font-mono text-[13px] break-all">{scope.name}</code>
+                  <span className="text-sm text-muted capitalize">
+                    {scope.requirement}
+                  </span>
+                </div>
+                <p className="mt-1">{scope.purpose}</p>
+                <EvidenceDetails evidence={scope.evidence} sources={sources} />
+              </li>
+            ))}
+          </ul>
+        )}
+      </GuideSection>
+
+      <GuideSection
+        id="approval"
+        title="Approval and waiting"
+        intro="The answer depends on how you use the app."
+      >
+        <ul className={list}>
+          {guide.verification.map((v) => (
+            <li key={v.condition} className="py-5">
+              <h3 className="font-semibold">{v.condition}</h3>
+              <p className="mt-1 font-medium">{approvalAnswer(guide, v)}</p>
+              <EvidenceDetails evidence={v.evidence} sources={sources} />
+              {v.warning && <RouteWarning warning={v.warning} sources={sources} />}
+              {v.claims && (
+                <div className="mt-3">
+                  <h4 className="text-sm font-medium">What to know</h4>
+                  <ul className="space-y-2">
+                    {v.claims.map((claim) => (
+                      <li key={claim.text}>
+                        {claim.text}
+                        <EvidenceDetails evidence={claim.evidence} sources={sources} />
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              {v.submission.length > 0 && (
+                <div className="mt-3">
+                  <h4 className="text-sm font-medium">What to prepare</h4>
+                  <ul className="list-disc pl-5 text-muted">
+                    {v.submission.map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              <div className="mt-3">
+                <h4 className="text-sm font-medium">Waiting time</h4>
+                {v.wait.status === "estimate" || v.wait.status === "not_required" ? (
+                  <>
+                    <WaitTime wait={v.wait} />
+                    <EvidenceDetails
+                      evidence={
+                        v.wait.status === "estimate"
+                          ? { ...v.wait.evidence, note: null }
+                          : v.wait.evidence
+                      }
+                      sources={sources}
+                    />
+                  </>
+                ) : (
+                  <EvidenceDetails evidence={v.wait.evidence} sources={sources} />
+                )}
+              </div>
+            </li>
+          ))}
+        </ul>
+      </GuideSection>
+
+      <GuideSection id="blockers" title="Blockers">
+        {guide.blockers.length === 0 ? (
+          <p>No blocker found in the sources checked.</p>
+        ) : (
+          <ul className={list}>
+            {guide.blockers.map((b) => (
+              <li key={b.id} className="py-5">
+                <h3 className="font-semibold">
+                  {b.title}
+                  {b.id === guide.mainBlockerId && (
+                    <span className="ml-3 text-sm font-normal text-muted">
+                      Main blocker
+                    </span>
+                  )}
+                </h3>
+                <p className="mt-1">{b.detail}</p>
+                <p className="mt-2">
+                  <span className="text-sm font-medium">What to do: </span>
+                  {b.resolution ?? "Unknown. We found no way around this."}
+                </p>
+                <EvidenceDetails evidence={b.evidence} sources={sources} />
+              </li>
+            ))}
+          </ul>
+        )}
+      </GuideSection>
+
+      <GuideSection
+        id="unknowns"
+        title="Unknown or unverified"
+        intro="What the pages we read did not answer, and statements their quotes did not fully support."
+      >
+        {checkRecord.unverified.length === 0 ? (
+          <p>Nothing recorded.</p>
+        ) : (
+          <ul className={list}>
+            {checkRecord.unverified.map((u) => (
+              <li key={u.statement} className="py-4">
+                {u.statement}
+                <p className="text-sm text-muted">{u.reason}</p>
+              </li>
+            ))}
+          </ul>
+        )}
+        {checkRecord.corrected.length > 0 && (
+          <div className="mt-6">
+            <h3 className="font-semibold">Corrections and conflicts</h3>
+            <ul>
+              {checkRecord.corrected.map((c) => (
+                <li key={c.before} className="mt-2">
+                  <p className="text-muted">
+                    Before: <s>{c.before}</s>
+                  </p>
+                  <p>Now: {c.after}</p>
+                  <p className="text-sm text-muted">{c.reason}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </GuideSection>
+
+      <GuideSection id="sources" title="Sources">
+        <ul className={list}>
+          {sources.map((source) => (
+            <li key={source.id} className="py-3 text-sm">
+              <EvidenceLabel label={source.kind} />
+              <SourceLink source={source} />
+            </li>
+          ))}
+        </ul>
+      </GuideSection>
+    </GuideLayout>
+  );
+}

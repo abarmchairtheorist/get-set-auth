@@ -4,10 +4,11 @@ OAuth setup, requirements and approval guidance for developers.
 
 ## Status
 
-Phases 1 and 2. Research runs from the command line. It is not connected to the
-website yet, and there is no database.
+Phases 1 to 3. The website shows two saved guides, Slack and Shopify. Research runs
+from the command line. It is not connected to the website yet, and there is no database.
 
-- `/` shows the home page with search disabled and three sample guides that are not researched yet.
+- `/` lists the guides, `/search` finds one by name or website, and `/guides/slack` and `/guides/shopify` show them.
+- `guides/` holds the saved guides. They come from documentation. No setup step has been tried yet.
 - `lib/schemas.ts` checks a guide's structure.
 - `lib/evidence.ts` checks that sources are official and quotes are real.
 - `lib/research/` researches a provider and writes a guide.

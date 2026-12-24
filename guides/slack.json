@@ -1,0 +1,1661 @@
+{
+  "schemaVersion": 1,
+  "slug": "slack",
+  "appName": "Slack",
+  "website": "https://slack.com",
+  "developerPortal": "https://api.slack.com/apps",
+  "oauthDocs": "https://docs.slack.dev/authentication/installing-with-oauth/",
+  "summary": "You can create a Slack app and install it in your own workspace right away. Installing it in other workspaces requires an OAuth 2.0 flow with HTTPS and public distribution turned on. Commercial apps should be listed in the Slack Marketplace, which requires review and at least 10 active workspaces before you can submit.",
+  "mainBlockerId": "10-active-workspaces-needed-before-submission",
+  "responsibilitySummary": {
+    "agent": "Drafts the manifest, builds and checks the OAuth flow, and prepares scope explanations, test instructions and a demo script.",
+    "developer": "Signs in, creates the app, decides on scopes and distribution, activates public distribution, recruits workspaces and submits for review."
+  },
+  "difficulty": {
+    "level": "high",
+    "reason": "Own-workspace use and unlisted distribution are fairly simple. A Marketplace listing needs 10 active workspaces, a video demo, test accounts and a review whose functional stage alone can take up to 10 weeks."
+  },
+  "researchedAt": "2026-12-23T20:28:22.611Z",
+  "prerequisites": [
+    {
+      "text": "A Slack workspace to develop in. You can distribute the app to other workspaces later.",
+      "evidence": {
+        "label": "official",
+        "support": [
+          {
+            "sourceId": "p1",
+            "quote": "Select the Workspace where you'll be developing your app. You'll be able to distribute your app to other workspaces later if you choose."
+          }
+        ],
+        "note": null
+      }
+    },
+    {
+      "text": "HTTPS endpoints for the OAuth redirect URL and other listed request URLs.",
+      "evidence": {
+        "label": "unverified",
+        "support": [
+          {
+            "sourceId": "p3",
+            "quote": "Slack apps open to installation by other workspaces have additional security requirements. Your app must support SSL for all of the following URLs:"
+          },
+          {
+            "sourceId": "p2",
+            "quote": "The redirect_uri must use HTTPS. Alternatively, you can configure a Redirect URL in the App Management page under OAuth & Permissions. A Redirect URL must also use HTTPS."
+          }
+        ],
+        "note": "Slack requires HTTPS for the other request URLs only when other workspaces can install the app. This sentence leaves that condition out."
+      }
+    },
+    {
+      "text": "For Marketplace submission: installs on 10 or more active workspaces (used in the past 28 days). Security and compliance partners working with the Discovery API are exempt.",
+      "evidence": {
+        "label": "official",
+        "support": [
+          {
+            "sourceId": "p4",
+            "quote": "An active workspace is a workspace that has been used in the past 28 days. Please note: apps that do not meet this requirement will be blocked from submitting to the Marketplace (this does not apply to security & compliance partners working with our Discovery API)."
+          },
+          {
+            "sourceId": "p6",
+            "quote": "Your app has been installed on 10 or more active workspaces and the service has been tested on those workspaces in accordance with the above bullet. An active workspace is a workspace that has been used in the past 28 days."
+          }
+        ],
+        "note": null
+      }
+    },
+    {
+      "text": "For Marketplace submission: a production-ready app, test account credentials for your service or connected third-party services, and a short video demo.",
+      "evidence": {
+        "label": "official",
+        "support": [
+          {
+            "sourceId": "p4",
+            "quote": "A short video demo is required for new submissions and for updates that add functionality or scopes. For a new submission, it should include a video showing the full installation and OAuth flow, set-up process, and end-to-end functionality, including uninstallation."
+          },
+          {
+            "sourceId": "p4",
+            "quote": "We request that your submitted app be in a production-ready state and that you provide us with test account credentials needed to access your service (or any third party service your app connects with) in order to install and fully test your app submission."
+          }
+        ],
+        "note": null
+      }
+    }
+  ],
+  "readyToUse": {
+    "status": "available",
+    "items": [
+      {
+        "title": "Manifest fragment for bot scopes",
+        "instructions": "This is only the scopes section, not a complete manifest. Replace the placeholders and merge it into your full manifest. An optional scope must appear in both bot and bot_optional. Remove bot_optional if you have no optional scopes.",
+        "evidence": {
+          "label": "official",
+          "support": [
+            {
+              "sourceId": "p2",
+              "quote": "Add optional scopes to the bot_optional or user_optional fields within the oauth_config.scopes object. Optional scopes must also be listed in the corresponding bot or user fields."
+            },
+            {
+              "sourceId": "p5",
+              "quote": "Paste your manifest configuration in the input field provided, pick a development workspace, and click Next."
+            }
+          ],
+          "note": null
+        },
+        "kind": "app_manifest",
+        "format": "json",
+        "content": "{\"oauth_config\":{\"scopes\":{\"bot\":[\"YOUR_REQUIRED_SCOPE\",\"YOUR_OPTIONAL_SCOPE\"],\"bot_optional\":[\"YOUR_OPTIONAL_SCOPE\"]}}}"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "id": "create-the-app",
+      "title": "Create the app",
+      "description": "On the apps page, click Create New App. To configure by hand, select Pick features and click Continue. To use a manifest, paste it, pick a development workspace and click Next.",
+      "effort": {
+        "minMinutes": 5,
+        "maxMinutes": 15,
+        "assumption": "You already have a workspace where you can create apps."
+      },
+      "responsibility": {
+        "developer": "Sign in, choose the workspace and create the app.",
+        "agent": "Draft the manifest. If given an app configuration token, create the app with apps.manifest.create. The token expires after 12 hours and comes with a refresh token."
+      },
+      "values": [
+        {
+          "label": "Manifest API method",
+          "value": "apps.manifest.create"
+        },
+        {
+          "label": "Pre-filled manifest link (replace the placeholder with your URL-encoded JSON manifest)",
+          "value": "https://api.slack.com/apps?new_app=1&manifest_json=<manifest_here>"
+        }
+      ],
+      "claims": [
+        {
+          "text": "Apps are created from the apps page: click Create New App, select Pick features, then click Continue.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p1",
+                "quote": "Create a Slack app via the apps page by selecting the following button:"
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "When creating the app you select the workspace where you will develop it, and you can distribute it to other workspaces later.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p1",
+                "quote": "Select the Workspace where you'll be developing your app. You'll be able to distribute your app to other workspaces later if you choose."
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "To create an app from a manifest, paste the manifest configuration, pick a development workspace, and click Next.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p5",
+                "quote": "Paste your manifest configuration in the input field provided, pick a development workspace, and click Next."
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "The apps.manifest.create API method creates apps from JSON manifests.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p5",
+                "quote": "apps.manifest.create is used to create apps from JSON manifests."
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "App Manifest API methods require an app configuration access token.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p5",
+                "quote": "Each of these API methods should be used with an app configuration access token. Create an app config token on the app settings page below the list of apps."
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "App configuration tokens expire 12 hours after generation, and a refresh token is provided to rotate them.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p5",
+                "quote": "Each app configuration token will expire 12 hours after it has been generated. In order to continually rotate your config tokens, you are also provided with a refresh token."
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "A link can open app creation with your manifest filled in. The manifest must be URL-encoded.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p5",
+                "quote": "https://api.slack.com/apps?new_app=1&manifest_json=<manifest_here>"
+              },
+              {
+                "sourceId": "p5",
+                "quote": "Ensure you URL encoded the YAML or JSON before sharing the URL."
+              }
+            ],
+            "note": null
+          }
+        }
+      ],
+      "testingStatus": {
+        "status": "documentation_only"
+      }
+    },
+    {
+      "id": "choose-scopes",
+      "title": "Choose scopes",
+      "description": "Add bot scopes under OAuth & Permissions > Scopes > Bot Token Scopes. Use user scopes only when needed, such as to act as a specific user. Request only what you can demonstrate. Changing scopes later requires a reinstall.",
+      "effort": {
+        "minMinutes": 15,
+        "maxMinutes": 45,
+        "assumption": "A small app whose features are already decided."
+      },
+      "responsibility": {
+        "developer": "Decide which features and scopes the app needs.",
+        "agent": "Map API calls to scopes and flag any that are unused or disallowed for the Marketplace."
+      },
+      "values": [],
+      "claims": [
+        {
+          "text": "Bot scopes are added under OAuth & Permissions, in Scopes, under Bot Token Scopes.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p1",
+                "quote": "Within OAuth & Permissions, scroll down to Scopes.\n2. Under Bot Token Scopes, select Add an OAuth Scope."
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "Scopes generally go on the bot token rather than the user token, except for example when the app needs to act as a specific user.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p1",
+                "quote": "In general, you'll add scopes to your bot token, not your user token. A notable exception is if you need to act as a specific user"
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "Adding or removing scopes is a change that requires a reinstall.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p3",
+                "quote": "Changing scopes: Adding or removing scopes (e.g., adding canvases:create)."
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "Apps must demonstrate use of all scopes, required and optional, and handle missing optional scopes gracefully.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p2",
+                "quote": "Apps must demonstrate usage of all scopes (both required and optional) and handle the absence of optional scopes gracefully."
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "Apps must not request legacy or restricted scopes, scopes giving extensive access to workspace data, or coded workflow scopes, with examples listed.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p4",
+                "quote": "you’ll also need to ensure that your app does not request legacy/restricted scopes, scopes that provide extensive access to workspace data, or coded workflow scopes (e.g. identity.*, workflow.steps:execute, read, post, client, admin.*, search:read, triggers:*)."
+              }
+            ],
+            "note": null
+          }
+        }
+      ],
+      "testingStatus": {
+        "status": "documentation_only"
+      }
+    },
+    {
+      "id": "set-the-redirect-url-and-build-oauth",
+      "title": "Set the redirect URL and build OAuth",
+      "description": "Add an HTTPS Redirect URL under OAuth & Permissions. The redirect_uri you send must match it or be a subdirectory of it, and it cannot contain #. Send users to the authorize URL. The temporary code you receive expires after ten minutes.",
+      "effort": {
+        "minMinutes": 60,
+        "maxMinutes": 240,
+        "assumption": "You already have a web backend with HTTPS hosting."
+      },
+      "responsibility": {
+        "developer": "Enter the Redirect URL in app settings and store credentials securely.",
+        "agent": "Write the authorize redirect, callback and code exchange, and check the redirect URL rules."
+      },
+      "values": [
+        {
+          "label": "Authorize URL",
+          "value": "https://slack.com/oauth/v2/authorize"
+        },
+        {
+          "label": "GovSlack authorize URL",
+          "value": "https://slack-gov.com/oauth/v2/authorize"
+        },
+        {
+          "label": "Token exchange URL",
+          "value": "https://slack.com/api/oauth.v2.access"
+        },
+        {
+          "label": "Redirect URL (example, replace the domain and path)",
+          "value": "https://YOUR_DOMAIN/YOUR_CALLBACK_PATH"
+        }
+      ],
+      "claims": [
+        {
+          "text": "A new Slack app can by default only be installed in its associated workspace; installing it on other workspaces requires setting up an OAuth 2.0 flow.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p3",
+                "quote": "By default, a newly built Slack app can only be installed in its associated workspace as mentioned above. Installing your app on other workspaces means that you'll need to set up an"
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "The redirect_uri must use HTTPS, and a Redirect URL configured in App Management under OAuth & Permissions must also use HTTPS.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p2",
+                "quote": "The redirect_uri must use HTTPS. Alternatively, you can configure a Redirect URL in the App Management page under OAuth & Permissions. A Redirect URL must also use HTTPS."
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "The redirect_uri must match or be a subdirectory of a configured Redirect URL, which cannot contain an anchor (#).",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p2",
+                "quote": "Your redirect_uri must match or be a subdirectory of a Redirect URL configured under App Management. A Redirect URL can *not* contain an anchor (#)."
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "Users are sent to https://slack.com/oauth/v2/authorize to request scopes; GovSlack apps use https://slack-gov.com/oauth/v2/authorize.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p2",
+                "quote": "To request scopes, redirect Slack users to https://slack.com/oauth/v2/authorize. If you're developing a GovSlack app for use by public sector customers, redirect users to https://slack-gov.com/oauth/v2/authorize."
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "The temporary authorization code received at the Redirect URL expires after ten minutes.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p2",
+                "quote": "Parse the HTTP request that lands at your Redirect URL for a code field. That's your temporary authorization code, which expires after ten minutes."
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "Exchange the temporary code for an access token by calling https://slack.com/api/oauth.v2.access.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p2",
+                "quote": "Now, you just need to exchange the code for an access token. You'll do this by calling the oauth.v2.access method as follows:"
+              },
+              {
+                "sourceId": "p2",
+                "quote": "curl -F code=1234 -F client_id=3336676.569200954261 -F client_secret=ABCDEFGH https://slack.com/api/oauth.v2.access"
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "Your app's client ID is on the App Management page.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p2",
+                "quote": "Include both your app's client ID, which is found in the App Management page"
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "Access tokens do not expire unless you choose to use token rotation.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p2",
+                "quote": "OAuth tokens do not expire. If they are no longer needed, they can be revoked."
+              },
+              {
+                "sourceId": "p2",
+                "quote": "you can exchange your access token for a refresh token and an expiring access token with token rotation"
+              }
+            ],
+            "note": null
+          }
+        }
+      ],
+      "testingStatus": {
+        "status": "documentation_only"
+      }
+    },
+    {
+      "id": "install-and-test-in-your-workspace",
+      "title": "Install and test in your workspace",
+      "description": "Install the app. The access token then appears under OAuth Tokens on the OAuth & Permissions page. Reinstall after any scope change.",
+      "effort": {
+        "minMinutes": 10,
+        "maxMinutes": 45,
+        "assumption": "The app works and needs only basic testing."
+      },
+      "responsibility": {
+        "developer": "Authorize the install and test the app in Slack.",
+        "agent": "Check API responses and missing-scope errors, including behaviour when optional scopes are declined."
+      },
+      "values": [],
+      "claims": [
+        {
+          "text": "After installation, the access token appears under OAuth Tokens on the OAuth & Permissions page.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p1",
+                "quote": "After installation, navigate back to the OAuth & Permissions page. You'll see an access token under OAuth Tokens."
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "Adding or removing scopes is a change that requires a reinstall.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p3",
+                "quote": "Changing scopes: Adding or removing scopes (e.g., adding canvases:create)."
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "Apps must demonstrate use of all scopes, required and optional, and handle missing optional scopes gracefully.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p2",
+                "quote": "Apps must demonstrate usage of all scopes (both required and optional) and handle the absence of optional scopes gracefully."
+              }
+            ],
+            "note": null
+          }
+        }
+      ],
+      "testingStatus": {
+        "status": "documentation_only"
+      }
+    },
+    {
+      "id": "activate-public-distribution",
+      "title": "Activate public distribution",
+      "description": "Open Manage Distribution, complete the checklist and click Activate Public Distribution. Users in other workspaces can then complete your OAuth flow. Without this, outside installs fail.",
+      "effort": {
+        "minMinutes": 10,
+        "maxMinutes": 60,
+        "assumption": "HTTPS and OAuth already work."
+      },
+      "responsibility": {
+        "developer": "Complete the checklist and activate distribution.",
+        "agent": "Check that all listed URLs use HTTPS and test the install flow."
+      },
+      "values": [
+        {
+          "label": "Error when the app is not distributed",
+          "value": "invalid_team_for_non_distributed_app"
+        }
+      ],
+      "claims": [
+        {
+          "text": "When the app is added to a workspace other than your own, a user from that workspace completes the OAuth flow.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p1",
+                "quote": "If you were adding your app to a different workspace besides your own, this flow would be completed by a user *from that workspace* instead of you."
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "To enable unlisted distribution, go to the Manage Distribution section of the app dashboard, complete the checklist and click Activate Public Distribution.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p3",
+                "quote": "Scroll to *Share Your App with Other Workspaces* within the *Manage Distribution* section. 3. Ensure all items in the supplied checklist are completed. 4. Click Activate Public Distribution."
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "Apps open to installation by other workspaces must support SSL for OAuth redirect URLs and other listed request URLs.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p3",
+                "quote": "Slack apps open to installation by other workspaces have additional security requirements. Your app must support SSL for all of the following URLs:"
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "Installing or authorizing an undistributed app on a workspace other than the one where it was created causes the invalid_team_for_non_distributed_app error.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p2",
+                "quote": "invalid_team_for_non_distributed_app: Occurs when attempting to install/authorize an undistributed Slack API app on a team where the app was not created."
+              }
+            ],
+            "note": null
+          }
+        }
+      ],
+      "testingStatus": {
+        "status": "documentation_only"
+      }
+    },
+    {
+      "id": "get-10-active-workspaces",
+      "title": "Get 10 active workspaces",
+      "description": "Before you submit to the Marketplace, get at least 10 installs on active workspaces. Stay at 10 or more throughout the review. Security and compliance partners working with the Discovery API are exempt.",
+      "effort": {
+        "minMinutes": 60,
+        "maxMinutes": 480,
+        "assumption": "Hands-on outreach and onboarding only. It depends heavily on your existing users."
+      },
+      "responsibility": {
+        "developer": "Recruit workspaces and help them install and use the app.",
+        "agent": "Draft outreach messages and install instructions."
+      },
+      "values": [],
+      "claims": [
+        {
+          "text": "An app must be installed on 10 or more active workspaces (used in the past 28 days) or it is blocked from Marketplace submission; security and compliance partners working with the Discovery API are exempt.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p4",
+                "quote": "An active workspace is a workspace that has been used in the past 28 days. Please note: apps that do not meet this requirement will be blocked from submitting to the Marketplace (this does not apply to security & compliance partners working with our Discovery API)."
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "Before Marketplace submission, the app must be installed on 10 or more active workspaces (used in the past 28 days); apps that don't meet this are blocked from submitting. This does not apply to security & compliance partners working with the Discovery API.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p6",
+                "quote": "Your app has been installed on 10 or more active workspaces and the service has been tested on those workspaces in accordance with the above bullet. An active workspace is a workspace that has been used in the past 28 days."
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "You need at least 10 installs on active workspaces, and must stay at 10 or more throughout the review.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "c2",
+                "quote": "As of July 2026, we require that apps submitting to the Slack Marketplace have at least 10 installations on active workspaces, up from the temporary lower threshold."
+              },
+              {
+                "sourceId": "c2",
+                "quote": "Your app needs to stay at 10 or more installed workspaces throughout the entire duration of the review."
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "Slack will not review a submission if the app has both fewer than 10 active workspaces and fewer than 20 monthly active users.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "c3",
+                "quote": "Slack Marketplace submissions that meet the low-usage criteria will not be reviewed."
+              },
+              {
+                "sourceId": "c3",
+                "quote": "is installed on fewer than 10 active workspaces, and"
+              },
+              {
+                "sourceId": "c3",
+                "quote": "has fewer than 20 monthly active users (previously: fewer than 10 weekly active users)"
+              }
+            ],
+            "note": null
+          }
+        }
+      ],
+      "testingStatus": {
+        "status": "documentation_only"
+      }
+    },
+    {
+      "id": "submit-to-the-slack-marketplace",
+      "title": "Submit to the Slack Marketplace",
+      "description": "Submit a production-ready app with test credentials and a short video. For a new app, the video should show installation and OAuth, set-up and end-to-end use, including uninstallation. All requested scopes and features must be testable or fully demonstrated.",
+      "effort": {
+        "minMinutes": 120,
+        "maxMinutes": 480,
+        "assumption": "The app is finished. Time covers test accounts, video and submission, not fixes after feedback."
+      },
+      "responsibility": {
+        "developer": "Record the demo, provide test credentials and submit.",
+        "agent": "Draft the video script, reviewer test instructions and scope explanations."
+      },
+      "values": [],
+      "claims": [
+        {
+          "text": "Apps must demonstrate use of all scopes, required and optional, and handle missing optional scopes gracefully.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p2",
+                "quote": "Apps must demonstrate usage of all scopes (both required and optional) and handle the absence of optional scopes gracefully."
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "A short video demo is required for new submissions and for updates that add functionality or scopes. For new submissions it should show installation and OAuth, set-up and end-to-end functionality including uninstallation.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p4",
+                "quote": "A short video demo is required for new submissions and for updates that add functionality or scopes. For a new submission, it should include a video showing the full installation and OAuth flow, set-up process, and end-to-end functionality, including uninstallation."
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "The submitted app should be production-ready, and reviewers must be given test account credentials for your service or connected third-party services so they can install and test it.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p4",
+                "quote": "We request that your submitted app be in a production-ready state and that you provide us with test account credentials needed to access your service (or any third party service your app connects with) in order to install and fully test your app submission."
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "Only scopes and functionality already available in the app, and testable or fully demonstrated, can be approved.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p4",
+                "quote": "We can only review and approve scopes and functionality that are already available within your app (that we can test or see comprehensive demos for)."
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "A short video demo is required for new submissions and for updates that add functionality or scopes.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p6",
+                "quote": "A short video demo is required for new submissions and for updates that add functionality or scopes."
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "The submitted app should be production-ready, and you must provide test account credentials for your service or connected third-party services so reviewers can install and test it.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p6",
+                "quote": "We request that your submitted app be in a production-ready state and that you provide us with test account credentials needed to access your service (or any third party service your app connects with)"
+              }
+            ],
+            "note": null
+          }
+        }
+      ],
+      "testingStatus": {
+        "status": "documentation_only"
+      }
+    }
+  ],
+  "scopes": [
+    {
+      "name": "chat:write.public",
+      "purpose": "Post in any public channel without joining it. Add it only if your app needs this. Apps cannot post to public channels by default.",
+      "requirement": "optional",
+      "sensitivity": "unknown",
+      "evidence": {
+        "label": "official",
+        "support": [
+          {
+            "sourceId": "p1",
+            "quote": "Request the chat:write.public scope to gain the ability to post in all public channels without joining."
+          }
+        ],
+        "note": null
+      }
+    }
+  ],
+  "verification": [
+    {
+      "condition": "Use only in your own workspace",
+      "required": "unknown",
+      "submission": [],
+      "wait": {
+        "status": "unknown",
+        "evidence": {
+          "label": "unknown",
+          "support": [],
+          "note": "Slack Marketplace review probably does not apply, but the pages we read do not say so. A workspace admin may still need to approve the app."
+        }
+      },
+      "evidence": {
+        "label": "unknown",
+        "support": [],
+        "note": "The pages we read do not say."
+      },
+      "answer": "Unknown whether Slack review is required"
+    },
+    {
+      "condition": "Unlisted distribution",
+      "required": "no",
+      "submission": [
+        "Complete the Manage Distribution checklist",
+        "Activate Public Distribution"
+      ],
+      "wait": {
+        "status": "not_required",
+        "evidence": {
+          "label": "inferred",
+          "support": [
+            {
+              "sourceId": "p3",
+              "quote": "Unlike unlisted distributed apps, apps listed in the Slack Marketplace are reviewed against our requirements & guidelines"
+            }
+          ],
+          "note": "Our conclusion, because Slack does not appear to review unlisted apps."
+        }
+      },
+      "evidence": {
+        "label": "inferred",
+        "support": [
+          {
+            "sourceId": "p3",
+            "quote": "Unlike unlisted distributed apps, apps listed in the Slack Marketplace are reviewed against our requirements & guidelines"
+          }
+        ],
+        "note": "Our conclusion. Slack says it reviews Marketplace apps, unlike unlisted ones, but does not directly say that unlisted apps need no review."
+      },
+      "answer": "Slack review not required",
+      "warning": {
+        "text": "Do not use this route to sell an app. Slack says the Marketplace is the only appropriate channel for commercial distribution.",
+        "evidence": {
+          "label": "official",
+          "support": [
+            {
+              "sourceId": "c1",
+              "quote": "The updated terms confirm that the Slack Marketplace is the only appropriate channel for commercially distributing apps built with Slack APIs, whether those apps are unlisted (published outside of the Marketplace)"
+            }
+          ],
+          "note": null
+        }
+      },
+      "claims": [
+        {
+          "text": "Slack describes unlisted distribution as suited to a pilot with early customers.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p3",
+                "quote": "Distributing your unlisted app is perfect for when you want to test out your app by running a pilot for early customers"
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "A workspace can still block the install. Some let only administrators authorize apps, and others allow only Marketplace apps.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p3",
+                "quote": "Some workspaces will restrict app installation so that only workspace administrators can provide authorization. Other workspaces may only allow the installation of apps officially listed in the Slack Marketplace."
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "Unlisted apps have lower limits on reading message history, and cannot use the Real-time Search API or the Slack MCP server.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p3",
+                "quote": "Feature | Internal apps | Unlisted apps | Marketplace apps"
+              },
+              {
+                "sourceId": "p3",
+                "quote": "conversations.history and conversations.replies | Tier 3 | Tier 1 and up to 15 messages per request, for installs after May 29, 2025 | Tier 3"
+              },
+              {
+                "sourceId": "p3",
+                "quote": "Real-time Search API | Available | Not available | Available"
+              },
+              {
+                "sourceId": "p3",
+                "quote": "Slack MCP server | Available | Not available | Available"
+              }
+            ],
+            "note": null
+          }
+        }
+      ]
+    },
+    {
+      "condition": "Marketplace listing",
+      "required": "yes",
+      "submission": [
+        "Production-ready app installed on 10 or more active workspaces",
+        "Short video demo",
+        "Test account credentials for your service or connected third-party services",
+        "Use of all required and optional scopes demonstrated"
+      ],
+      "wait": {
+        "status": "estimate",
+        "minDays": null,
+        "maxDays": 84,
+        "evidence": {
+          "label": "official",
+          "support": [
+            {
+              "sourceId": "p4",
+              "quote": "Currently, the preliminary part of the review takes up to 10 business days to receive feedback, while the functional review takes up to 10 weeks for new submissions and 6 weeks for published apps resubmitting changes."
+            },
+            {
+              "sourceId": "p6",
+              "quote": "Currently, the preliminary part of the review takes up to 10 business days to receive feedback, while the functional review takes up to 10 weeks for new submissions and 6 weeks for published apps resubmitting changes."
+            }
+          ],
+          "note": "Preliminary review feedback: up to 10 business days. Functional review: up to 10 weeks."
+        },
+        "stages": [
+          {
+            "name": "Preliminary review feedback",
+            "time": "Up to 10 business days"
+          },
+          {
+            "name": "Functional review",
+            "time": "Up to 10 weeks"
+          }
+        ]
+      },
+      "evidence": {
+        "label": "official",
+        "support": [
+          {
+            "sourceId": "p3",
+            "quote": "apps intended for commercial distribution should be submitted and approved for listing in the Slack Marketplace."
+          },
+          {
+            "sourceId": "p2",
+            "quote": "Apps must demonstrate usage of all scopes (both required and optional) and handle the absence of optional scopes gracefully."
+          },
+          {
+            "sourceId": "p4",
+            "quote": "An active workspace is a workspace that has been used in the past 28 days. Please note: apps that do not meet this requirement will be blocked from submitting to the Marketplace (this does not apply to security & compliance partners working with our Discovery API)."
+          },
+          {
+            "sourceId": "p4",
+            "quote": "A short video demo is required for new submissions and for updates that add functionality or scopes. For a new submission, it should include a video showing the full installation and OAuth flow, set-up process, and end-to-end functionality, including uninstallation."
+          },
+          {
+            "sourceId": "p4",
+            "quote": "We request that your submitted app be in a production-ready state and that you provide us with test account credentials needed to access your service (or any third party service your app connects with) in order to install and fully test your app submission."
+          }
+        ],
+        "note": null
+      },
+      "answer": "Slack review required",
+      "claims": [
+        {
+          "text": "You need at least 10 installs on active workspaces, and must stay at 10 or more throughout the review.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "c2",
+                "quote": "As of July 2026, we require that apps submitting to the Slack Marketplace have at least 10 installations on active workspaces, up from the temporary lower threshold."
+              },
+              {
+                "sourceId": "c2",
+                "quote": "Your app needs to stay at 10 or more installed workspaces throughout the entire duration of the review."
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "Slack will not review a submission if the app has both fewer than 10 active workspaces and fewer than 20 monthly active users.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "c3",
+                "quote": "Slack Marketplace submissions that meet the low-usage criteria will not be reviewed."
+              },
+              {
+                "sourceId": "c3",
+                "quote": "is installed on fewer than 10 active workspaces, and"
+              },
+              {
+                "sourceId": "c3",
+                "quote": "has fewer than 20 monthly active users (previously: fewer than 10 weekly active users)"
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "Apps that do not meet these thresholds cannot resubmit for 30 days.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "c3",
+                "quote": "Apps that don’t meet these thresholds will be unable to resubmit for 30 days, which gives developers time to build usage before trying again."
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "Plan for 10 active workspaces. Do not count on 20 monthly active users to replace them.",
+          "evidence": {
+            "label": "inferred",
+            "support": [
+              {
+                "sourceId": "c2",
+                "quote": "As of July 2026, we require that apps submitting to the Slack Marketplace have at least 10 installations on active workspaces, up from the temporary lower threshold."
+              },
+              {
+                "sourceId": "c3",
+                "quote": "is installed on fewer than 10 active workspaces, and"
+              },
+              {
+                "sourceId": "c3",
+                "quote": "has fewer than 20 monthly active users (previously: fewer than 10 weekly active users)"
+              }
+            ],
+            "note": "Our conclusion. The November 2026 rule turns away apps that miss both numbers. It does not withdraw the separate 10-workspace requirement from September 2026, and Slack does not say what happens to an app with 20 users but fewer than 10 workspaces."
+          }
+        }
+      ]
+    },
+    {
+      "condition": "Changes to an app already published in the Marketplace",
+      "required": "yes",
+      "submission": [
+        "Resubmit configuration, feature or scope changes",
+        "Short video demo if adding functionality or scopes"
+      ],
+      "wait": {
+        "status": "estimate",
+        "minDays": null,
+        "maxDays": 56,
+        "evidence": {
+          "label": "official",
+          "support": [
+            {
+              "sourceId": "p4",
+              "quote": "Currently, the preliminary part of the review takes up to 10 business days to receive feedback, while the functional review takes up to 10 weeks for new submissions and 6 weeks for published apps resubmitting changes."
+            },
+            {
+              "sourceId": "p6",
+              "quote": "Currently, the preliminary part of the review takes up to 10 business days to receive feedback, while the functional review takes up to 10 weeks for new submissions and 6 weeks for published apps resubmitting changes."
+            }
+          ],
+          "note": "Preliminary review feedback: up to 10 business days. Functional review: up to 6 weeks."
+        },
+        "stages": [
+          {
+            "name": "Preliminary review feedback",
+            "time": "Up to 10 business days"
+          },
+          {
+            "name": "Functional review",
+            "time": "Up to 6 weeks"
+          }
+        ]
+      },
+      "evidence": {
+        "label": "official",
+        "support": [
+          {
+            "sourceId": "p4",
+            "quote": "Once your app is published in the Slack Marketplace, the live version of your app is locked. This means that you will not be able to make any changes to your app’s configuration, features, or scopes without re-submitting the app for review."
+          },
+          {
+            "sourceId": "p4",
+            "quote": "any updates you make in your app that may be affected by your Slack app configuration (such as scope changes or updated redirect URIs) will not work until you have submitted and published the changes."
+          },
+          {
+            "sourceId": "p6",
+            "quote": "A short video demo is required for new submissions and for updates that add functionality or scopes."
+          }
+        ],
+        "note": null
+      },
+      "answer": "Slack review required"
+    }
+  ],
+  "blockers": [
+    {
+      "id": "10-active-workspaces-needed-before-submission",
+      "title": "10 active workspaces needed before submission",
+      "detail": "A Marketplace submission needs at least 10 installs on active workspaces, kept throughout the review. Security and compliance partners working with the Discovery API are exempt.",
+      "resolution": "Activate unlisted distribution first and onboard users.",
+      "evidence": {
+        "label": "official",
+        "support": [
+          {
+            "sourceId": "c2",
+            "quote": "As of July 2026, we require that apps submitting to the Slack Marketplace have at least 10 installations on active workspaces, up from the temporary lower threshold."
+          },
+          {
+            "sourceId": "c2",
+            "quote": "Your app needs to stay at 10 or more installed workspaces throughout the entire duration of the review."
+          },
+          {
+            "sourceId": "p4",
+            "quote": "Please note: apps that do not meet this requirement will be blocked from submitting to the Marketplace (this does not apply to security & compliance partners working with our Discovery API)."
+          }
+        ],
+        "note": null
+      }
+    },
+    {
+      "id": "limits-on-unlisted-apps",
+      "title": "Limits on unlisted apps",
+      "detail": "For installs after May 29, 2025, unlisted apps get Tier 1 limits and up to 15 messages per request on conversations.history and conversations.replies. They also cannot use the Real-time Search API.",
+      "resolution": "Design around these limits until the app is listed in the Marketplace.",
+      "evidence": {
+        "label": "official",
+        "support": [
+          {
+            "sourceId": "p3",
+            "quote": "Tier 3        | Tier 1 and up to 15 messages per request, for installs after May 29, 2025 | Tier 3"
+          },
+          {
+            "sourceId": "p3",
+            "quote": "Real-time Search API                                                                                                                         | Available     | Not available                                                             | Available"
+          }
+        ],
+        "note": null
+      }
+    },
+    {
+      "id": "workspace-admin-restrictions",
+      "title": "Workspace admin restrictions",
+      "detail": "Some workspaces require an admin to authorize installs. Others may allow only Marketplace apps, which can make reaching 10 workspaces harder.",
+      "resolution": "Ask each target workspace about its install policy early.",
+      "evidence": {
+        "label": "unverified",
+        "support": [
+          {
+            "sourceId": "p3",
+            "quote": "Some workspaces will restrict app installation so that only workspace administrators can provide authorization. Other workspaces may only allow the installation of apps officially listed in the Slack Marketplace."
+          }
+        ],
+        "note": "Slack confirms that some workspaces limit installs. That this makes reaching 10 workspaces harder is our own conclusion."
+      }
+    },
+    {
+      "id": "disallowed-scopes-and-app-types",
+      "title": "Disallowed scopes and app types",
+      "detail": "Marketplace apps must not request legacy or restricted scopes, broad workspace data scopes or coded workflow scopes. Coded workflows cannot be listed.",
+      "resolution": "Check your scopes against the review guide before building.",
+      "evidence": {
+        "label": "official",
+        "support": [
+          {
+            "sourceId": "p4",
+            "quote": "you’ll also need to ensure that your app does not request legacy/restricted scopes, scopes that provide extensive access to workspace data, or coded workflow scopes (e.g. identity.*, workflow.steps:execute, read, post, client, admin.*, search:read, triggers:*)."
+          },
+          {
+            "sourceId": "p6",
+            "quote": "you’ll also need to ensure that your app does not request legacy/restricted scopes, scopes that provide extensive access to workspace data, or coded workflow scopes (e.g. identity.*, workflow.steps:execute, read, post, client, admin.*, search:read, triggers:*)."
+          },
+          {
+            "sourceId": "p6",
+            "quote": "Coded workflows are currently not eligible for listing in the Slack Marketplace."
+          }
+        ],
+        "note": null
+      }
+    },
+    {
+      "id": "long-review-and-locked-live-app",
+      "title": "Long review and locked live app",
+      "detail": "Functional review can take up to 10 weeks. After publishing, scope and redirect URI changes do not work until reviewed and published. Installs requesting unapproved scopes fail with unapproved_scope.",
+      "resolution": "Settle scopes and redirect URLs before submitting. Request new scopes in production only after approval.",
+      "evidence": {
+        "label": "official",
+        "support": [
+          {
+            "sourceId": "p2",
+            "quote": "Occurs if attempting to install a published app for which the requested scopes aren't approved either because they're still in review for that app, or they weren't yet submitted for review by the app developer."
+          },
+          {
+            "sourceId": "p4",
+            "quote": "Currently, the preliminary part of the review takes up to 10 business days to receive feedback, while the functional review takes up to 10 weeks for new submissions and 6 weeks for published apps resubmitting changes."
+          },
+          {
+            "sourceId": "p4",
+            "quote": "Once your app is published in the Slack Marketplace, the live version of your app is locked. This means that you will not be able to make any changes to your app’s configuration, features, or scopes without re-submitting the app for review."
+          },
+          {
+            "sourceId": "p4",
+            "quote": "any updates you make in your app that may be affected by your Slack app configuration (such as scope changes or updated redirect URIs) will not work until you have submitted and published the changes."
+          }
+        ],
+        "note": null
+      }
+    }
+  ],
+  "checkRecord": {
+    "checked": [
+      {
+        "statement": "Apps are created from the apps page: click Create New App, select Pick features, then click Continue.",
+        "method": "source",
+        "checkedAt": "2026-12-23T20:28:22.611Z"
+      },
+      {
+        "statement": "When creating the app you select the workspace where you will develop it, and you can distribute it to other workspaces later.",
+        "method": "source",
+        "checkedAt": "2026-12-23T20:28:22.611Z"
+      },
+      {
+        "statement": "Bot scopes are added under OAuth & Permissions, in Scopes, under Bot Token Scopes.",
+        "method": "source",
+        "checkedAt": "2026-12-23T20:28:22.611Z"
+      },
+      {
+        "statement": "Scopes generally go on the bot token rather than the user token, except for example when the app needs to act as a specific user.",
+        "method": "source",
+        "checkedAt": "2026-12-23T20:28:22.611Z"
+      },
+      {
+        "statement": "Apps cannot post to public channels by default. The chat:write.public scope allows posting in all public channels without joining.",
+        "method": "source",
+        "checkedAt": "2026-12-23T20:28:22.611Z"
+      },
+      {
+        "statement": "When the app is added to a workspace other than your own, a user from that workspace completes the OAuth flow.",
+        "method": "source",
+        "checkedAt": "2026-12-23T20:28:22.611Z"
+      },
+      {
+        "statement": "After installation, the access token appears under OAuth Tokens on the OAuth & Permissions page.",
+        "method": "source",
+        "checkedAt": "2026-12-23T20:28:22.611Z"
+      },
+      {
+        "statement": "Slack apps cannot access the RTM API. Needing RTM requires creating a legacy Slack app.",
+        "method": "source",
+        "checkedAt": "2026-12-23T20:28:22.611Z"
+      },
+      {
+        "statement": "A new Slack app can by default only be installed in its associated workspace; installing it on other workspaces requires setting up an OAuth 2.0 flow.",
+        "method": "source",
+        "checkedAt": "2026-12-23T20:28:22.611Z"
+      },
+      {
+        "statement": "To enable unlisted distribution, go to the Manage Distribution section of the app dashboard, complete the checklist and click Activate Public Distribution.",
+        "method": "source",
+        "checkedAt": "2026-12-23T20:28:22.611Z"
+      },
+      {
+        "statement": "For conversations.history and conversations.replies, internal and Marketplace apps get Tier 3, while unlisted apps get Tier 1 and up to 15 messages per request for installs after May 29, 2025.",
+        "method": "source",
+        "checkedAt": "2026-12-23T20:28:22.611Z"
+      },
+      {
+        "statement": "Apps intended for commercial distribution should be submitted and approved for listing in the Slack Marketplace.",
+        "method": "source",
+        "checkedAt": "2026-12-23T20:28:22.611Z"
+      },
+      {
+        "statement": "Apps open to installation by other workspaces must support SSL for OAuth redirect URLs and other listed request URLs.",
+        "method": "source",
+        "checkedAt": "2026-12-23T20:28:22.611Z"
+      },
+      {
+        "statement": "Some workspaces only let administrators authorize app installation, and others may only allow apps listed in the Slack Marketplace.",
+        "method": "source",
+        "checkedAt": "2026-12-23T20:28:22.611Z"
+      },
+      {
+        "statement": "The Real-time Search API is available to internal and Marketplace apps but not to unlisted apps.",
+        "method": "source",
+        "checkedAt": "2026-12-23T20:28:22.611Z"
+      },
+      {
+        "statement": "Adding or removing scopes is a change that requires a reinstall.",
+        "method": "source",
+        "checkedAt": "2026-12-23T20:28:22.611Z"
+      },
+      {
+        "statement": "The redirect_uri must use HTTPS, and a Redirect URL configured in App Management under OAuth & Permissions must also use HTTPS.",
+        "method": "source",
+        "checkedAt": "2026-12-23T20:28:22.611Z"
+      },
+      {
+        "statement": "The redirect_uri must match or be a subdirectory of a configured Redirect URL, which cannot contain an anchor (#).",
+        "method": "source",
+        "checkedAt": "2026-12-23T20:28:22.611Z"
+      },
+      {
+        "statement": "Installing or authorizing an undistributed app on a workspace other than the one where it was created causes the invalid_team_for_non_distributed_app error.",
+        "method": "source",
+        "checkedAt": "2026-12-23T20:28:22.611Z"
+      },
+      {
+        "statement": "For a published app, installation fails with unapproved_scope if the requested scopes are still in review or were not submitted for review.",
+        "method": "source",
+        "checkedAt": "2026-12-23T20:28:22.611Z"
+      },
+      {
+        "statement": "Users are sent to https://slack.com/oauth/v2/authorize to request scopes; GovSlack apps use https://slack-gov.com/oauth/v2/authorize.",
+        "method": "source",
+        "checkedAt": "2026-12-23T20:28:22.611Z"
+      },
+      {
+        "statement": "Apps must demonstrate use of all scopes, required and optional, and handle missing optional scopes gracefully.",
+        "method": "source",
+        "checkedAt": "2026-12-23T20:28:22.611Z"
+      },
+      {
+        "statement": "In the app manifest, optional scopes go in the bot_optional or user_optional fields of oauth_config.scopes, and must also be listed in the corresponding bot or user fields.",
+        "method": "source",
+        "checkedAt": "2026-12-23T20:28:22.611Z"
+      },
+      {
+        "statement": "The temporary authorization code received at the Redirect URL expires after ten minutes.",
+        "method": "source",
+        "checkedAt": "2026-12-23T20:28:22.611Z"
+      },
+      {
+        "statement": "An app must be installed on 10 or more active workspaces (used in the past 28 days) or it is blocked from Marketplace submission; security and compliance partners working with the Discovery API are exempt.",
+        "method": "source",
+        "checkedAt": "2026-12-23T20:28:22.611Z"
+      },
+      {
+        "statement": "Preliminary review feedback takes up to 10 business days. Functional review takes up to 10 weeks for new submissions and 6 weeks for published apps resubmitting changes.",
+        "method": "source",
+        "checkedAt": "2026-12-23T20:28:22.611Z"
+      },
+      {
+        "statement": "A short video demo is required for new submissions and for updates that add functionality or scopes. For new submissions it should show installation and OAuth, set-up and end-to-end functionality including uninstallation.",
+        "method": "source",
+        "checkedAt": "2026-12-23T20:28:22.611Z"
+      },
+      {
+        "statement": "The submitted app should be production-ready, and reviewers must be given test account credentials for your service or connected third-party services so they can install and test it.",
+        "method": "source",
+        "checkedAt": "2026-12-23T20:28:22.611Z"
+      },
+      {
+        "statement": "Apps must not request legacy or restricted scopes, scopes giving extensive access to workspace data, or coded workflow scopes, with examples listed.",
+        "method": "source",
+        "checkedAt": "2026-12-23T20:28:22.611Z"
+      },
+      {
+        "statement": "Once an app is published in the Marketplace, its live version is locked: configuration, features and scope changes require resubmission for review.",
+        "method": "source",
+        "checkedAt": "2026-12-23T20:28:22.611Z"
+      },
+      {
+        "statement": "On a published app, changes affected by app configuration, such as scope changes or updated redirect URIs, do not work until submitted and published.",
+        "method": "source",
+        "checkedAt": "2026-12-23T20:28:22.611Z"
+      },
+      {
+        "statement": "Only scopes and functionality already available in the app, and testable or fully demonstrated, can be approved.",
+        "method": "source",
+        "checkedAt": "2026-12-23T20:28:22.611Z"
+      },
+      {
+        "statement": "A manifest can be shared as a YAML pre-filled link using this URL pattern.",
+        "method": "source",
+        "checkedAt": "2026-12-23T20:28:22.611Z"
+      },
+      {
+        "statement": "A JSON manifest can also be passed in the link; the YAML or JSON should be URL encoded before sharing.",
+        "method": "source",
+        "checkedAt": "2026-12-23T20:28:22.611Z"
+      },
+      {
+        "statement": "To create an app from a manifest, paste the manifest configuration, pick a development workspace, and click Next.",
+        "method": "source",
+        "checkedAt": "2026-12-23T20:28:22.611Z"
+      },
+      {
+        "statement": "The apps.manifest.create API method creates apps from JSON manifests.",
+        "method": "source",
+        "checkedAt": "2026-12-23T20:28:22.611Z"
+      },
+      {
+        "statement": "App Manifest API methods require an app configuration access token.",
+        "method": "source",
+        "checkedAt": "2026-12-23T20:28:22.611Z"
+      },
+      {
+        "statement": "App configuration tokens expire 12 hours after generation, and a refresh token is provided to rotate them.",
+        "method": "source",
+        "checkedAt": "2026-12-23T20:28:22.611Z"
+      },
+      {
+        "statement": "Some manifest changes, such as adding scopes, apply to existing installs only after workspaces reinstall the app.",
+        "method": "source",
+        "checkedAt": "2026-12-23T20:28:22.611Z"
+      },
+      {
+        "statement": "Before Marketplace submission, the app must be installed on 10 or more active workspaces (used in the past 28 days); apps that don't meet this are blocked from submitting. This does not apply to security & compliance partners working with the Discovery API.",
+        "method": "source",
+        "checkedAt": "2026-12-23T20:28:22.611Z"
+      },
+      {
+        "statement": "Preliminary review feedback currently takes up to 10 business days; functional review takes up to 10 weeks for new submissions and 6 weeks for published apps resubmitting changes.",
+        "method": "source",
+        "checkedAt": "2026-12-23T20:28:22.611Z"
+      },
+      {
+        "statement": "A short video demo is required for new submissions and for updates that add functionality or scopes.",
+        "method": "source",
+        "checkedAt": "2026-12-23T20:28:22.611Z"
+      },
+      {
+        "statement": "The submitted app should be production-ready, and you must provide test account credentials for your service or connected third-party services so reviewers can install and test it.",
+        "method": "source",
+        "checkedAt": "2026-12-23T20:28:22.611Z"
+      },
+      {
+        "statement": "Apps must not request legacy/restricted scopes, scopes giving extensive access to workspace data, or coded workflow scopes, such as the listed examples.",
+        "method": "source",
+        "checkedAt": "2026-12-23T20:28:22.611Z"
+      },
+      {
+        "statement": "Once published in the Marketplace, the live app is locked: configuration, feature or scope changes require resubmission for review.",
+        "method": "source",
+        "checkedAt": "2026-12-23T20:28:22.611Z"
+      },
+      {
+        "statement": "For a published app, updates affected by app configuration, such as scope changes or updated redirect URIs, don't work until submitted and published.",
+        "method": "source",
+        "checkedAt": "2026-12-23T20:28:22.611Z"
+      },
+      {
+        "statement": "Coded workflows are currently not eligible for Slack Marketplace listing.",
+        "method": "source",
+        "checkedAt": "2026-12-23T20:28:22.611Z"
+      },
+      {
+        "statement": "A link can open app creation with your manifest filled in. The manifest must be URL-encoded.",
+        "method": "source",
+        "checkedAt": "2026-12-24T06:35:03.530Z"
+      },
+      {
+        "statement": "Exchange the temporary code for an access token by calling https://slack.com/api/oauth.v2.access.",
+        "method": "source",
+        "checkedAt": "2026-12-24T06:35:03.530Z"
+      },
+      {
+        "statement": "Your app's client ID is on the App Management page.",
+        "method": "source",
+        "checkedAt": "2026-12-24T06:35:03.530Z"
+      },
+      {
+        "statement": "Access tokens do not expire unless you choose to use token rotation.",
+        "method": "source",
+        "checkedAt": "2026-12-24T06:35:03.530Z"
+      },
+      {
+        "statement": "Do not use this route to sell an app. Slack says the Marketplace is the only appropriate channel for commercial distribution.",
+        "method": "source",
+        "checkedAt": "2026-12-24T06:45:57.912Z"
+      },
+      {
+        "statement": "Slack describes unlisted distribution as suited to a pilot with early customers.",
+        "method": "source",
+        "checkedAt": "2026-12-24T06:45:57.912Z"
+      },
+      {
+        "statement": "A workspace can still block the install. Some let only administrators authorize apps, and others allow only Marketplace apps.",
+        "method": "source",
+        "checkedAt": "2026-12-24T06:45:57.912Z"
+      },
+      {
+        "statement": "Unlisted apps have lower limits on reading message history, and cannot use the Real-time Search API or the Slack MCP server.",
+        "method": "source",
+        "checkedAt": "2026-12-24T06:45:57.912Z"
+      },
+      {
+        "statement": "You need at least 10 installs on active workspaces, and must stay at 10 or more throughout the review.",
+        "method": "source",
+        "checkedAt": "2026-12-24T06:45:57.912Z"
+      },
+      {
+        "statement": "Slack will not review a submission if the app has both fewer than 10 active workspaces and fewer than 20 monthly active users.",
+        "method": "source",
+        "checkedAt": "2026-12-24T06:45:57.912Z"
+      },
+      {
+        "statement": "Apps that do not meet these thresholds cannot resubmit for 30 days.",
+        "method": "source",
+        "checkedAt": "2026-12-24T06:45:57.912Z"
+      }
+    ],
+    "corrected": [
+      {
+        "before": "Slack Marketplace approval takes up to 84 days, or 56 days for changes to a published app.",
+        "after": "Slack publishes two stages: preliminary feedback in up to 10 business days, then functional review in up to 10 weeks, or 6 weeks for changes to a published app.",
+        "reason": "The totals were our own arithmetic. Slack does not publish a total."
+      },
+      {
+        "before": "The token exchange address and the location of the client ID were unknown.",
+        "after": "The address is https://slack.com/api/oauth.v2.access. The client ID is on the App Management page.",
+        "reason": "This was on a page we had already read. The first version of the guide missed it."
+      },
+      {
+        "before": "It was unknown whether access tokens expire.",
+        "after": "They do not expire unless you choose to use token rotation.",
+        "reason": "This was on a page we had already read. The first version of the guide missed it."
+      },
+      {
+        "before": "The format of a pre-filled manifest link was unknown.",
+        "after": "The format is now listed in step 1.",
+        "reason": "This was on a page we had already read. The first version of the guide missed it."
+      },
+      {
+        "before": "Before Marketplace submission, the app must be installed on at least 10 workspaces that used it in the past 28 days.",
+        "after": "Before you submit to the Marketplace, get at least 10 installs on active workspaces. Stay at 10 or more throughout the review. Security and compliance partners working with the Discovery API are exempt.",
+        "reason": "The first version left out the exemption and the rule to stay at 10 during the review."
+      },
+      {
+        "before": "5 active workspaces are enough. Slack's changelog of 8 July 2025 lowered the requirement from 10 to 5, starting 11 August 2025.",
+        "after": "At least 10 active workspaces are needed.",
+        "reason": "Slack's sources conflict. The newer dated source wins: on 1 September 2026 Slack said that 10 has applied since July 2026, up from a \"temporary lower threshold\". The older address api.slack.com/slack-marketplace/review-guide now redirects to the current guide, which also says 10."
+      }
+    ],
+    "unverified": [
+      {
+        "statement": "Where to find the client secret.",
+        "reason": "The pages we read say where the client ID is, but not the secret."
+      },
+      {
+        "statement": "What the public distribution checklist contains.",
+        "reason": "Slack says to complete the checklist but does not list its items."
+      },
+      {
+        "statement": "Whether the Marketplace requires a privacy policy, support page, security review or other listing material.",
+        "reason": "The pages we read cover only the video, test accounts, scopes and app readiness."
+      },
+      {
+        "statement": "Whether there is any fee for distribution or review.",
+        "reason": "The pages we read do not mention a fee."
+      },
+      {
+        "statement": "The total time from submission to listing.",
+        "reason": "Slack gives a time for each review stage, but no total. Fixing problems and resubmitting can add time."
+      },
+      {
+        "statement": "Workspace admin restrictions make it harder to reach 10 workspaces.",
+        "reason": "Slack confirms that some workspaces limit installs. That this makes reaching 10 workspaces harder is our own conclusion."
+      },
+      {
+        "statement": "HTTPS endpoints for the OAuth redirect URL and other listed request URLs.",
+        "reason": "Slack requires HTTPS for the other request URLs only when other workspaces can install the app. This sentence leaves that condition out."
+      },
+      {
+        "statement": "Whether an app with 20 monthly active users but fewer than 10 active workspaces can be reviewed.",
+        "reason": "Slack's September and November 2026 announcements do not say how the two rules apply together in this case."
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "p1",
+      "url": "https://docs.slack.dev/app-management/quickstart-app-settings/",
+      "title": "Creating an app from app settings | Slack Developer Docs",
+      "kind": "official",
+      "retrievedAt": "2026-12-23T07:53:24.000Z"
+    },
+    {
+      "id": "p3",
+      "url": "https://docs.slack.dev/app-management/distribution/",
+      "title": "App lifecycle & distribution | Slack Developer Docs",
+      "kind": "official",
+      "retrievedAt": "2026-12-22T21:52:04.000Z"
+    },
+    {
+      "id": "p2",
+      "url": "https://docs.slack.dev/authentication/installing-with-oauth/",
+      "title": "Installing via OAuth authorization code flow | Slack Developer Docs",
+      "kind": "official",
+      "retrievedAt": "2026-12-23T01:02:27.000Z"
+    },
+    {
+      "id": "p4",
+      "url": "https://docs.slack.dev/slack-marketplace/slack-marketplace-review-guide/",
+      "title": "Slack Marketplace review process | Slack Developer Docs",
+      "kind": "official",
+      "retrievedAt": "2026-12-22T22:22:08.000Z"
+    },
+    {
+      "id": "p5",
+      "url": "https://docs.slack.dev/app-manifests/configuring-apps-with-app-manifests/",
+      "title": "App manifests | Slack Developer Docs",
+      "kind": "official",
+      "retrievedAt": "2026-12-23T20:20:51.000Z"
+    },
+    {
+      "id": "p6",
+      "url": "https://api.slack.com/slack-marketplace/review-guide",
+      "title": "Slack Marketplace review process | Slack Developer Docs",
+      "kind": "official",
+      "retrievedAt": "2026-12-23T20:21:04.000Z"
+    },
+    {
+      "id": "c1",
+      "url": "https://api.slack.com/changelog.rss",
+      "title": "Slack changelog feed (May and July 2025 entries)",
+      "kind": "official",
+      "retrievedAt": "2026-12-24T06:44:25.948Z"
+    },
+    {
+      "id": "c2",
+      "url": "https://docs.slack.dev/changelog/2026/09/01/slack-marketplace-install-requirement/",
+      "title": "Updated installation requirement for Slack Marketplace apps, 1 September 2026",
+      "kind": "official",
+      "retrievedAt": "2026-12-24T06:44:25.948Z"
+    },
+    {
+      "id": "c3",
+      "url": "https://docs.slack.dev/changelog/2026/11/02/slack-marketplace-submission-criteria/",
+      "title": "Updated low-usage submission criteria for Slack Marketplace apps, 2 November 2026",
+      "kind": "official",
+      "retrievedAt": "2026-12-24T06:44:25.948Z"
+    }
+  ]
+}

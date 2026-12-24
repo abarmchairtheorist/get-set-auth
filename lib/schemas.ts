@@ -60,6 +60,8 @@ export const ApprovalWaitSchema = z.discriminatedUnion("status", [
       /** Null when the provider publishes only a maximum ("up to 10 weeks"). */
       minDays: z.number().nonnegative().nullable(),
       maxDays: z.number().positive(),
+      /** The provider's own times, stage by stage. Shown instead of the total in days, which is our arithmetic. */
+      stages: z.array(z.object({ name: text, time: text })).min(1).optional(),
       evidence: EvidenceSchema,
     })
     .refine((w) => w.minDays === null || w.minDays <= w.maxDays, {
@@ -105,6 +107,12 @@ export const ScopeSchema = z.object({
 export const VerificationCaseSchema = z.object({
   condition: text,
   required: z.enum(["yes", "no", "unknown"]),
+  /** Says what is required and by whom, such as "Slack review required". */
+  answer: text.optional(),
+  /** A rule that could make this route the wrong choice. Shown beside the answer. */
+  warning: ClaimSchema.optional(),
+  /** Other sourced facts about this route. */
+  claims: z.array(ClaimSchema).optional(),
   submission: z.array(text),
   wait: ApprovalWaitSchema,
   evidence: EvidenceSchema,

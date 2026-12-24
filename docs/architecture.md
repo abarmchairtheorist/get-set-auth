@@ -4,7 +4,7 @@ The original briefs are `product-brief.md` and `design-brief.md`. This file reco
 technical decisions and the changes agreed since, and wins where they conflict.
 
 The guide structure, the evidence checks, the command-line research pipeline and
-the interface foundation exist today. Everything else here is a plan.
+the home, search and guide pages exist today. Everything else here is a plan.
 
 ## Validation is two separate checks
 
@@ -45,11 +45,25 @@ Decisions:
 - **What was tested**, recorded only in each step's `testingStatus`.
 - **A checked, corrected and unverified record** (`checkRecord`). It will appear in the app and the README. Only its data structure exists.
 
+## Pages and saved guides
+
+- `/` lists the guides, `/search?q=` finds one by app name or website, and `/guides/<slug>` shows it.
+- **Guides are JSON files in `guides/`**, copied from `research-runs/`. `lib/guides.ts` checks their structure, so a malformed file fails the build. Phase 4 adds the database.
+- **Waiting times are shown in the provider's own stages and units.** The total in days is our arithmetic and is never shown. `stages` is filled in by hand for Slack. A guide without it shows the published times from the wait's note.
+- **Approval is answered by route**, and each answer names who decides ("Slack review not required"). A route can carry a warning and its own sourced facts. These fields are filled in by hand for Slack.
+- **When official sources conflict, the newer dated one wins.** The conflict is recorded in the guide's `checkRecord.corrected`.
+- **Instructions that failed their support check** are marked Unverified on the step, with the reason.
+- An unknown guide address shows a not-found page. Next.js may send it with status 200 and a `noindex` tag.
+
 ## Real setup attempt
 
 At least one real provider registration is required, from either Composio's
 managed or bring-your-own list. Slack is first. Registering our own Slack app is
 a different path from using Composio's managed Slack app, and the guide must say so.
+
+Questions to answer during the attempt:
+
+- **Does using a Slack app only in our own workspace need any approval?** The pages we read do not say, so the guide says Unknown. Record whether Slack reviews anything, and whether a workspace admin must approve the install.
 
 ## Research jobs (Phase 4)
 
@@ -67,6 +81,12 @@ Optional, only if time allows:
 - **Heartbeat** on its own timer, to notice a dead job before the time limit. A slow page must never count as a failure.
 - **Attempt isolation**, so an older job cannot overwrite a newer one.
 
+### Open issues for Phase 4
+
+- **False unknowns.** The pipeline can say "Unknown" when the evidence says more. Corrected by hand in the Slack and Shopify guides. Not fixed in the pipeline.
+  - When no source states the answer outright but one strongly implies it, return Inferred with the quote, not Unknown. Example: Slack review of unlisted apps.
+  - When a saved page states the answer but it was not extracted as a claim, find it before writing "Unknown". The writer sees only the claims, not the pages. Example: Shopify's table says custom distribution needs no approval.
+
 ## Phases
 
 1. Foundation
@@ -81,8 +101,8 @@ There is no contextual assistant and no step completion tracking.
 ## Guide header
 
 The header shows the main blocker, a short summary of what the agent does and
-what the developer does, and a "Copy link" action. The component and its data
-fields exist. The guide page that will use them is Phase 3.
+what the developer does, and a "Copy link" action. Effort, difficulty, approval and
+research date are in the Overview section below it.
 
 ## Composio's OAuth directory
 

@@ -12,7 +12,7 @@ export function CopyValue({ label, value }: { label: string; value: string }) {
     <div>
       <div className="mb-1 text-sm text-muted">{label}</div>
       <div className="flex items-start gap-2 rounded-md bg-surface pl-3">
-        <code className="min-w-0 flex-1 py-2 font-mono text-[13px] leading-6 break-all">
+        <code className="min-w-0 flex-1 py-2 font-mono text-[13px] leading-6 break-all whitespace-pre-wrap">
           {value}
         </code>
         <Button

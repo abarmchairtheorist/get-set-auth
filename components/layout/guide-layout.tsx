@@ -29,7 +29,7 @@ export function GuideLayout({
           ))}
         </ul>
       </nav>
-      <main className="w-full min-w-0 max-w-[720px]">{children}</main>
+      <main className="w-full min-w-0 max-w-[720px] wrap-anywhere">{children}</main>
     </div>
   );
 }
