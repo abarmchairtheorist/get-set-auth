@@ -30,7 +30,14 @@ export class RunStore {
     return existsSync(join(ROOT, this.id, `${name}.json`));
   }
 
-  recordCost(call: string, usd: number): void {
+  /** The ledger is written only once a cost is known. */
+  async begin(call: string): Promise<(usd: number) => Promise<void>> {
+    return async (usd) => {
+      if (usd > 0) this.recordCost(call, usd);
+    };
+  }
+
+  private recordCost(call: string, usd: number): void {
     const entry = { at: new Date().toISOString(), run: this.id, call, usd };
     writeFileSync(LEDGER, JSON.stringify([...readLedger(), entry], null, 2));
   }

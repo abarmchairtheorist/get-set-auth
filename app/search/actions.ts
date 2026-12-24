@@ -1,22 +1,45 @@
 "use server";
 
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { researchMode } from "@/lib/mode";
+import { after } from "next/server";
 import { describeDbError } from "@/lib/db";
-import { createPretendRun } from "@/lib/runs";
+import { guides, searchGuides } from "@/lib/guides";
+import { researchMode } from "@/lib/mode";
+import { runJob } from "@/lib/research/job";
+import * as runs from "@/lib/runs";
 import { siteOf } from "@/lib/site";
+import { isOurChoice, visitorKey } from "@/lib/visitor";
 
 /** Runs only after someone confirms a site. Anyone can send this, so check it all. */
 export async function startRun(form: FormData) {
+  const mode = researchMode();
   const site = siteOf(String(form.get("site") ?? "").slice(0, 200));
-  if (!site || researchMode() !== "pretend") redirect("/");
-  const appName = String(form.get("name") ?? "").trim().slice(0, 60) || site;
-  let next: string;
+  const name = String(form.get("name") ?? "").slice(0, 200);
+  if (mode === "off" || !site || !isOurChoice(site, name, String(form.get("token") ?? ""))) {
+    redirect("/");
+  }
+  redirect(await start(mode, name, site));
+}
+
+/** The page to show next. */
+async function start(mode: "pretend" | "live", name: string, site: string): Promise<string> {
+  const problem = (what: string) => `/search?q=${encodeURIComponent(site)}&problem=${what}`;
   try {
-    next = `/runs/${(await createPretendRun(appName, site)).id}`;
+    if (mode === "pretend") return `/runs/${(await runs.createPretendRun(name, site)).id}`;
+
+    // Somebody else's run may have finished while this page was open.
+    const [guide] = searchGuides(site, [...guides, ...(await runs.savedGuides())]);
+    if (guide) return `/guides/${guide.slug}`;
+
+    const visitor = visitorKey((await headers()).get("x-real-ip"));
+    const started = await runs.startRun(name, site, visitor);
+    if (started.kind === "limit") return problem(started.limit);
+    // Works on after the visitor has been sent to the run's page.
+    if (started.kind === "started") after(() => runJob(started.run));
+    return `/runs/${started.run.id}`;
   } catch (error) {
     console.error("A run could not be saved.", describeDbError(error));
-    next = `/search?q=${encodeURIComponent(site)}&problem=start`;
+    return problem("start");
   }
-  redirect(next);
 }

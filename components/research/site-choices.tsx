@@ -1,6 +1,6 @@
-import { startRun } from "@/app/search/actions";
-import { Button } from "@/components/ui/button";
 import type { SiteChoice } from "@/lib/identify";
+import { cleanName } from "@/lib/visitor";
+import { ConfirmButton } from "./confirm-button";
 
 export function SiteChoices({ sites }: { sites: SiteChoice[] }) {
   return (
@@ -27,13 +27,9 @@ export function SiteChoices({ sites }: { sites: SiteChoice[] }) {
                 : "We could not read this site. Open it to check before you confirm."}
             </p>
           </div>
-          <form action={startRun}>
-            <input type="hidden" name="site" value={site} />
-            <input type="hidden" name="name" value={name} />
-            <Button type="submit" aria-label={`Yes, research ${site}`}>
-              Yes, this one
-            </Button>
-          </form>
+          <ConfirmButton site={site} name={cleanName(name) || site}>
+            Yes, this one
+          </ConfirmButton>
         </li>
       ))}
     </ul>

@@ -139,6 +139,8 @@ function standIn(s: Scenario, draft: Draft, found: Set<string>, missed: Set<stri
         }),
       };
     }
+    // There is no longer copy of a saved page, so this step finds nothing new.
+    if (call.startsWith("read-rest")) return { fetched: false };
     if (call === "write") {
       const { claims } = JSON.parse(prompt) as { claims: { id: string; text: string }[] };
       const id = claims.find((c) => c.text === s.byPassage.approval.text)?.id;

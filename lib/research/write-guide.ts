@@ -9,11 +9,14 @@ import {
   answerQuestions,
   checkAndNarrow,
   closedClaims,
+  KEEP_FOR_GUIDE,
+  readRest,
   writeDraft,
   type Asker,
   type Findings,
+  type Hooks,
 } from "./stages.ts";
-import type { CheckedClaims, Claim } from "./types.ts";
+import type { CheckedClaims, Claim, Page } from "./types.ts";
 
 export type Outcome =
   | { status: "written"; guide: Guide }
@@ -25,19 +28,23 @@ export type Outcome =
 /** From checked claims to a finished guide, or an honest reason there is none. */
 export async function writeGuide(
   claude: Asker,
-  { provider, pages }: Findings,
+  { provider, pages: given }: Findings,
   checked: CheckedClaims,
   researchedAt: string,
-  save: (name: string, data: unknown) => void = () => {},
+  hooks: Hooks = {},
 ): Promise<Outcome> {
+  const save = async (name: string, data: unknown) => hooks.save?.(name, data);
+  await hooks.stage?.(2);
   console.log("Looking through the saved pages again");
-  const second = await answerQuestions(claude, "look-again", QUESTIONS, checked.kept, pages);
+  const first = await answerQuestions(claude, "look-again", QUESTIONS, checked.kept, given);
+  const { second, pages } = await lookFurther(claude, first, checked.kept, given);
+  if (pages !== given) await save("pages", pages);
   const all: CheckedClaims = { ...checked, kept: [...checked.kept, ...second.claims] };
 
   if (accessClaims(all.kept, pages).length === 0) {
     const closed = await answerQuestions(claude, "look-closed", [CLOSED_QUESTION], all.kept, pages);
     const claims = closedClaims([...all.kept, ...closed.claims], pages);
-    save("look-again", { claims: second.claims, open: second.open, closed: claims });
+    await save("look-again", { claims: second.claims, open: second.open, closed: claims });
     return claims.length > 0
       ? { status: "no_outside_access", claims }
       : {
@@ -46,10 +53,12 @@ export async function writeGuide(
         };
   }
 
+  await hooks.stage?.(3);
   console.log("Writing the guide");
   const draft = await writeDraft(claude, provider, all, pages, second.open);
-  save("draft", draft);
+  await save("draft", draft);
 
+  await hooks.stage?.(4);
   console.log("Checking the guide against its sources");
   const verdicts = await checkAndNarrow(claude, "check-guide", draftStatements(draft, all.kept));
 
@@ -77,7 +86,7 @@ export async function writeGuide(
       skipped = true;
     }
   }
-  save("look-again", { claims: [...second.claims, ...third.claims], open: [...second.open, ...third.open] });
+  await save("look-again", { claims: [...second.claims, ...third.claims], open: [...second.open, ...third.open] });
 
   const cutOff = pages.filter(looksCutOff).map((p) => `"${p.title}"`);
   const notFound =
@@ -120,4 +129,35 @@ export async function writeGuide(
   return structure.success && problems.length === 0
     ? { status: "written", guide: structure.data }
     : { status: "failed", problems, guide };
+}
+
+type Answers = Awaited<ReturnType<typeof answerQuestions>>;
+
+/** If an essential answer is missing and a page was cut off, read the rest of that page. */
+async function lookFurther(
+  claude: Asker,
+  first: Answers,
+  kept: Claim[],
+  pages: Page[],
+): Promise<{ second: Answers; pages: Page[] }> {
+  const essential = first.open.filter((q) => q.affects);
+  const longer = await readRest(claude, first.open, [...kept, ...first.claims], pages);
+  if (longer.length === 0) return { second: first, pages };
+  const all = pages.map((page) => longer.find((l) => l.id === page.id) ?? page);
+  try {
+    console.log("Looking through the rest of the cut-off pages");
+    const more = await answerQuestions(claude, "look-rest", essential, [], longer, KEEP_FOR_GUIDE);
+    const settled = essential.filter((q) => !more.open.includes(q));
+    return {
+      pages: all,
+      second: {
+        claims: [...first.claims, ...more.claims],
+        open: first.open.filter((q) => !settled.includes(q)),
+        answers: new Map([...first.answers, ...more.answers]),
+      },
+    };
+  } catch (error) {
+    if (!(error instanceof BudgetError)) throw error;
+    return { second: first, pages };
+  }
 }

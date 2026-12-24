@@ -1,0 +1,110 @@
+import Anthropic from "@anthropic-ai/sdk";
+import { CAPS } from "../limits.ts";
+import {
+  beginCost,
+  earlierWork,
+  finishRun,
+  freeSlug,
+  saveGuide,
+  savePages,
+  saveWork,
+  setStage,
+  type Run,
+} from "../runs.ts";
+import { Budget, BudgetError, TimeLimitError } from "./budget.ts";
+import { Claude } from "./claude.ts";
+import { checkClaims, research, type Findings, type Reading } from "./stages.ts";
+import type { CheckedClaims, Page, Provider } from "./types.ts";
+import { writeGuide } from "./write-guide.ts";
+
+/** Works through one real run and always ends it, with a guide or an honest reason. */
+export async function runJob(run: Run, minutes = CAPS.runMinutes): Promise<void> {
+  try {
+    // Timed by this server's clock alone. The database's clock can differ by minutes.
+    await work(run, Date.now() + minutes * 60_000);
+  } catch (error) {
+    const problem = reasonFor(error);
+    const status = error instanceof Anthropic.APIError ? ` ${error.status ?? "no response"}` : "";
+    // Never the message: it can repeat page text or an address.
+    console.error(`Run ${run.id} failed: ${problem} (${(error as Error)?.name ?? "Error"}${status})`);
+    // If the database is what failed, the time limit ends the run instead.
+    await finishRun(run.id, "failed", problem).catch(() => {});
+  }
+}
+
+function reasonFor(error: unknown): string {
+  if (error instanceof TimeLimitError) return "time";
+  if (error instanceof BudgetError) return "budget";
+  return error instanceof Anthropic.AnthropicError ? "service" : "other";
+}
+
+async function work(run: Run, deadline: number): Promise<void> {
+  // The whole amount was set aside when the run started, so only its own cap matters here.
+  const claude = new Claude(
+    new Budget({ runLimit: CAPS.runUsd, runSpent: 0, totalLimit: Infinity, totalSpent: 0 }),
+    { begin: (call, worst) => beginCost(run.id, call, worst) },
+    deadline,
+  );
+  const earlier = await earlierWork(run.site, run.id);
+  const readings = [...earlier].flatMap(([name, data]) =>
+    name.startsWith("reading-") ? [data as Reading] : [],
+  );
+  const keep = async (reading: Reading) => {
+    await savePages(run.id, [reading.page]);
+    await saveWork(run.id, `reading-${reading.page.id}`, reading);
+  };
+  for (const reading of readings) await keep(reading);
+
+  const name = run.appName;
+  const provider: Provider = {
+    name,
+    slug: await freeSlug(slugify(name) || slugify(run.site), run.site),
+    website: `https://${run.site}`,
+    domains: [run.site],
+  };
+  const findings =
+    (earlier.get("findings") as Findings | undefined) ??
+    (await research(claude, provider, { reading: keep }, readings));
+  if (findings.pages.length === 0) {
+    await finishRun(run.id, "failed", "unreadable");
+    return;
+  }
+  await savePages(run.id, findings.pages);
+  await saveWork(run.id, "findings", findings);
+
+  await setStage(run.id, 1);
+  const checked =
+    (earlier.get("checked") as CheckedClaims | undefined) ?? (await checkClaims(claude, findings));
+  await saveWork(run.id, "checked", checked);
+
+  const outcome = await writeGuide(claude, findings, checked, new Date().toISOString(), {
+    stage: (stage) => setStage(run.id, stage),
+    save: async (what, data) => {
+      if (what === "pages") await savePages(run.id, data as Page[]);
+    },
+  });
+  switch (outcome.status) {
+    case "written":
+      await saveGuide(run.id, outcome.guide);
+      return;
+    case "no_outside_access": {
+      const urls = new Map(findings.pages.map((p) => [p.id, p.url]));
+      await saveWork(
+        run.id,
+        "closed",
+        outcome.claims.map((c) => ({ text: c.text, quote: c.quote, url: urls.get(c.pageId) })),
+      );
+      await finishRun(run.id, "no_outside_access");
+      return;
+    }
+    case "not_enough_evidence":
+      await finishRun(run.id, "not_enough_evidence");
+      return;
+    case "failed":
+      console.error(`Run ${run.id}: the guide failed ${outcome.problems.length} checks`);
+      await finishRun(run.id, "failed", "checks");
+  }
+}
+
+const slugify = (text: string) =>
+  text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");

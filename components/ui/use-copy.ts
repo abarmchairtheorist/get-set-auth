@@ -17,9 +17,28 @@ export function useCopy() {
       await navigator.clipboard.writeText(text);
       setState("copied");
     } catch {
-      setState("failed");
+      setState(copyTheOldWay(text) ? "copied" : "failed");
     }
   }
 
   return { state, copy };
+}
+
+/** For browsers that block the clipboard, such as pages shown inside another app. */
+function copyTheOldWay(text: string): boolean {
+  const focused = document.activeElement as HTMLElement | null;
+  const box = document.createElement("textarea");
+  box.value = text;
+  box.readOnly = true;
+  box.style.cssText = "position:fixed;top:0;opacity:0";
+  document.body.append(box);
+  box.select();
+  try {
+    return document.execCommand("copy");
+  } catch {
+    return false;
+  } finally {
+    box.remove();
+    focused?.focus();
+  }
 }

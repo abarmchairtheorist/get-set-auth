@@ -5,8 +5,8 @@ OAuth setup, requirements and approval guidance for developers.
 ## Status
 
 The website shows two saved guides, Slack and Shopify, and asks people to confirm an
-app's site before research. Real research runs from the command line only. On the website
-it is a clearly labelled pretend run.
+app's site before research. Research on the website is built and tested with stand-in
+replies, but is switched off on the public site.
 
 - `/` has the search, `/search` finds a guide or confirms a site, and `/guides/slack` and `/guides/shopify` show guides.
 - `guides/` holds the saved guides. They come from documentation. No setup step has been tried yet.
@@ -26,8 +26,12 @@ npm run build
 npm run local
 ```
 
-Open http://localhost:3100. This uses pretend mode and never calls the API. With
-`npm run dev` or `npm start`, research on the website is off unless `RESEARCH_MODE=pretend`.
+Open http://localhost:3100. This uses pretend mode and never calls the API. To try the
+real research steps with made-up replies, also free, use `npm run local -- stand-ins`.
+
+With `npm run dev` or `npm start`, research is off unless `RESEARCH_MODE` is set.
+`live` spends money. It also needs `ANTHROPIC_API_KEY`, `DATABASE_URL` and
+`RESEARCH_BUDGET_USD`. The limits are in `lib/limits.ts`.
 
 ## Database
 
@@ -35,7 +39,7 @@ Open http://localhost:3100. This uses pretend mode and never calls the API. With
 
 1. In Supabase, press **Connect** and copy the **Session pooler** address.
 2. Put it in `.env.local` as `DATABASE_URL=...`, with your database password in place of the placeholder and its brackets.
-3. Run `npm run db:setup`. It creates the tables and checks that saving works.
+3. Run `npm run db:setup`, and again after any change to `db/schema.sql`. It creates the tables and checks that saving works.
 
 `.env.example` lists every setting.
 

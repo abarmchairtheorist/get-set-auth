@@ -61,6 +61,39 @@ create table if not exists app.guides (
   foreign key (run_id, pretend) references app.runs (id, pretend)
 );
 
+-- Added for real runs.
+alter table app.runs add column if not exists stage smallint not null default 0;
+-- A keyed code for the visitor, never their address. Cleared after two days.
+alter table app.runs add column if not exists visitor text;
+-- Set aside when the run starts and freed when it ends.
+alter table app.runs add column if not exists reserved_usd numeric(10, 6) not null default 0;
+
+-- Looking up an app's name costs a little and belongs to no run.
+alter table app.costs alter column run_id drop not null;
+alter table app.costs add column if not exists visitor text;
+
+-- What a run has worked out so far, so a retry does not pay for it again.
+create table if not exists app.work (
+  run_id uuid not null,
+  pretend boolean not null default false check (not pretend),
+  name text not null,
+  data jsonb not null,
+  primary key (run_id, name),
+  foreign key (run_id, pretend) references app.runs (id, pretend)
+);
+
+-- Answers to name lookups, so the same name is paid for once.
+create table if not exists app.names (
+  name text primary key,
+  sites jsonb not null,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists runs_by_visitor on app.runs (visitor, created_at);
+create index if not exists costs_by_run on app.costs (run_id);
+
+alter table app.work enable row level security;
+alter table app.names enable row level security;
 alter table app.runs enable row level security;
 alter table app.pages enable row level security;
 alter table app.costs enable row level security;

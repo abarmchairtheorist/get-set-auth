@@ -98,7 +98,15 @@ async function run(runId: string, from: string, provider?: Provider, source?: st
     findings,
     checked,
     new Date().toISOString(),
-    (name, data) => store.save(name, data),
+    {
+      save: (name, data) => {
+        store.save(name, data);
+        if (name !== "pages") return;
+        // More of a page was read, and the guide may quote the new part.
+        findings = { ...findings, pages: data as Findings["pages"] };
+        store.save("findings", findings);
+      },
+    },
   );
   if (outcome.status === "written") store.save("guide", outcome.guide);
   if (outcome.status === "failed") store.save("rejected-guide", outcome.guide);

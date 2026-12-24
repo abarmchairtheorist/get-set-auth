@@ -22,9 +22,12 @@ export function db(): Sql {
   const sql = postgres(url, {
     // Encrypted, but Supabase's certificate is not checked against its own root.
     ssl: local ? false : "require",
-    max: 5,
+    // The local test database is one engine and mixes up simultaneous connections.
+    max: local ? 1 : 5,
     connect_timeout: 8,
     idle_timeout: 20,
+    // By default the wait grows with every failure, and pages hang during an outage.
+    backoff: () => 0.5,
     // Works with every kind of Supabase connection address.
     prepare: false,
     onnotice: () => {},

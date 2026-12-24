@@ -1,8 +1,14 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import type { z } from "zod";
-import { costOf, type Budget, type Usage } from "./budget.ts";
-import type { RunStore } from "./store.ts";
+import { costOf, TimeLimitError, type Budget, type Usage } from "./budget.ts";
+
+/** Where costs and raw replies go: files for the command line, the database for the site. */
+export type Recorder = {
+  /** Called before a call is sent, with the most it could cost. The result corrects that. */
+  begin(call: string, worstCase: number): Promise<(usd: number) => Promise<void>>;
+  save?(name: string, data: unknown): void;
+};
 
 const MODEL = "claude-sonnet-5-6";
 const REQUEST_TIMEOUT_MS = 4 * 60 * 1000;
@@ -39,12 +45,12 @@ export class Claude {
   };
   private client = new Anthropic({ maxRetries: 0, timeout: REQUEST_TIMEOUT_MS });
   private budget: Budget;
-  private store: RunStore;
+  private recorder: Recorder;
   private deadline: number;
 
-  constructor(budget: Budget, store: RunStore, deadline: number) {
+  constructor(budget: Budget, recorder: Recorder, deadline: number) {
     this.budget = budget;
-    this.store = store;
+    this.recorder = recorder;
     this.deadline = deadline;
   }
 
@@ -94,11 +100,21 @@ export class Claude {
     });
 
     for (let attempt = 1; ; attempt++) {
-      if (Date.now() > this.deadline) throw new Error("Run time limit reached");
       await this.budget.reserve(worstCase, request.keep);
-
+      const timeLeft = this.deadline - Date.now();
+      let settle: (usd: number) => Promise<void>;
       try {
-        const message = await this.client.messages.create({
+        if (timeLeft <= 0) throw new TimeLimitError("Run time limit reached");
+        settle = await this.recorder.begin(name, worstCase);
+      } catch (error) {
+        // Nothing was sent.
+        this.budget.settle(worstCase, 0);
+        throw error;
+      }
+
+      let message: Anthropic.Message;
+      try {
+        message = await this.client.messages.create({
           model: MODEL,
           max_tokens: request.maxTokens,
           system: [
@@ -114,25 +130,28 @@ export class Claude {
             effort: request.effort,
             format: zodOutputFormat(request.schema),
           },
-        });
-        this.record(name, worstCase, message);
-        return message;
+        }, { timeout: Math.min(REQUEST_TIMEOUT_MS, Math.max(1000, timeLeft)) });
       } catch (error) {
         const status = error instanceof Anthropic.APIError ? error.status : undefined;
         // An error response is not billed. With no response we cannot know, so
         // assume the worst case.
         const charged = status === undefined ? worstCase : 0;
         this.budget.settle(worstCase, charged);
-        if (charged > 0) this.store.recordCost(`${name} (no response)`, charged);
+        await settle(charged);
 
+        if (Date.now() >= this.deadline) throw new TimeLimitError("Run time limit reached");
         const retryable = status === 429 || (status !== undefined && status >= 500);
-        if (!retryable || attempt === 3) throw error;
-        await new Promise((resolve) => setTimeout(resolve, attempt * 10_000));
+        const wait = attempt * 10_000;
+        if (!retryable || attempt === 3 || Date.now() + wait > this.deadline) throw error;
+        await new Promise((resolve) => setTimeout(resolve, wait));
+        continue;
       }
+      await settle(this.record(name, worstCase, message));
+      return message;
     }
   }
 
-  private record(name: string, worstCase: number, message: Anthropic.Message) {
+  private record(name: string, worstCase: number, message: Anthropic.Message): number {
     const { usage } = message;
     const call: Usage = {
       inputTokens: usage.input_tokens,
@@ -145,13 +164,13 @@ export class Claude {
     const cost = costOf(call);
 
     this.budget.settle(worstCase, cost);
-    this.store.recordCost(name, cost);
-    this.store.save(`raw/${name}`, message);
+    this.recorder.save?.(`raw/${name}`, message);
     for (const key of Object.keys(call) as (keyof Usage)[]) {
       this.usage[key] += call[key];
     }
     console.log(
       `  ${name}: ${call.inputTokens} in (+${call.cacheWriteTokens} cache write, ${call.cacheReadTokens} cache read), ${call.outputTokens} out, ${call.searches} searches, ${call.pageReads} reads, $${cost.toFixed(4)}`,
     );
+    return cost;
   }
 }

@@ -36,12 +36,16 @@ export function stageEffort(
 }
 
 /** One line for a card. Never a time the provider did not state, unless labelled. */
-export function approvalWaitSummary(guide: Guide): { wait: string; route: string | null } {
+export function approvalWaitSummary(guide: Guide): {
+  wait: string;
+  route: string | null;
+  advice: string | null;
+} {
   const routes = guide.verification.filter((v) => v.audience !== "own_use");
   const reviewed = routes.find((v) => v.required === "yes");
   if (!reviewed) {
     const clear = routes.length > 0 && routes.every((v) => v.required === "no");
-    return { wait: clear ? "No review needed" : "Unknown", route: null };
+    return { wait: clear ? "No review needed" : "Unknown", route: null, advice: null };
   }
   const { wait, communityWait, condition } = reviewed;
   if (wait.status === "estimate") {
@@ -49,13 +53,14 @@ export function approvalWaitSummary(guide: Guide): { wait: string; route: string
       ? wait.stages.map((s, i) => (i === 0 ? s.time : s.time.toLowerCase())).join(", then ")
       : (wait.evidence.note ??
         `${wait.minDays === null ? "Up to" : `${wait.minDays} to`} ${wait.maxDays} days`);
-    return { wait: published, route: condition };
+    return { wait: published, route: condition, advice: null };
   }
   return {
     wait: communityWait
       ? `Unknown. Community estimate: ${communityWait.estimate.toLowerCase()}`
       : "Unknown",
     route: condition,
+    advice: communityWait?.advice?.replace(/\.$/, "") ?? null,
   };
 }
 

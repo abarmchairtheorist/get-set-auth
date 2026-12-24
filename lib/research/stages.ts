@@ -2,7 +2,7 @@ import { z } from "zod";
 import { hasQuote, isOfficialPage, isOnDomain, plainText, quoteContext } from "../evidence.ts";
 import { BudgetError } from "./budget.ts";
 import type { Reply, Request } from "./claude.ts";
-import { findPassages, type Passage, type Question } from "./look-again.ts";
+import { findPassages, looksCutOff, type Passage, type Question } from "./look-again.ts";
 import { findTrustedSite, type TrustedSite } from "./trust.ts";
 import {
   DraftSchema,
@@ -20,6 +20,15 @@ import {
 /** The one thing the stages need, so tests and replays can stand in for the model. */
 export type Asker = {
   ask<T extends z.ZodType>(request: Request<T>): Promise<Reply<z.infer<T>>>;
+};
+
+/** Tells whoever started the research how it is going. All optional. */
+export type Hooks = {
+  /** The step reached, counting from 0. */
+  stage?(stage: number): void | Promise<void>;
+  /** A page was read. */
+  reading?(reading: Reading): void | Promise<void>;
+  save?(name: string, data: unknown): void | Promise<void>;
 };
 
 export const LIMITS = {
@@ -245,14 +254,36 @@ export async function trustSites(
   );
 }
 
-/** Essential official pages first, then one extra search for what is missing. */
-export async function research(claude: Asker, given: Provider): Promise<Findings> {
+/**
+ * Official developer pages to start from when a provider's main site refuses us.
+ * Used only after somebody confirms the site. If these refuse us too, we stop.
+ */
+const START_PAGES: Record<string, string[]> = {
+  "swiggy.com": ["https://mcp.swiggy.com/"],
+};
+
+/**
+ * Essential official pages first, then one extra search for what is missing.
+ * `earlier` holds pages a failed run already read, so they are not paid for again.
+ */
+export async function research(
+  claude: Asker,
+  given: Provider,
+  hooks: Hooks = {},
+  earlier: Reading[] = [],
+): Promise<Findings> {
   let provider = given;
   const trusted: TrustedSite[] = [];
   const readings: Reading[] = [];
   const failedReads: Findings["failedReads"] = [];
   const visited = new Set<string>();
   const key = (url: string) => url.replace(/#.*$/, "").replace(/\/$/, "");
+  let lastId = 0;
+  for (const reading of earlier) {
+    readings.push(reading);
+    visited.add(key(reading.page.url));
+    lastId = Math.max(lastId, Number(reading.page.id.slice(1)) || 0);
+  }
 
   async function readAll(candidates: Candidate[]) {
     const queue = candidates
@@ -261,7 +292,7 @@ export async function research(claude: Asker, given: Provider): Promise<Findings
       .slice(0, LIMITS.pageReads - visited.size)
       .map((url) => {
         visited.add(key(url));
-        return { url, id: `p${visited.size}` };
+        return { url, id: `p${++lastId}` };
       });
 
     const worker = async () => {
@@ -269,7 +300,10 @@ export async function research(claude: Asker, given: Provider): Promise<Findings
         try {
           const reading = await readPage(claude, provider, next.url, next.id);
           if ("error" in reading) failedReads.push(reading);
-          else readings.push(reading);
+          else {
+            readings.push(reading);
+            await hooks.reading?.(reading);
+          }
         } catch (error) {
           // One bad page should not lose the rest. Running out of money should
           // stop reading but still leave a guide to write.
@@ -308,8 +342,10 @@ export async function research(claude: Asker, given: Provider): Promise<Findings
   }
 
   console.log("Searching official documentation");
-  await readAll(
-    await search(claude, provider, {
+  const start = given.domains.flatMap((domain) => START_PAGES[domain] ?? []);
+  await readAll([
+    ...start.map((url) => ({ url, title: url, why: "Official developer pages" })),
+    ...(await search(claude, provider, {
       call: "search-1",
       task: `Choose one official page for each need, in this order:
 1. How an outside developer gets OAuth access, step by step: creating an app in the developer portal, applying for access, or automatic client registration.
@@ -324,8 +360,9 @@ Do not choose general API reference or rate limit pages.`,
       maxPages: FIRST_ROUND.pages,
       officialOnly: true,
       known: [provider.website],
-    }),
-  );
+      alreadyRead: earlier.map((r) => r.page),
+    })),
+  ]);
   await extendTrust("trust-1");
 
   const found = (topic: Topic) =>
@@ -385,6 +422,78 @@ Pick official pages that fill those gaps, then up to 2 developer reports (forums
       .map((claim, i) => ({ ...claim, id: `c${i + 1}` })),
     failedReads,
   };
+}
+
+// ---------------------------------------------------------------- read the rest
+
+const REST = { pages: 2, tokens: 40_000 };
+/** Left for writing and checking the guide after the rest of a page is read. */
+export const KEEP_FOR_GUIDE = 0.25;
+
+/**
+ * Reads more of official pages our copy cut off, for essential questions still
+ * open. Returns only the pages that grew. Stops quietly at the spending limit.
+ */
+export async function readRest(
+  claude: Asker,
+  open: Question[],
+  kept: Claim[],
+  pages: Page[],
+): Promise<Page[]> {
+  const topics = new Set(open.filter((q) => q.affects).map((q) => q.topic));
+  if (topics.size === 0) return [];
+  // The page that already said something about the topic most likely has the rest.
+  const relevance = (page: Page) =>
+    kept.filter((c) => c.pageId === page.id && topics.has(c.topic)).length;
+  const cutOff = pages
+    .filter((page) => page.kind === "official" && looksCutOff(page))
+    .sort((a, b) => relevance(b) - relevance(a))
+    .slice(0, REST.pages);
+
+  const longer: Page[] = [];
+  for (const page of cutOff) {
+    try {
+      const { content } = await claude.ask({
+        call: `read-rest-${page.id}`,
+        system: `You fetch one web page so that its text can be saved. ${UNTRUSTED}
+Fetch the page once, then answer with fetched set to true or false. Do nothing else.`,
+        prompt: `Page: ${page.url}`,
+        schema: z.object({ fetched: z.boolean() }),
+        maxTokens: 1500,
+        effort: "low",
+        inputCeiling: REST.tokens + 4_000,
+        keep: KEEP_FOR_GUIDE,
+        tools: [
+          {
+            type: "web_fetch_20260318",
+            name: "web_fetch",
+            max_uses: 1,
+            max_content_tokens: REST.tokens,
+            allowed_callers: ["direct"],
+          },
+        ],
+      });
+      const result = content.find((block) => block.type === "web_fetch_tool_result");
+      if (result?.content.type !== "web_fetch_result") continue;
+      const { source } = result.content.content;
+      if (source.type !== "text" || source.data.length <= page.text.length) continue;
+      // Quotes we already use must still be on the page.
+      const quotes = kept.filter((c) => c.pageId === page.id).flatMap(quotesOf);
+      const text = quotes.every((quote) => hasQuote(source.data, quote))
+        ? source.data
+        : `${page.text}\n\n${source.data}`;
+      longer.push({
+        ...page,
+        text,
+        retrievedAt: new Date(result.content.retrieved_at ?? Date.now()).toISOString(),
+      });
+    } catch (error) {
+      if (!(error instanceof BudgetError)) throw error;
+      console.log(`  Did not read the rest of ${page.url}: ${error.message}`);
+      break;
+    }
+  }
+  return longer;
 }
 
 // ---------------------------------------------------------------- check
@@ -578,6 +687,7 @@ export async function answerQuestions(
   questions: Question[],
   kept: Claim[],
   pages: Page[],
+  keep?: number,
 ): Promise<{ claims: Claim[]; open: Question[]; answers: Map<string, Claim[]> }> {
   const passages = new Map<string, Passage>();
   const idOf = new Map<string, string>();
@@ -624,6 +734,7 @@ Leave unused fields empty, or null for passageId.`,
       1,
     ),
     schema: AnswersSchema,
+    keep,
     maxTokens: 4000,
     effort: "low",
     inputCeiling: 28_000,

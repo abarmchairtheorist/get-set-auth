@@ -27,6 +27,7 @@ export function costOf(usage: Usage): number {
 }
 
 export class BudgetError extends Error {}
+export class TimeLimitError extends Error {}
 
 /**
  * Every call reserves its worst-case cost before it is sent. A call that could

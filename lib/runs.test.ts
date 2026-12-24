@@ -10,17 +10,18 @@ import { checkPublicAccess } from "./db-access.ts";
 import { closeDb, db, describeDbError } from "./db.ts";
 import { guides } from "./guides.ts";
 import {
+  beginCost,
   createPretendRun,
   findPages,
   findRun,
   findSavedGuide,
   finishRun,
-  recordCost,
   savedGuides,
   saveGuide,
   savePages,
   spentOn,
-  startOrJoinRun,
+  startRun,
+  type Run,
 } from "./runs.ts";
 
 // Runs against a real Postgres engine started for this file, never Supabase.
@@ -41,6 +42,16 @@ after(async () => {
   await stop();
   rmSync(folder, { recursive: true, force: true });
 });
+
+/** Starts a run with no limit in the way. Limits are tested in research/job.test.ts. */
+async function startOrJoinRun(name: string, site: string): Promise<{ run: Run; joined: boolean }> {
+  const started = await startRun(name, site, `visitor-${Math.random()}`, 1000);
+  assert.ok(started.kind !== "limit");
+  return { run: started.run, joined: started.kind === "joined" };
+}
+async function recordCost(id: string, call: string, usd: number) {
+  await (await beginCost(id, call, usd * 2))(usd);
+}
 
 const guide = (slug: string) => ({ ...guides[0], slug, appName: `App ${slug}` });
 const page = {
@@ -127,7 +138,7 @@ test("the public roles are kept out, and the check notices when they are not", a
   await db().unsafe(readFileSync("db/schema.sql", "utf8")).simple();
   const closed = await checkPublicAccess();
   assert.deepEqual(closed.problems, []);
-  assert.equal(closed.tables.length, 4);
+  assert.equal(closed.tables.length, 6);
 
   await db().unsafe("alter table app.guides disable row level security").simple();
   assert.match((await checkPublicAccess()).problems.join(), /app\.guides: row level security is off/);

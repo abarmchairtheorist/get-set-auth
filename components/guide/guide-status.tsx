@@ -4,7 +4,7 @@ import type { CommunityWait, Guide, Source } from "@/types/guide";
 import { Quotes } from "./evidence-details";
 
 const labels = {
-  ready: { name: "Ready", color: "text-success" },
+  ready: { name: "Guide ready", color: "text-success" },
   partial: { name: "Partial", color: "text-warning" },
   not_enough_evidence: { name: "Not enough evidence", color: "text-warning" },
 };

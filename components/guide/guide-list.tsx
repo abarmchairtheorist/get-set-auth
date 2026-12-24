@@ -10,7 +10,7 @@ export function GuideCards({ guides }: { guides: Guide[] }) {
     <ul className="grid gap-4 sm:grid-cols-2">
       {guides.map((guide) => {
         const testApp = stageEffort(guide.steps, "test_app");
-        const { wait, route } = approvalWaitSummary(guide);
+        const { wait, route, advice } = approvalWaitSummary(guide);
         return (
           <li key={guide.slug}>
             <Link href={`/guides/${guide.slug}`} className={card}>
@@ -26,6 +26,7 @@ export function GuideCards({ guides }: { guides: Guide[] }) {
               </span>
               <span className="mt-2 block text-sm text-muted">Approval wait</span>
               <span className="block">{wait}</span>
+              {advice && <span className="block">{advice} (our advice)</span>}
               {route && <span className="block text-sm text-muted">For: {route}</span>}
             </Link>
           </li>

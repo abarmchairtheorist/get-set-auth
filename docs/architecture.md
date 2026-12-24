@@ -87,9 +87,27 @@ Research never starts from a search. It starts when someone presses "Yes, this o
 - **Our server opens the site** and shows its name, address and description (`lib/site.ts`). This is a plain request and costs nothing. If the site refuses, we say so, and the person can still confirm.
 - **The address comes from a stranger,** so only public https sites are opened. Private network addresses, ports and logins are refused, every redirect is checked again, and time and size are limited.
 - **A run is tied to the confirmed site** and its subdomains. Shared endings such as `gov.in` or `github.io` can't be confirmed. If a site opens one of its own subdomains, the whole site is kept.
-- **`RESEARCH_MODE`** is off unless set. `pretend` uses sample name suggestions and pretend runs. A pretend run reads nothing, shows no sources and never makes a guide, and every screen says so. Live research will be a third setting.
+- **Only choices we offered can start a run.** The confirm button carries a signed code for its site and name, so nobody can send one company's name with another company's site.
+- **`RESEARCH_MODE`** is off unless set. `pretend` uses sample names and pretend runs. A pretend run reads nothing, shows no sources and never makes a guide, and every screen says so. `live` does real research, and stays off unless a key, a database and `RESEARCH_BUDGET_USD` are also set.
 
-Before live research is switched on: visitor limits must also cover searches, because each one opens a site and a name will cost a model call. While research is off, "Try it live" needs different wording on the public site.
+## Website limits
+
+All in `lib/limits.ts`, and all checked on the server.
+
+| Limit | Value |
+|---|---|
+| One run | $0.75 and 6 minutes |
+| The whole website, ever | `RESEARCH_BUDGET_USD`, never above $5.00. Nothing can be spent if it is missing |
+| New runs per visitor | 2 in 24 hours. Failed runs and retries count. Joining a run does not |
+| Name lookups per visitor | 10 in 24 hours. A repeated name is free for 30 days |
+| Runs at a time per app | 1. Others join it |
+
+- **Money is set aside before it is spent.** A run holds its full $0.75 from the start and frees what is left when it ends. Runs take turns to start, so two can't both take the last of the budget.
+- **Each call is recorded before it is sent,** at the most it could cost, then corrected. If the server stops halfway, the higher amount stays.
+- **A name lookup costs at most $0.024** and counts towards the total.
+- **A visitor is a keyed code made from their network address.** The address is never saved, and the code is removed after two days. People on one network share a count.
+- **At a limit** saved guides keep working and the page says which limit was reached.
+- The $2.35 limit in `scripts/research.ts` is separate. It covers command-line runs only.
 
 ## Database
 
@@ -101,7 +119,7 @@ Tables are in `db/schema.sql`: runs, the pages they read, their costs, and guide
 - **A guide and the end of its run are saved together, or not at all.** A result that arrives after a run has ended is ignored.
 - **`npm run local`** uses a real Postgres engine inside Node (PGlite), kept in `.data/`. The tests use the same engine. It is not Supabase, so `npm run db:setup` checks the real one.
 - **The connection to Supabase is encrypted, but its certificate is not checked** against Supabase's own root. Acceptable for this project.
-- Only pretend runs use the website's database today. The research pipeline still saves to files until background runs are built.
+- **The local database takes one request at a time.** Simultaneous starts were checked on Supabase with temporary rows instead.
 
 ## Deployment
 
@@ -119,14 +137,14 @@ One Railway service in Amsterdam (`europe-west4-drams3a`), near the database in 
 |---|---|
 | Not enough evidence | No official source shows how an outside developer gets OAuth access |
 | Partial | A prerequisite or essential step is missing or not confirmed, or we don't know whether approval is needed |
-| Ready | How to get access, prerequisites and whether approval is needed all have sources |
+| Guide ready | How to get access, prerequisites and whether approval is needed all have sources |
 
 - **It judges the route where other people connect.** Each approval route has an `audience`. Routes marked `own_use` are ignored. A route with no audience is judged.
 - **Supported means Official, or Inferred with a quote.** Community posts alone don't count.
 - **Gaps in `checkRecord.unverified` lower the status only if marked `affects`.** Marking one is a judgement made by a person.
 - **Missing times, fees, listing details and blockers don't change the status.** They are shown as Unknown.
 - **Approval needed but no official time:** a warning shows at the top of the guide. A community estimate appears only with dated, linked, first-hand reports. Provider staff posts on a forum are shown but not counted. Any planning advice is labelled as ours.
-- **Ready means supported by sources, not tested by us.** The page says so beside the label.
+- **"Guide ready" means supported by sources, not tested by us.** The page says so beside the label.
 
 ## Real setup attempt
 
@@ -139,27 +157,21 @@ Questions to answer during the attempt:
 - **Does using a Slack app only in our own workspace need any approval?** The pages we read do not say, so the guide says Unknown. Record whether Slack reviews anything, and whether a workspace admin must approve the install.
 - **What is in the public distribution checklist?** Slack's docs mention it but don't list it. Record each item and add it to the guide as "Tested by us".
 
-## Research jobs (Phase 4)
+## Research jobs
 
-Jobs run inside the app process. The guide record in Supabase holds their state.
+`lib/research/job.ts` runs inside the app process, after the visitor has been sent to the run's page.
 
-Required:
+- **Status and stage** come from the database and the page asks every 3 seconds. It shows the current stage and the pages read so far, never a percentage.
+- **Time limit:** a run past its limit is shown as failed. This also covers runs lost in a restart, so a restart shows as failed after at most 6.5 minutes. There are no heartbeat checks.
+- **Retry** starts a new run. Within a day it reuses the pages already read, and the checked claims if it got that far.
+- **A run that found no guide to write is kept for 30 days.** Asking again shows it instead of paying again.
+- **A late result can't replace a run that has ended.**
+- **Cut-off pages.** We read 8,000 tokens of a page. If an essential answer is missing and an official page was cut off, up to 2 of those pages are read again to 40,000 tokens, leaving $0.25 to write and check the guide.
+- **If a site refuses us,** we start from the provider's official developer pages in `START_PAGES`. If those refuse too, we stop.
 
-- **Status and stage**, polled by the page. It shows the current stage and the sources retrieved, never a percentage.
-- **Time limit:** a job past its limit is shown as failed. This also covers jobs lost in a restart.
-- **Simple retry** of a failed job.
-- **Restart:** a Railway restart or redeploy interrupts running jobs. The expected behaviour is a visible failure and a successful retry, not uninterrupted execution.
+**Tested with stand-ins only.** `scripts/stand-in-api.ts` pretends to be Claude's API on this computer. The tests and `npm run local -- stand-ins` use it with the real SDK, database and pages. It shows our code works, not how well the model researches.
 
-No heartbeat checks: the time limit catches dead runs.
-
-Optional, only if time allows:
-
-- **Attempt isolation**, so an older job cannot overwrite a newer one.
-
-### Open issues for Phase 4
-
-- **False unknowns.** The second look and the Inferred rule address both known causes. How well the model uses them is only known after a paid run.
-- **Pages cut off at 8,000 tokens.** Long pages lose their end, which hid some answers in the first runs. The run now names those pages. Reading the rest is planned before the Zoho run.
+Still unknown until a paid run: how well the second look, the Inferred rule and the longer page reads work with the real model.
 
 ## Phases
 
@@ -170,13 +182,13 @@ Optional, only if time allows:
    1. Research rules, without PDF support (done)
    2. Home page and site confirmation (done)
    3. Database (done, on Supabase)
-   4. Deploy with saved guides only and live research switched off
-   5. Background runs and real progress
+   4. Deploy with saved guides only and live research switched off (done)
+   5. Background runs and real progress (built, tested with stand-ins)
       - Real name suggestions use credit. They go through the same cost record as research, so they count towards the spending limits.
       - If a confirmed site refuses our request, start from the provider's official developer pages. For Swiggy that is `mcp.swiggy.com`, and only after the user confirms the site. Never bypass a block.
-   6. Limits, then live research switched on
+   6. Limits (built, tested with stand-ins), then live research switched on
       - The per-visitor and total limits cover name suggestions as well as research runs.
-   7. Read the rest of a cut-off page when an essential item is missing, within the run's spending cap. Tested for free
+   7. Read the rest of a cut-off page when an essential item is missing, within the run's spending cap (built, tested with stand-ins)
    8. Paid test: Zoho. Ask first, because it needs the $2.35 project limit raised
    9. Real Slack setup attempt
    10. Paid test: Swiggy
@@ -187,9 +199,10 @@ There is no contextual assistant and no step completion tracking.
 
 ## Guide header
 
-The header shows the main blocker, a short summary of what the agent does and
-what the developer does, and a "Copy link" action. Effort, difficulty, approval and
-research date are in the Overview section below it.
+The header shows, in this order: first step with the developer portal, time to a
+working test app, approval and wait, main blocker, what the agent does, what the
+developer does. It also has "Copy link". Overview holds the summary, launch time,
+difficulty, OAuth docs and research date, and does not repeat the header.
 
 ## Composio's OAuth directory
 

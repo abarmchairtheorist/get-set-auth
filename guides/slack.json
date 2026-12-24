@@ -5,7 +5,7 @@
   "website": "https://slack.com",
   "developerPortal": "https://api.slack.com/apps",
   "oauthDocs": "https://docs.slack.dev/authentication/installing-with-oauth/",
-  "summary": "You can create a Slack app and install it in your own workspace right away. Installing it in other workspaces requires an OAuth 2.0 flow with HTTPS and public distribution turned on. Commercial apps should be listed in the Slack Marketplace, which requires review and at least 10 active workspaces before you can submit.",
+  "summary": "You can create a Slack app and install it in your own workspace, but we found no official answer on whether using it only there needs Slack review. Installing it in other workspaces requires an OAuth 2.0 flow with HTTPS and public distribution turned on. Commercial apps should be listed in the Slack Marketplace, which requires review and at least 10 active workspaces before you can submit.",
   "mainBlockerId": "10-active-workspaces-needed-before-submission",
   "responsibilitySummary": {
     "agent": "Drafts the manifest, builds and checks the OAuth flow, and prepares scope explanations, test instructions and a demo script.",
