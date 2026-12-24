@@ -43,14 +43,19 @@ export function GuideStepItem({ step, number, guide, failure }: Props) {
         </div>
       ))}
       <dl className="mt-3 mb-2 grid gap-x-5 gap-y-3 text-sm/[19px] sm:grid-cols-2">
-        <div>
-          <dt className="font-medium text-accent">Agent can</dt>
-          <dd>{responsibility.agent ?? "Nothing in this step."}</dd>
-        </div>
-        <div>
-          <dt className="font-medium text-accent">You must</dt>
-          <dd>{responsibility.developer ?? "Nothing in this step."}</dd>
-        </div>
+        {[
+          ["Your AI assistant can", responsibility.agent],
+          ["You must", responsibility.developer],
+        ].map(
+          // A side with nothing specific to say is left out.
+          ([term, text]) =>
+            text && (
+              <div key={term}>
+                <dt className="font-medium text-accent">{term}</dt>
+                <dd>{text}</dd>
+              </div>
+            ),
+        )}
       </dl>
       {step.testingStatus.status !== "documentation_only" && (
         <Fold inner title="Test notes" count={noteCount(step)}>

@@ -17,7 +17,7 @@ The detail behind the [README](../README.md): what was tested, what was correcte
 | Installing the project | A fresh copy on the same computer, with no keys | Installed, built and opened |
 | Provider approval | Never requested | Unknown |
 
-About 14 of the 18 minutes in the Slack test were spent waiting on steps that needed a person. Some of that was the agent's mistake: twice it left the wrong tab in front.
+About 14 of the 18 minutes in the Slack test were spent waiting on steps that needed a person. Some of that was Claude's mistake: twice it left the wrong tab in front. The exact time was 17 min 45 s, from sign-in to reading the launch checklist. The OAuth test script was written before the clock started, so it is not included.
 
 Our test app asking for permission in Slack:
 
@@ -52,7 +52,7 @@ A form with one app to create, one client secret, one approval answer and one wa
 
 ## Corrections
 
-This list covers the corrections to facts, in short form. Wording-only changes made on 25 December are not repeated here. Each guide page shows every change, with the full before and after wording.
+This list covers every correction logged in the guides that changed a fact or an instruction, in short form. Wording-only edits are left out: 6 for Slack, 5 for Shopify, 4 for Zoho and 5 for Swiggy. Each guide page shows every change, with the full before and after wording.
 
 ### Slack (18)
 
@@ -75,7 +75,7 @@ This list covers the corrections to facts, in short form. Wording-only changes m
 17. The place to find the client secret was missing.
 18. The HTTPS rule for other request addresses left out that it applies only when other workspaces can install the app.
 
-### Shopify (7)
+### Shopify (8)
 
 1. Whether custom distribution needs approval was unknown. Shopify does not require it, but some data and permissions still need approval.
 2. The authorization and token addresses were missing.
@@ -84,6 +84,7 @@ This list covers the corrections to facts, in short form. Wording-only changes m
 5. The rule on expiring tokens was too narrow. It covers all apps created on or after 1 December 2026.
 6. Shopify's limits on submitting new apps were missing.
 7. The community estimate did not say that its reports mix first reviews with final approvals.
+8. What an AI assistant can do was generic in two steps. The testing step now uses Shopify's own checks, and the distribution step no longer lists anything.
 
 ### Zoho (15)
 
@@ -103,7 +104,7 @@ This list covers the corrections to facts, in short form. Wording-only changes m
 14. The summary now names the products its review times apply to.
 15. Internal wording such as "the claims do not say" was replaced.
 
-### Swiggy (17)
+### Swiggy (18)
 
 1. Form addresses were removed because the quotes did not show them. They were later added back as links from Swiggy's own page.
 2. A repository name was removed because the quote did not show it.
@@ -121,7 +122,8 @@ This list covers the corrections to facts, in short form. Wording-only changes m
 14. What enterprises must prepare was incomplete.
 15. Open questions now say what Swiggy does publish and what is still missing.
 16. Composio's directory was searched for the address. It is now searched for "Swiggy", and there is still no entry.
-17. The approval time for individual developers was shown as not published. Abhinav found that Swiggy's FAQ says "The whole process typically takes a couple of weeks." It does not say which applicants that covers.
+17. The approval time for individual developers was shown as not published. Swiggy's FAQ says "The whole process typically takes a couple of weeks." It does not say who that covers. Found in AI-assisted review.
+18. The staging step only said to coordinate with Swiggy. It now says which address to email, and why.
 
 ### The product itself
 
@@ -135,7 +137,7 @@ This list covers the corrections to facts, in short form. Wording-only changes m
 - **Found in AI-assisted review:** corrections found by Claude after a run. They carry that label on the page.
 - **Checked by Abhinav:** five claims, where Abhinav opened the source personally. Two are about Slack, one about Shopify, and two about Zoho, one of which is its Composio entry.
 
-Everything else was checked by code and by Claude, not by a person.
+Everything else was checked by code and by Claude, not by a person. Nobody has confirmed reading a whole guide yet, so all four say so at the top.
 
 ## How Swiggy got its name
 

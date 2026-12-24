@@ -150,6 +150,8 @@ const quotes = z.array(z.object({ sourceId: slug, quote: text })).min(1);
 /** Developers' own waits, never the provider's word. Each one needs a dated, quoted post. */
 export const CommunityWaitSchema = z.object({
   estimate: text,
+  /** One sentence for the top of the guide. */
+  short: text.optional(),
   /** Which reports were counted and what they leave out. */
   note: text,
   /** First-hand reports only, one per person. */
@@ -180,6 +182,8 @@ export const VerificationCaseSchema = z.object({
   audience: z.enum(["others", "own_use"]).optional(),
   /** Who this route is for, such as "individual developers". Short values use it. */
   group: text.optional(),
+  /** A shorter name for cards and tables, where the full one doesn't fit. */
+  shortGroup: text.optional(),
   required: z.enum(["yes", "no", "unknown"]),
   /** Says what is required and by whom, such as "Slack review required". */
   answer: text.optional(),
@@ -287,16 +291,16 @@ const GuideShape = z.object({
   researchedAt: z.iso.datetime(),
   /** Set when a live run made the guide and it was then corrected in AI-assisted review. */
   reviewedAt: z.iso.datetime().optional(),
-  /** Written by a run on the website, not by us at the command line. Set when it is saved. */
-  liveRun: z.literal(true).optional(),
-  /** The day a person finished reviewing the whole guide. Added by hand only, never by research or by Claude. */
+  /** The day Abhinav confirmed reading the whole guide. Added by hand only, never by research or by Claude. */
   personReviewedAt: z.iso.date().optional(),
   /** When and where we tried the steps. Each step's `testingStatus` says what happened. */
   setupTest: z
     .object({
       testedAt: z.iso.datetime(),
       conditions: text,
-      /** How long it took us. Shown beside our estimate, never instead of it. */
+      /** How long it took us, rounded. Shown beside our estimate, never instead of it. */
+      minutes: z.number().positive().optional(),
+      /** The exact time and what it covered. */
       time: text,
       note: text.optional(),
     })

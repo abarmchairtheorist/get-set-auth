@@ -92,7 +92,7 @@ const GUIDE_HAS = [
   "Your first step",
   "Time to a test app",
   "Approval and how long it may take",
-  "What an agent can do, and where you take over",
+  "What your AI assistant can do, and what you need to do yourself",
 ];
 
 const PROBLEMS: Record<string, string> = {

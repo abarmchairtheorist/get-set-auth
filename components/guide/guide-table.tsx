@@ -134,7 +134,7 @@ function Table({ rows }: { rows: GuideRow[] }) {
                 <Blocker row={r} />
               </td>
               <td>{r.tested}</td>
-              <td>{r.researched}</td>
+              <td className="xl:whitespace-nowrap">{r.researched}</td>
             </tr>
           ))}
         </tbody>

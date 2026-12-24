@@ -1,10 +1,6 @@
-# Architecture decisions
+# Architecture
 
-The original briefs are `product-brief.md` and `design-brief.md`. This file records the
-technical decisions and the changes agreed since, and wins where they conflict.
-
-The guide structure, the evidence checks, the command-line research pipeline and
-the home, search, site confirmation and guide pages exist today. Everything else here is a plan.
+How the project works today, and why. Live research is built, and switched off on the public site.
 
 ## Validation is two separate checks
 
@@ -15,13 +11,13 @@ the home, search, site confirmation and guide pages exist today. Everything else
 
 Evidence has three parts:
 
-1. **Provenance** (built): cited sources exist, and official ones are on a recognised provider domain. Our code supplies the recognised domains. A guide cannot declare its own.
-2. **Quote** (built): the quote appears in the text of the page it cites.
-3. **Support** (built): the quote supports the claim. This is judged by a separate model call, so sample guides also get an AI-assisted review. "Checked by Abhinav" is used only for claims Abhinav has personally opened and confirmed. There are five, each with a `checkedByAbhinav` date, and a test lists them.
+1. **Provenance**: cited sources exist, and official ones are on a recognised provider domain. Our code supplies the recognised domains. A guide cannot declare its own.
+2. **Quote**: the quote appears in the text of the page it cites.
+3. **Support**: the quote supports the claim. This is judged by a separate model call, so the guides in the repo also get an AI-assisted review. "Checked by Abhinav" is used only for claims Abhinav has personally opened and confirmed. There are five, each with a `checkedByAbhinav` date, and a test lists them.
 
 ## Research pipeline
 
-Run from the command line with `npm run research`. Code is in `lib/research/`.
+It runs from the website after a site is confirmed, or from the command line with `npm run research`. Code is in `lib/research/`.
 
 1. **Search and read.** Essential official pages first, then one extra search for whatever essential is still missing.
 2. **Trust other sites** the provider links to (rules below).
@@ -56,21 +52,21 @@ Decisions:
 - **Everything is saved** in `research-runs/`, which is not committed because it holds copies of provider pages. `resume` redoes the later stages from saved pages.
 - **`npm run replay`** runs the saved Slack and Shopify pages through the current rules for free. The model's newer replies are written by hand, so it tests our code, not the model.
 - **Official domains are typed in by us** on the command line. On the website, the confirmed site takes their place.
-- **PDFs are skipped** until PDF support is built.
+- **PDFs are skipped.**
 
 ## What every guide includes
 
 - **Something ready to use**, where official documentation confirms the provider supports it, such as a pre-filled app form link or an app manifest. Otherwise the guide says support was not confirmed.
 - **Who acts**, recorded only in each step's `responsibility`.
 - **What was tested**, recorded in each step's `testingStatus`, with who did it and why a person was needed. `setupTest` holds the date and conditions. A result from our test is labelled "Tested by us" and never replaces the provider's answer.
-- **A checked, corrected and unverified record** (`checkRecord`). It will appear in the app and the README. Only its data structure exists.
+- **A checked, corrected and unverified record** (`checkRecord`). The guide page lists the corrections and what is still unknown.
 
 ## Pages and saved guides
 
 - `/` has the search box, 4 guide cards and apps to try. `/search` shows the same apps to try before anyone searches. `/guides` is a table of all checked guides, with a filter. `/search` is "Research an app": `?q=` opens a guide when the name clearly matches one, and otherwise asks which site is meant. `/guides/<slug>` shows a guide. `/runs/<id>` shows a run.
-- **An app is listed under "Try it live" only as "Not researched yet".** No other planned app is named until it has a guide. An app with a guide, checked or not, is left out.
-- **Guides are JSON files in `guides/`**, copied from `research-runs/`. `lib/guides.ts` checks their structure, so a malformed file fails the build. Guides made on the website are saved in the database and found by search, but join the home page and the Guides table only after a person checks them. A guide there can still be Partial, and its card says so. A live run's guide that was corrected in AI-assisted review has `reviewedAt`, which adds a note at the top with a link to its list of corrections.
-- **A guide from a live run says "Generated automatically. Not reviewed by a person yet." at the top.** `liveRun` is set when the guide is saved. Only `personReviewedAt` removes the notice. A person reviews the whole guide first, and the date is then added by hand. AI-assisted review does not remove it.
+- **An app is listed under "Try it live" only as "Not researched yet".** An app with a guide, checked or not, is left out.
+- **Guides are JSON files in `guides/`**, copied from `research-runs/`. `lib/guides.ts` checks their structure, so a malformed file fails the build. Guides made on the website are saved in the database and found by search, but join the home page and the Guides table only when we add them to the repo. A guide there can still be Partial, and its card says so. A live run's guide that was corrected in AI-assisted review has `reviewedAt`, which adds a note at the top with a link to its list of corrections.
+- **Every guide says "Generated with AI. Not read in full by a person yet." at the top,** however it was made. Only `personReviewedAt` removes the notice. It is added by hand after Abhinav confirms reading that whole guide. AI-assisted review, "Tested by us" and "Checked by Abhinav" do not remove it, because they cover less than the whole guide.
 - **Waiting times are shown in the provider's own stages and units.** The total in days is our arithmetic and is never shown. `stages` is filled in by hand for Slack. A guide without it shows the published times from the wait's note.
 - **Approval is answered by route**, and each answer names who decides ("Slack review not required"). A route can carry a warning and its own sourced facts. These fields are filled in by hand for Slack.
 - **"Do you need your own OAuth app?"** is answered for connecting directly and through Composio (`ownApp`). Composio's docs count as official only for what Composio offers, never for a provider's rules. Filled in by hand. A guide without it says Unknown. If Composio has a managed app, the section also says that existing users must reconnect if you switch to your own app later.
@@ -126,7 +122,7 @@ Tables are in `db/schema.sql`: runs, the pages they read, their costs, and guide
 
 One Railway service in Amsterdam (`europe-west4-drams3a`), near the database in Ireland (`eu-west-1`). Region and health check are set in Railway's dashboard, because its config file format stops working on 1 January 2027.
 
-- **Only `DATABASE_URL` is set on Railway.** The Anthropic key is added only when live research is switched on.
+- **Only `DATABASE_URL` is set on Railway.** There is no Anthropic key there, because live research is off.
 - **Pretend mode cannot run there.** It must be asked for, and it stays off on any server where Railway's own settings are present. Starting a run and opening a run page are both refused by the server.
 - **The health check uses the home page,** which does not need the database, so a database outage does not take the site down. Search waits at most 3 seconds for the database, then shows the guides in the repo.
 
@@ -138,7 +134,7 @@ One Railway service in Amsterdam (`europe-west4-drams3a`), near the database in 
 |---|---|
 | Not enough evidence | No official source shows how an outside developer gets OAuth access |
 | Partial | A prerequisite or essential step is missing or not confirmed, or we don't know whether approval is needed |
-| Guide ready | How to get access, prerequisites and whether approval is needed all have sources |
+| Guide ready | How to get access, prerequisites and whether approval is needed all have sources. This covers apps that other people will connect to, not apps only you use |
 
 - **It judges the route where other people connect.** Each approval route has an `audience`. Routes marked `own_use` are ignored. A route with no audience is judged.
 - **Supported means Official, or Inferred with a quote.** Community posts alone don't count.
@@ -147,15 +143,9 @@ One Railway service in Amsterdam (`europe-west4-drams3a`), near the database in 
 - **Approval needed but no official time:** a warning shows at the top of the guide. A community estimate appears only with dated, linked, first-hand reports. Provider staff posts on a forum are shown but not counted. Any planning advice is labelled as ours.
 - **"Guide ready" means supported by sources, not tested by us.** The page says so beside the label.
 
-## Real setup attempt
+## Slack setup test
 
-At least one real provider registration is required, from either Composio's
-managed or bring-your-own list. Slack is first. Registering our own Slack app is
-a different path from using Composio's managed Slack app, and the guide must say so.
-
-Done on 24 December 2026 in one new, free workspace. Steps 1 to 4 worked in about 18 minutes. The results are in `guides/slack.json`.
-
-What we asked, and what we found:
+We registered our own Slack app on 24 December 2026 in one new, free workspace. This is a different path from using Composio's managed Slack app, and the guide says so. Steps 1 to 4 worked in about 18 minutes. The results are in `guides/slack.json`.
 
 - **Does using a Slack app only in our own workspace need any approval?** Slack did not ask for a review. Its pages still do not say, so the guide's answer stays Unknown with our result beside it. We own the workspace, so admin approval was not tested.
 - **What is in the public distribution checklist?** Four items, listed in the guide's step 5. We read them and activated nothing.
@@ -176,34 +166,7 @@ What we asked, and what we found:
 - **Cut-off pages.** We read 8,000 tokens of a page. If an essential answer is missing and an official page was cut off, up to 2 of those pages are read again to 40,000 tokens, leaving $0.25 to write and check the guide.
 - **Every app starts the same way,** from the site the visitor confirmed. There are no addresses for particular apps. If a site refuses us, we never work around it.
 
-**Tested with stand-ins only.** `scripts/stand-in-api.ts` pretends to be Claude's API on this computer. The tests and `npm run local -- stand-ins` use it with the real SDK, database and pages. It shows our code works, not how well the model researches.
-
-Still unknown until a paid run: how well the second look, the Inferred rule and the longer page reads work with the real model.
-
-## Phases
-
-1. Foundation
-2. Research test from the command line
-3. Home and guide pages
-4. Live research, in this order. Ask before pushing, deploying or any paid run.
-   1. Research rules, without PDF support (done)
-   2. Home page and site confirmation (done)
-   3. Database (done, on Supabase)
-   4. Deploy with saved guides only and live research switched off (done)
-   5. Background runs and real progress (built, tested with stand-ins)
-      - Real name suggestions use credit. They go through the same cost record as research, so they count towards the spending limits.
-      - A starting address for Swiggy was removed before its paid test, so the test shows what the normal flow finds. Never bypass a block.
-   6. Limits (built, tested with stand-ins), then live research switched on
-      - The per-visitor and total limits cover name suggestions as well as research runs.
-   7. Read the rest of a cut-off page when an essential item is missing, within the run's spending cap (built, tested with stand-ins)
-   8. Paid test: Zoho (done, $0.59, on the local site). Partial, corrected in AI-assisted review and added to `guides/`
-   9. Real Slack setup attempt (done)
-   10. Paid test: Swiggy (done, $0.66, on the local site). Partial, corrected in AI-assisted review and added to `guides/`
-      - Abhinav entered `mcp.swiggy.com` instead of the name, because Swiggy's main site refuses our tool
-   11. PDF support, then the DigiLocker paid test, only if time and credit allow
-5. README, mobile checks and submission
-
-There is no contextual assistant. Step completion is kept only in the browser.
+**Stand-ins.** `scripts/stand-in-api.ts` pretends to be Claude's API on this computer. The tests and `npm run local -- stand-ins` use it with the real SDK, database and pages. It shows our code works, not how well the model researches. The Zoho and Swiggy guides came from paid runs on the local site.
 
 ## Guide page
 
@@ -214,16 +177,16 @@ no time, and "Unknown" when we do not know the answer. For a wide launch range, 
 names the step behind more than half of it.
 
 Below it: your own app, prerequisites, setup steps, approval, then details and sources. The steps start
-with what an agent can do and where the developer takes over, where "agent" means the developer's own
-AI assistant. Only the
-first step starts open. Quotes, test notes, blockers, scopes, unknowns, corrections and sources are
+with what the reader's AI assistant can do and what they need to do themselves. A step leaves out a side
+that has nothing specific to say. Only the first step starts open. Quotes, test notes, blockers, scopes, unknowns, corrections and sources are
 folded, each with a count. Warnings are never inside a fold. `open-linked.tsx` opens whatever hides
 the part of the page an address points to.
 
 Cards on the home page use `shortWait()`. It names the route or says how many routes have no time,
-so a short value never passes for a general answer. If another group's published time is longer, it says that too.
+so a short value never passes for a general answer. If another group's published time is longer, it gives that too. Cards use a group's `shortGroup` name if it has one.
 
-If the provider doesn't say who a time is for, the wait's `covers` says so beside it.
+If the provider doesn't say who a time is for, the wait's `covers` says so beside it and at the top of the guide.
+When we timed our own test, `setupTest.minutes` shows it beside our estimate.
 
 ## Wording
 
@@ -244,7 +207,7 @@ the test, never on a public site.
 
 ## What stays in the browser
 
-The theme follows the device until someone uses the switch. Their choice and the steps they mark completed are kept in `localStorage`, never sent to us. A run's time so far comes from the database clock, so a refresh or a slow computer clock cannot reset it. Fonts are downloaded at build time and served from our own site.
+There are no accounts. The theme follows the device until someone uses the switch. Their choice and the steps they mark completed are kept in `localStorage`, never sent to us. A run's time so far comes from the database clock, so a refresh or a slow computer clock cannot reset it. Fonts are downloaded at build time and served from our own site.
 
 ## Several products
 
@@ -266,5 +229,3 @@ Of the 930, 682 are labelled as MCP servers and 248 are not. We counted this fro
 the names and identifiers on the page. The figures describe Composio's catalogue.
 They do not show that 930 products each require a developer to register an OAuth
 app by hand.
-
-Unfamiliar-app research tests come from the 248 entries that are not MCP servers.

@@ -31,7 +31,7 @@ export function GuideCards({ guides }: { guides: Guide[] }) {
                 </span>
                 <span>
                   <span className="block text-xs leading-[18px] text-muted">Approval wait</span>
-                  {keepUnits(shortWait(guide))}
+                  {keepUnits(shortWait(guide, true))}
                 </span>
               </span>
             </Link>

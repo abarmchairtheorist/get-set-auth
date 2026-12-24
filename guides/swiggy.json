@@ -17,7 +17,6 @@
   },
   "researchedAt": "2026-12-24T15:19:30.943Z",
   "reviewedAt": "2026-12-24T15:34:38.995Z",
-  "liveRun": true,
   "composioListing": {
     "status": "none",
     "checkedAt": "2026-12-24T15:34:38.996Z",
@@ -810,7 +809,7 @@
         "assumption": "Assumes only minor fixes after local testing."
       },
       "responsibility": {
-        "developer": "Coordinate with Swiggy.",
+        "developer": "Email builders@swiggy.in to register any new redirect URL or scheme.",
         "agent": "Run end-to-end tests and fix failures."
       },
       "values": [
@@ -1061,7 +1060,7 @@
         "status": "estimate",
         "minDays": 14,
         "maxDays": 14,
-        "covers": "Swiggy doesn't say which applicants this covers.",
+        "covers": "Swiggy doesn't say who this covers.",
         "evidence": {
           "label": "official",
           "support": [
@@ -1088,7 +1087,8 @@
             ]
           }
         ],
-        "context": []
+        "context": [],
+        "short": "One developer reported 58 days."
       },
       "evidence": {
         "label": "official",
@@ -1187,7 +1187,8 @@
         ],
         "note": null
       },
-      "group": "platform operators and enterprises"
+      "group": "platform operators and enterprises",
+      "shortGroup": "enterprises"
     }
   ],
   "blockers": [
@@ -1815,8 +1816,15 @@
       },
       {
         "before": "Approval wait for individual developers: Not published.",
-        "after": "Approval wait: typically a couple of weeks. Swiggy doesn't say which applicants this covers.",
-        "reason": "Abhinav found this in the FAQ on Swiggy's Builders Club page. The research run hadn't read that page."
+        "after": "Approval wait: typically a couple of weeks. Swiggy doesn't say who this covers.",
+        "reason": "Swiggy's FAQ on its Builders Club page gives this time. The research run hadn't read that page.",
+        "foundBy": "ai_assisted_review"
+      },
+      {
+        "before": "Staging step, what you need to do yourself: Coordinate with Swiggy.",
+        "after": "Email builders@swiggy.in to register any new redirect URL or scheme.",
+        "reason": "The first wording was generic. Swiggy's sign-in page gives the address and what to use it for.",
+        "foundBy": "ai_assisted_review"
       }
     ],
     "unverified": [

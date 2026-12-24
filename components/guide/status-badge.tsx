@@ -8,7 +8,7 @@ export const statuses: Record<StatusName, { name: string; tone: Tone; meaning: s
     name: "Guide ready",
     tone: "success",
     meaning:
-      "How to get access, what you need first and whether approval is needed all have sources. It doesn’t mean we tested the setup.",
+      "How to get access, what you need first and whether approval is needed all have sources. It doesn’t mean we tested the setup. This covers apps that other people will connect to, not apps only you use.",
   },
   partial: {
     name: "Partial",

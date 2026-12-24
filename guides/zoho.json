@@ -17,7 +17,6 @@
   },
   "researchedAt": "2026-12-24T13:36:57.504Z",
   "reviewedAt": "2026-12-24T13:57:52.213Z",
-  "liveRun": true,
   "composioListing": {
     "status": "found",
     "checkedAt": "2026-12-24T13:51:53.396Z",
@@ -539,7 +538,7 @@
       "effort": {
         "minMinutes": 15,
         "maxMinutes": 45,
-        "assumption": "A coding agent writes the code and you test consent once."
+        "assumption": "Your AI assistant writes the code and you test consent once."
       },
       "responsibility": {
         "developer": "Choose the scopes and grant consent in a test run.",
@@ -642,7 +641,7 @@
       "effort": {
         "minMinutes": 15,
         "maxMinutes": 45,
-        "assumption": "A coding agent writes the code and you run one end-to-end test."
+        "assumption": "Your AI assistant writes the code and you run one end-to-end test."
       },
       "responsibility": {
         "developer": "Run the flow with a test account.",

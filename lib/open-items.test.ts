@@ -123,7 +123,9 @@ test("the short wait on a card keeps the meaning of the full one", () => {
   assert.equal(short("shopify"), "Not published, plan for about 30 days");
   assert.equal(short("zoho"), "CRM extensions: usually 24 to 48 hours");
   // Two published times. The longer one must not be hidden.
-  assert.equal(short("swiggy"), "Typically a couple of weeks, longer for platform operators and enterprises");
+  assert.equal(short("swiggy"), "Typically a couple of weeks, 4 weeks or more for platform operators and enterprises");
+  const card = shortWait(guides.find((g) => g.slug === "swiggy")!, true);
+  assert.equal(card, "Typically a couple of weeks, 4 weeks or more for enterprises");
   // A time for one route says so when another route is still unknown.
   assert.doesNotMatch(shortWait(changed(() => {})), /one route/);
   assert.match(shortWait(changed((g) => addRoute(g))), /, one route$/);

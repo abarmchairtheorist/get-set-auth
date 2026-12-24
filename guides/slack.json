@@ -19,8 +19,9 @@
   "setupTest": {
     "testedAt": "2026-12-24T14:19:58.000Z",
     "conditions": "1 free workspace",
-    "time": "Our small test app took about 18 minutes with an agent, about 14 of them waiting on steps that needed a person.",
-    "note": "Some of that waiting was the agent's mistake. Twice, the person could not find the right page because the agent had left another tab in front. We did not measure how much time this added."
+    "time": "Our small test app took 17 min 45 s with an AI assistant, about 14 min of it waiting on steps that needed a person. That covered creating a free workspace, creating and installing the app, OAuth, 1 test message and reading the launch checklist. The OAuth test script was ready before we started the clock.",
+    "note": "Some of that waiting was the AI assistant's mistake. Twice, the person could not find the right page because the AI assistant had left another tab in front. We did not measure how much time this added.",
+    "minutes": 18
   },
   "ownApp": {
     "answer": "Not if you use Composio's shared Slack app. Yes if you connect to Slack directly.",
@@ -392,14 +393,14 @@
           {
             "did": "Signed in and created the workspace.",
             "minutes": 5.8,
-            "why": "Slack sends a sign-in code by email, so it required a person. Safety rules also stop the agent from signing in, creating accounts or accepting terms.",
-            "mistake": "Part of this wait was the agent's mistake: the right tab was not in front, and its first instructions were unclear."
+            "why": "Slack sends a sign-in code by email, so it required a person. Safety rules also stop the AI assistant from signing in, creating accounts or accepting terms.",
+            "mistake": "Part of this wait was the AI assistant's mistake: the right tab was not in front, and its first instructions were unclear."
           },
           {
             "did": "Clicked Create and Install, then Allow.",
             "minutes": 3.2,
-            "why": "A safety rule: a person gives the final permission. Slack also opened the permission page in a popup, which the agent's browser tool could not use.",
-            "mistake": "Part of this wait was the agent's mistake: it left another tab in front, so the button could not be found."
+            "why": "A safety rule: a person gives the final permission. Slack also opened the permission page in a popup, which the AI assistant's browser tool could not use.",
+            "mistake": "Part of this wait was the AI assistant's mistake: it left another tab in front, so the button could not be found."
           }
         ]
       }
@@ -683,7 +684,7 @@
           {
             "did": "Copied the client secret into a private file on their computer.",
             "minutes": 1.5,
-            "why": "A safety rule: the agent may not read or type secrets. Slack did not require a person."
+            "why": "A safety rule: the AI assistant may not read or type secrets. Slack did not require a person."
           },
           {
             "did": "Checked the permissions and clicked Allow.",

@@ -33,15 +33,10 @@ test("a guide says whether you need your own OAuth app", () => {
   for (const guide of guides) assert.ok(guide.ownApp ?? guide.composioListing, guide.slug);
 });
 
-test("a live run's guide says nobody has reviewed it, until a person has", () => {
-  for (const g of guides) {
-    // AI-assisted review alone must not remove the notice.
-    if (g.reviewedAt) assert.equal(g.liveRun, true, g.slug);
-    assert.equal(needsPersonReview(g), g.liveRun === true && !g.personReviewedAt, g.slug);
-  }
-  const zoho = findGuide("zoho")!;
-  assert.equal(needsPersonReview({ ...zoho, personReviewedAt: undefined }), true);
-  assert.equal(needsPersonReview({ ...zoho, personReviewedAt: "2026-12-25" }), false);
+test("every guide says nobody has read it in full, until a person has", () => {
+  // Abhinav has not confirmed reading any guide in full. AI-assisted review and our own test don't count.
+  for (const g of guides) assert.equal(needsPersonReview(g), true, g.slug);
+  assert.equal(needsPersonReview({ ...findGuide("zoho")!, personReviewedAt: "2026-12-25" }), false);
 });
 
 test("the warning about switching apps shows only where Composio has a managed app", () => {
@@ -51,7 +46,7 @@ test("the warning about switching apps shows only where Composio has a managed a
 test("Swiggy's own time says that it doesn't name who it covers", () => {
   const [, individual, enterprise] = findGuide("swiggy")!.verification;
   assert.ok(individual.wait.status === "estimate" && enterprise.wait.status === "estimate");
-  assert.match(individual.wait.covers!, /doesn't say which applicants/);
+  assert.match(individual.wait.covers!, /doesn't say who this covers/);
   assert.equal(individual.wait.evidence.label, "official");
   assert.equal(individual.communityWait?.reports.length, 1);
   assert.equal(enterprise.wait.evidence.note, "Typically 4 weeks or more");

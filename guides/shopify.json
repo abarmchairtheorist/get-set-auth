@@ -702,7 +702,7 @@
       },
       "responsibility": {
         "developer": "Install the app and test it.",
-        "agent": "Fix bugs found in testing."
+        "agent": "If the install fails, check the code, app URL and redirect URLs. Before you submit a public app, run Shopify's AI self-review of the code."
       },
       "values": [],
       "claims": [
@@ -727,6 +727,32 @@
               {
                 "sourceId": "p5",
                 "quote": "When you update scopes in a new version of your app, updates aren't applied automatically to the stores your app is installed on. Merchants still need to manually approve the new scopes"
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "If the app doesn't install by itself, or you don't see the permission screen, you might need to check your app's code.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "pass-review",
+                "quote": "If the app doesn't get automatically installed, or you don't see the OAuth grant screen, then you might need to double check your app’s code"
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "Shopify offers an AI self-review of your code against its App Store requirements. It reports what is likely to pass, likely to fail or needs review.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "pass-review",
+                "quote": "An AI agent reads the requirements, inspects your project, and returns a report of likely passing, likely failing, and needs-review items."
               }
             ],
             "note": null
@@ -899,7 +925,7 @@
       },
       "responsibility": {
         "developer": "Confirm the permanent distribution choice.",
-        "agent": "Run checks on the configuration."
+        "agent": null
       },
       "values": [],
       "claims": [
@@ -1743,6 +1769,16 @@
         "statement": "Repeated resubmissions with new issues, or unanswered review emails, can lead to a cooldown. You can't submit during it.",
         "method": "source",
         "checkedAt": "2026-12-24T07:06:01.809Z"
+      },
+      {
+        "statement": "If the app doesn't install by itself, or you don't see the permission screen, you might need to check your app's code.",
+        "method": "source",
+        "checkedAt": "2026-12-24T20:27:43.000Z"
+      },
+      {
+        "statement": "Shopify offers an AI self-review of your code against its App Store requirements. It reports what is likely to pass, likely to fail or needs review.",
+        "method": "source",
+        "checkedAt": "2026-12-24T20:27:43.000Z"
       }
     ],
     "corrected": [
@@ -1806,6 +1842,12 @@
         "before": "Counts were written as words, and redirect URLs were also called redirect URIs and callback URLs.",
         "after": "Counts are numerals, and the guide says \"redirect URL\" throughout.",
         "reason": "Consistent wording. No quote, number or meaning changed."
+      },
+      {
+        "before": "What an AI assistant can do was generic in 2 steps: \"Fix bugs found in testing.\" and \"Run checks on the configuration.\"",
+        "after": "The testing step now names what to check if the install fails, and Shopify's AI self-review. The distribution step no longer lists anything for an AI assistant.",
+        "reason": "Shopify's page on preparing for review describes both checks. The pages we read gave nothing specific for the distribution step.",
+        "foundBy": "ai_assisted_review"
       }
     ],
     "unverified": [
@@ -1893,6 +1935,13 @@
       "title": "Work with protected customer data",
       "kind": "official",
       "retrievedAt": "2026-12-24T07:03:43.099Z"
+    },
+    {
+      "id": "pass-review",
+      "url": "https://shopify.dev/docs/apps/launch/app-store-review/pass-app-review",
+      "title": "Prepare your app for review",
+      "kind": "official",
+      "retrievedAt": "2026-12-24T20:27:43.000Z"
     },
     {
       "id": "submit-app",

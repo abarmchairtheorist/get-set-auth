@@ -131,9 +131,9 @@ export function routeWait({ wait }: Guide["verification"][number], appName: stri
 
 /**
  * The wait for a card. Anything left out must not change the meaning, so it says
- * when a time covers only some routes.
+ * when a time covers only some routes. A card uses a group's shorter name if it has one.
  */
-export function shortWait(guide: Guide): string {
+export function shortWait(guide: Guide, card = false): string {
   const routes = guide.verification.filter((v) => v.audience !== "own_use");
   const needed = routes.filter((v) => v.required === "yes");
   if (needed.length === 0) return approvalWaitSummary(guide).wait;
@@ -153,7 +153,11 @@ export function shortWait(guide: Guide): string {
   const longer = timed.find(
     ({ wait, group }) => group && wait.status === "estimate" && maxDays && (wait.minDays ?? 0) > maxDays,
   );
-  if (longer) return `${time}, longer for ${longer.group}`;
+  if (longer) {
+    const other = lowerStart(routeWait(longer, guide.appName));
+    const its = /^typically /i.test(time) ? other.replace(/^typically /, "") : other;
+    return `${time}, ${its} for ${(card && longer.shortGroup) || longer.group}`;
+  }
   const open = routes.some((v) => v.required === "unknown") || timed.length < needed.length;
   // The provider's note names what it covers. A bare time does not.
   return open && !time.includes(":") ? `${time}, one route` : time;
@@ -167,6 +171,10 @@ export const formatDate = (iso: string) =>
   new Intl.DateTimeFormat("en-US", { dateStyle: "long", timeZone: "UTC" }).format(
     new Date(iso),
   );
+
+/** Fits a table column, such as "Dec 24, 2026". */
+export const formatShortDate = (iso: string) =>
+  new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeZone: "UTC" }).format(new Date(iso));
 
 /** When and where we tried the setup, such as "December 24, 2026, 1 free workspace". */
 export const testContext = ({ setupTest }: Guide) =>
@@ -249,9 +257,8 @@ export function productAnswer(guide: Guide, products?: string[]): string | null 
   return `${products.length === 1 ? "Product" : "Products"}: ${listed.format(products)}`;
 }
 
-/** True until a person has reviewed a guide that a live run wrote. AI-assisted review is not enough. */
-export const needsPersonReview = ({ liveRun, personReviewedAt }: Guide) =>
-  liveRun === true && !personReviewedAt;
+/** True until a person has read the whole guide, however it was made. AI-assisted review is not enough. */
+export const needsPersonReview = ({ personReviewedAt }: Guide) => !personReviewedAt;
 
 /** Whether Composio lists an app of its own that a developer could start with. */
 export const hasManagedApp = ({ ownApp, composioListing: listing }: Guide): boolean =>

@@ -45,7 +45,7 @@ export function StepTest({ guide, test }: { guide: Guide; test: Test }) {
       )}
       <p className="mt-2 font-medium">Who did it</p>
       <ul className="space-y-1">
-        {test.agent && <li>Agent: {test.agent}</li>}
+        {test.agent && <li>AI assistant: {test.agent}</li>}
         {test.person.map((p) => (
           <li key={p.did}>
             Person: {p.did} About {p.minutes}&nbsp;min.
