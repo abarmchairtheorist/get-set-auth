@@ -231,8 +231,8 @@ test("without a budget nothing can be spent, and it cannot be set above the cap"
 // ---------------------------------------------------------------- names
 
 test("a name is looked up once, paid for once and counted", async () => {
-  assert.deepEqual(await suggestSites(" Example ", "v1"), [{ name: "Example", site: "example.com" }]);
-  assert.deepEqual(await suggestSites("example", "v2"), [{ name: "Example", site: "example.com" }]);
+  assert.deepEqual(await suggestSites(" Example ", "v1"), [{ name: "Example", site: "example.com", developerSite: null }]);
+  assert.deepEqual(await suggestSites("example", "v2"), [{ name: "Example", site: "example.com", developerSite: null }]);
   assert.deepEqual(await suggestSites("unknown thing", "v1"), []);
   assert.deepEqual(api.calls, ["lookup", "lookup"]);
   assert.ok(Math.abs((await totalSpent()) - 0.006) < 1e-6);
