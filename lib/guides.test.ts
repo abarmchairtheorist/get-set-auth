@@ -8,6 +8,7 @@ const domains: Record<string, string[]> = {
   shopify: ["shopify.com", "shopify.dev"],
   slack: ["slack.com", "slack.dev"],
   zoho: ["zoho.com"],
+  swiggy: ["mcp.swiggy.com"],
 };
 const found = (query: string) => searchGuides(query).map((g) => g.slug);
 

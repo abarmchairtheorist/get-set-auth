@@ -119,9 +119,9 @@ test("a card does not pass off one route's wait as the answer for all", () => {
 
 test("guides in the repo keep their status and their own list of unknowns", () => {
   for (const g of guides) {
-    assert.equal(guideStatus(g).label, g.slug === "zoho" ? "partial" : "ready", g.slug);
+    assert.equal(guideStatus(g).label, ["zoho", "swiggy"].includes(g.slug) ? "partial" : "ready", g.slug);
     assert.equal(providerQuestion(g) !== null, g.slug === "zoho", g.slug);
-    if (g.slug === "zoho") continue;
+    if (["zoho", "swiggy"].includes(g.slug)) continue;
     assert.deepEqual(statements(g), g.checkRecord.unverified.map((u) => u.statement), g.slug);
   }
 });

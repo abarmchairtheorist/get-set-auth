@@ -4,11 +4,11 @@ OAuth setup, requirements and approval guidance for developers.
 
 ## Status
 
-The website shows three saved guides, Slack, Shopify and Zoho, and asks people to confirm an
+The website shows four saved guides, Slack, Shopify, Zoho and Swiggy, and asks people to confirm an
 app's site before research. Research on the website is built and tested with stand-in
 replies, but is switched off on the public site.
 
-- `/` has the search, `/search` finds a guide or confirms a site, and `/guides/slack`, `/guides/shopify` and `/guides/zoho` show guides.
+- `/` has the search, `/search` finds a guide or confirms a site, and `/guides/slack`, `/guides/shopify`, `/guides/zoho` and `/guides/swiggy` show guides.
 - `guides/` holds the saved guides. They come from documentation. We tried steps 1 to 4 of Slack's on 24 December 2026, and its page shows the results.
 - `db/schema.sql` and `lib/runs.ts` hold what the website saves.
 - `lib/schemas.ts` checks a guide's structure.
@@ -21,7 +21,7 @@ replies, but is switched off on the public site.
 - **Swiggy (24 December 2026).** Abhinav entered `mcp.swiggy.com`, Swiggy's developer site,
   instead of the name "Swiggy", because Swiggy's main site refuses our tool. We did not try to
   get around that. So this run tested research from a typed address, not finding Swiggy by
-  name. The guide has not been reviewed or published.
+  name. The guide was then corrected in AI-assisted review and published as Partial.
 
 ## Run it
 

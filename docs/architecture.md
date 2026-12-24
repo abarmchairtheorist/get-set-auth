@@ -167,6 +167,9 @@ What we asked, and what we found:
 - **Time limit:** a run past its limit is shown as failed. This also covers runs lost in a restart, so a restart shows as failed after at most 6.5 minutes. There are no heartbeat checks.
 - **Retry** starts a new run. Within a day it reuses the pages already read, and the checked claims if it got that far.
 - **A run that found no guide to write is kept for 30 days.** Asking again shows it instead of paying again.
+- **Waits with no upper limit are kept,** such as "typically 4+ weeks", and are shown only for the group the source names.
+- **Automatic client registration** settles where to find a client ID and secret, but only when an official page says clients register themselves and the guide has no app to create.
+- **App names.** If a site's front page gives no name, the name comes from its official pages after they are read, and at least two must agree. A visitor can type a name, but it is used only if those pages show it. Otherwise the address stays. The Composio lookup runs after this.
 - **A late result can't replace a run that has ended.**
 - **Cut-off pages.** We read 8,000 tokens of a page. If an essential answer is missing and an official page was cut off, up to 2 of those pages are read again to 40,000 tokens, leaving $0.25 to write and check the guide.
 - **Every app starts the same way,** from the site the visitor confirmed. There are no addresses for particular apps. If a site refuses us, we never work around it.
@@ -193,7 +196,7 @@ Still unknown until a paid run: how well the second look, the Inferred rule and 
    7. Read the rest of a cut-off page when an essential item is missing, within the run's spending cap (built, tested with stand-ins)
    8. Paid test: Zoho (done, $0.59, on the local site). Partial, corrected in AI-assisted review and added to `guides/`
    9. Real Slack setup attempt (done)
-   10. Paid test: Swiggy (done, $0.66, on the local site). Partial. Not reviewed, corrected or added to `guides/`
+   10. Paid test: Swiggy (done, $0.66, on the local site). Partial, corrected in AI-assisted review and added to `guides/`
       - Abhinav entered `mcp.swiggy.com` instead of the name, because Swiggy's main site refuses our tool
    11. PDF support, then the DigiLocker paid test, only if time and credit allow
 5. README, mobile checks and submission

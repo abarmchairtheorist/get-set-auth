@@ -1,0 +1,1815 @@
+{
+  "schemaVersion": 1,
+  "slug": "swiggy",
+  "appName": "Swiggy",
+  "website": "https://mcp.swiggy.com",
+  "developerPortal": "https://mcp.swiggy.com/builders/",
+  "oauthDocs": "https://mcp.swiggy.com/builders/docs/start/authenticate/",
+  "summary": "Your MCP client registers itself with Swiggy, so there is no client ID to apply for. You can build on your own computer without approval, which Swiggy says is free. Going live is invite-based: Swiggy reviews every application, you test on staging, and then you get production access. The pages we read do not say whether production access has a fee.",
+  "mainBlockerId": "production-access-is-invite-based-and-reviewed",
+  "responsibilitySummary": {
+    "agent": "Builds the OAuth client with Dynamic Client Registration and PKCE, handles tokens and drafts the application material.",
+    "developer": "Signs in, accepts the Swiggy MCP terms, records or approves the demo, submits the application and coordinates go-live with Swiggy."
+  },
+  "difficulty": {
+    "level": "high",
+    "reason": "Local setup is simple. Production needs a reviewed application with redirect URIs, static IPs, security and privacy details, followed by staging validation. One developer also reports a long wait for callback allowlisting."
+  },
+  "researchedAt": "2026-12-24T15:19:30.943Z",
+  "reviewedAt": "2026-12-24T15:34:38.995Z",
+  "composioListing": {
+    "status": "none",
+    "checkedAt": "2026-12-24T15:34:38.996Z",
+    "searched": "Swiggy"
+  },
+  "prerequisites": [
+    {
+      "text": "Nothing needs approval for local development on http://localhost, which is free.",
+      "evidence": {
+        "label": "official",
+        "support": [
+          {
+            "sourceId": "p1",
+            "quote": "You don't need approval to start - steps 1 through 5 below run on http://localhost, free. You only apply for access when you're ready to hit production endpoints."
+          },
+          {
+            "sourceId": "p6",
+            "quote": "No approval needed to start. Build locally for free, then apply only when you're ready to go live in production."
+          }
+        ],
+        "note": null
+      }
+    },
+    {
+      "text": "You do not need issued credentials to start.",
+      "evidence": {
+        "label": "official",
+        "support": [
+          {
+            "sourceId": "p3",
+            "quote": "You don't need issued credentials to start."
+          }
+        ],
+        "note": null
+      }
+    },
+    {
+      "text": "To test the sign-in, you need a phone that can receive a one-time code, and probably a Swiggy account.",
+      "evidence": {
+        "label": "inferred",
+        "support": [
+          {
+            "sourceId": "p1",
+            "quote": "a browser window opens for phone + OTP, and you're back."
+          },
+          {
+            "sourceId": "p2",
+            "quote": "is controlled at the user level (via the user's Swiggy account)"
+          }
+        ],
+        "note": "Swiggy describes the sign-in and mentions the user's Swiggy account, but does not list these as requirements."
+      }
+    },
+    {
+      "text": "To go live, prepare your company details or individual developer profile, a short description of your use case and an overview of how the integration works.",
+      "evidence": {
+        "label": "official",
+        "support": [
+          {
+            "sourceId": "p4",
+            "quote": "01Who you are - company details or individual developer profile 2. 02What you're building - a brief description of your use case 3. 03How it works - integration architecture overview"
+          }
+        ],
+        "note": null
+      }
+    },
+    {
+      "text": "For production, choose a track: 'Apply as Developer' for individuals, or 'Apply as Enterprise' for startups and enterprises.",
+      "evidence": {
+        "label": "official",
+        "support": [
+          {
+            "sourceId": "p4",
+            "quote": "Pick the track that fits you. Both get full API access - the platform tailors the application flow to what we need from each."
+          }
+        ],
+        "note": null
+      }
+    },
+    {
+      "text": "Have HTTPS redirect URIs and static IP ranges or gateway IPs ready for the application.",
+      "evidence": {
+        "label": "official",
+        "support": [
+          {
+            "sourceId": "p4",
+            "quote": "04Redirect URI(s) for authentication flows 5. 05Static IP ranges or gateway IP(s)"
+          },
+          {
+            "sourceId": "p3",
+            "quote": "Redirect URIs - HTTPS, exact-match. http://localhost allowed for local dev; platform schemes (e.g. alexa://, googleassistant://) allowed case-by-case."
+          }
+        ],
+        "note": null
+      }
+    },
+    {
+      "text": "Name a security contact and prepare a data handling and privacy declaration and your infrastructure details.",
+      "evidence": {
+        "label": "official",
+        "support": [
+          {
+            "sourceId": "p4",
+            "quote": "06Security contact for your team 7. 07Data handling and privacy declaration 8. 08Environment and infrastructure setup details 9. 09Acknowledgement of Swiggy MCP terms"
+          }
+        ],
+        "note": null
+      }
+    },
+    {
+      "text": "Have a real use case with real end users. A sandbox demo is not what review looks for.",
+      "evidence": {
+        "label": "official",
+        "support": [
+          {
+            "sourceId": "p3",
+            "quote": "A concrete use case with real end users (not a sandbox demo)."
+          }
+        ],
+        "note": null
+      }
+    },
+    {
+      "text": "If you process MCP responses outside India, including LLM inference, you need a signed Data Processing Agreement and Standard Contractual Clauses or an equivalent transfer mechanism.",
+      "evidence": {
+        "label": "official",
+        "support": [
+          {
+            "sourceId": "p7",
+            "quote": "If your platform processes MCP responses outside India (e.g. your LLM inference runs in US-East), you must:\n\n1. Have a signed Data Processing Agreement with Swiggy before production."
+          },
+          {
+            "sourceId": "p7",
+            "quote": "Maintain Standard Contractual Clauses (SCCs) or equivalent cross-border transfer mechanisms."
+          }
+        ],
+        "note": null
+      }
+    }
+  ],
+  "readyToUse": {
+    "status": "not_confirmed",
+    "note": "The pages we read did not confirm a manifest or pre-filled link we could prepare."
+  },
+  "steps": [
+    {
+      "id": "register-the-client-and-sign-in-locally",
+      "title": "Register the client and sign in locally",
+      "description": "There is no client ID or secret to look up. Your MCP client sends a registration request to Swiggy and gets a client ID back. Many MCP clients do this for you. Then run the sign-in flow with PKCE and a localhost redirect address.",
+      "products": [],
+      "stage": "test_app",
+      "access": "automatic",
+      "effort": {
+        "minMinutes": 20,
+        "maxMinutes": 90,
+        "assumption": "Assumes you use an existing MCP client or OAuth library."
+      },
+      "responsibility": {
+        "developer": "Complete the sign-in in the browser with a phone number and one-time code.",
+        "agent": "Configure the client, registration request, PKCE and local callback."
+      },
+      "values": [
+        {
+          "label": "Registration endpoint (POST)",
+          "value": "https://mcp.swiggy.com/auth/register"
+        },
+        {
+          "label": "Authorization endpoint (GET)",
+          "value": "https://mcp.swiggy.com/auth/authorize"
+        },
+        {
+          "label": "Token endpoint (POST)",
+          "value": "https://mcp.swiggy.com/auth/token"
+        },
+        {
+          "label": "Local redirect URI",
+          "value": "http://localhost:YOUR_PORT/YOUR_CALLBACK_PATH"
+        },
+        {
+          "label": "Scopes",
+          "value": "mcp:tools mcp:resources mcp:prompts"
+        }
+      ],
+      "claims": [
+        {
+          "text": "No approval is needed to start: steps 1 through 5 run on http://localhost, free. You apply for access only when ready to hit production endpoints.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p1",
+                "quote": "You don't need approval to start - steps 1 through 5 below run on http://localhost, free. You only apply for access when you're ready to hit production endpoints."
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "The MCP client registers itself via Dynamic Client Registration, so there is no client identifier to apply for.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p1",
+                "quote": "Your MCP client registers itself via Dynamic Client Registration - no client identifier to apply for."
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "Authentication uses OAuth 2.1 with PKCE.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p1",
+                "quote": "OAuth 2.1 with PKCE. See Authenticate for the full endpoint walkthrough."
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "No application for or management of a client identity is needed: Swiggy MCP supports Dynamic Client Registration (RFC 7591) at POST /auth/register.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p2",
+                "quote": "You don't need to apply for or manage a client identity. Swiggy MCP supports Dynamic Client Registration (RFC 7591) at POST /auth/register"
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "Redirect URIs require HTTPS (except http://localhost for local development), are exact-match allowlisted with no wildcards, and custom schemes are allowed for known MCP clients (cursor://, vscode://, claude://, windsurf://).",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p2",
+                "quote": "HTTPS required (except http://localhost for local development)\n- Exact-match allowlist - no wildcards\n- Custom schemes allowed for known MCP clients (cursor://, vscode://, claude://, windsurf://)"
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "Every external caller uses OAuth 2.1 with PKCE.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p2",
+                "quote": "Swiggy MCP uses OAuth 2.1 with PKCE for every external caller."
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "The v1 scopes `mcp:tools`/`mcp:resources`/`mcp:prompts` are requested uniformly; confirm which Swiggy MCP servers (`food`, `instamart`, `dineout`, `scenes`) the integration calls.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p5",
+                "quote": "Servers: you've confirmed which Swiggy MCP servers your integration calls (food, instamart, dineout, scenes); v1 scopes (mcp:tools/mcp:resources/mcp:prompts) are requested uniformly."
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "The authorization address is GET https://mcp.swiggy.com/auth/authorize and the code is exchanged for an access token at POST https://mcp.swiggy.com/auth/token.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p2",
+                "quote": "Base: https://mcp.swiggy.com\n| Endpoint | Purpose |"
+              },
+              {
+                "sourceId": "p2",
+                "quote": "| GET /auth/authorize | Start the flow - user lands on consent UI |\n| POST /auth/token | Exchange authorization code for access token |"
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "Calls to the staging endpoint use seeded data and place no real orders, although staging access requires your OAuth redirect details to be allowlisted during application review.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p3",
+                "quote": "Staging access at mcp-staging.swiggy.com/{server} - same shape as production, backed by seeded data (no real orders)."
+              },
+              {
+                "sourceId": "p3",
+                "quote": "staging access is enabled by allowlisting your OAuth redirect details during application review"
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "MCP clients such as Claude Desktop, Cursor and ChatGPT register themselves without you seeing the step.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p2",
+                "quote": "MCP-compatible clients (Claude Desktop, Cursor, ChatGPT, mcp-remote) call it transparently and you never see the step."
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "Swiggy's token request example sends no client secret.",
+          "evidence": {
+            "label": "inferred",
+            "support": [
+              {
+                "sourceId": "p2",
+                "quote": "\"grant_type\": \"authorization_code\", \"code\": \"<code-from-step-2>\", \"code_verifier\": \"<verifier-from-step-1>\", \"redirect_uri\": \"<your-callback>\""
+              }
+            ],
+            "note": "Our reading of the example, which has no client secret. The page does not say this outright."
+          }
+        },
+        {
+          "text": "Signing in opens a browser window that asks for a phone number and a one-time code.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p1",
+                "quote": "a browser window opens for phone + OTP, and you're back."
+              }
+            ],
+            "note": null
+          }
+        }
+      ],
+      "testingStatus": {
+        "status": "documentation_only"
+      }
+    },
+    {
+      "id": "handle-tokens-errors-and-rate-limits",
+      "title": "Handle tokens, errors and rate limits",
+      "description": "Access tokens last 5 days. Refresh them before they expire and save the new refresh token you get back. A refreshed token lasts 30 days, and the user session ends after 30 idle days. On a 401, try a refresh first, and ask the user to sign in again only if that fails. On a 429, follow the Retry-After header.",
+      "products": [],
+      "stage": "test_app",
+      "effort": {
+        "minMinutes": 30,
+        "maxMinutes": 180,
+        "assumption": "Assumes a small integration that needs token storage and basic retry handling."
+      },
+      "responsibility": {
+        "developer": null,
+        "agent": "Implement refresh, re-authentication and backoff, and test them."
+      },
+      "values": [
+        {
+          "label": "Refresh grant",
+          "value": "grant_type=refresh_token"
+        }
+      ],
+      "claims": [
+        {
+          "text": "The access token lasts 5 days, a refreshed token 30 days from each refresh, the user session 30 days idle (sliding), and the authorization code 120 seconds, single-use.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p2",
+                "quote": "| Access token | 5 days |\n| Refreshed token | 30 days from each refresh |\n| User session | 30 days idle, sliding |\n| Authorization code | 120 seconds, single-use |"
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "Refresh tokens are supported: /auth/token accepts grant_type=refresh_token and returns a new access token and a new refresh token.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p2",
+                "quote": "Refresh tokens are supported. /auth/token accepts grant_type=refresh_token and returns a new access token (and a new refresh token)"
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "The gateway enforces per-user and aggregate rate caps; exceeding one returns `429 Too Many Requests` with a `Retry-After` header.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p5",
+                "quote": "The gateway enforces per-user and aggregate caps. When you exceed one, the call returns 429 Too Many Requests with a Retry-After header (JSON-RPC -32000)."
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "On auth failures (401), re-run the OAuth flow and never retry with the same token.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p5",
+                "quote": "Re-run the OAuth flow. Never retry with the same token. Auth errors also surface via JSON-RPC -32001 at the transport layer."
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "On a 401, try a token refresh first, then run authorization again if that fails.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p2",
+                "quote": "On a 401, try a token refresh first and fall back to re-running authorization; never cache success assumptions."
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "An expired token cannot be refreshed.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p2",
+                "quote": "An expired token cannot be refreshed, so refresh before expires_at."
+              }
+            ],
+            "note": null
+          }
+        }
+      ],
+      "testingStatus": {
+        "status": "documentation_only"
+      }
+    },
+    {
+      "id": "prepare-production-security-and-data-handling",
+      "title": "Prepare production security and data handling",
+      "description": "Set up exact-match HTTPS redirect URIs for every URL the flow may use, with no wildcards. Collect static IPs, a security contact, infrastructure details and a privacy declaration. Make retention, deletion and consent flows match Swiggy's data rules. A security audit summary, SOC2 or ISO certificate and scaling plan are optional.",
+      "products": [],
+      "stage": "public_launch",
+      "effort": {
+        "minMinutes": 120,
+        "maxMinutes": 960,
+        "assumption": "Assumes hosting already exists. Legal work and certification are not included."
+      },
+      "responsibility": {
+        "developer": "Decide data handling, choose the security contact and arrange any required agreements.",
+        "agent": "Draft the privacy and infrastructure descriptions and check redirect URIs and data deletion logic."
+      },
+      "values": [],
+      "claims": [
+        {
+          "text": "The application must include the redirect URI(s) for authentication flows, along with static IP ranges or gateway IP(s).",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p4",
+                "quote": "04Redirect URI(s) for authentication flows 5. 05Static IP ranges or gateway IP(s)"
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "The application must include a security contact, a data handling and privacy declaration, environment and infrastructure setup details, and acknowledgement of Swiggy MCP terms.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p4",
+                "quote": "06Security contact for your team 7. 07Data handling and privacy declaration 8. 08Environment and infrastructure setup details 9. 09Acknowledgement of Swiggy MCP terms"
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "A security audit summary, SOC2 / ISO certification (if available) and an expected traffic and scaling plan are optional in the application.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p4",
+                "quote": "10Security audit summary(Optional) 11. 11SOC2 / ISO certification (if available)(Optional) 12. 12Expected traffic and scaling plan(Optional)"
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "Redirect URIs require HTTPS (except http://localhost for local development), are exact-match allowlisted with no wildcards, and custom schemes are allowed for known MCP clients (cursor://, vscode://, claude://, windsurf://).",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p2",
+                "quote": "HTTPS required (except http://localhost for local development)\n- Exact-match allowlist - no wildcards\n- Custom schemes allowed for known MCP clients (cursor://, vscode://, claude://, windsurf://)"
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "Every URL the OAuth flow might redirect to must be allowlisted, with exact-match.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p5",
+                "quote": "Redirect URIs: every URL your OAuth flow might redirect to is allowlisted (exact-match)."
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "Go-live checklist: the product's data retention, deletion, and consent flows align with the data-and-compliance page.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p5",
+                "quote": "Data handling: your product's data retention, deletion, and consent flows align with data-and-compliance."
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "Do not persist user PII longer than needed to serve the current session, unless you have your own lawful basis and user consent.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p7",
+                "quote": "Do not persist user PII longer than needed to serve the current session - unless you have your own lawful basis and user consent."
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "If a user deletes their Swiggy account or requests deletion from you, derived data on your side must also be deleted.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p7",
+                "quote": "Honour deletion requests - if a user deletes their Swiggy account or requests deletion from you, any derived data on your side must also be deleted."
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "If you store or process Swiggy tool responses, hash user identifiers at rest unless a specific lawful basis requires plaintext.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p7",
+                "quote": "Hash user identifiers at rest unless a specific lawful basis requires plaintext."
+              }
+            ],
+            "note": null
+          }
+        }
+      ],
+      "testingStatus": {
+        "status": "documentation_only"
+      }
+    },
+    {
+      "id": "record-a-demo-video",
+      "title": "Record a demo video",
+      "description": "Make a short video showing the agent flow working end to end. Explain the concrete use case and who the real end users are.",
+      "products": [],
+      "stage": "public_launch",
+      "effort": {
+        "minMinutes": 30,
+        "maxMinutes": 120,
+        "assumption": "Assumes the local integration already works."
+      },
+      "responsibility": {
+        "developer": "Record and host the video.",
+        "agent": "Draft the script and use case description."
+      },
+      "values": [],
+      "claims": [
+        {
+          "text": "Production access is reviewed; include a link to a short video of the agent flow working end-to-end with the application to speed up review.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p1",
+                "quote": "Production access is reviewed today, so record a short video of your agent flow working end-to-end and include the link with your application; it dramatically speeds up review."
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "Apply at /access and include a link to a video of the working integration; send it to builders@swiggy.in if the application form has no video field.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p3",
+                "quote": "When you apply at /access, include a link to the video (Loom, Drive, YouTube unlisted - anything we can play)."
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "Review looks for a concrete use case with real end users, not a sandbox demo.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p3",
+                "quote": "A concrete use case with real end users (not a sandbox demo)."
+              }
+            ],
+            "note": null
+          }
+        }
+      ],
+      "testingStatus": {
+        "status": "documentation_only"
+      }
+    },
+    {
+      "id": "apply-for-production-access",
+      "title": "Apply for production access",
+      "description": "Submit the form with your integration name, organization, redirect URIs, IPs, servers, expected volume, use case and video link. Include the security and privacy items and acknowledge the Swiggy MCP terms. If the form has no video field, email the link.",
+      "products": [],
+      "stage": "public_launch",
+      "access": "application",
+      "effort": {
+        "minMinutes": 20,
+        "maxMinutes": 60,
+        "assumption": "Assumes all material is already prepared."
+      },
+      "responsibility": {
+        "developer": "Accept the terms and submit the application.",
+        "agent": "Draft the form answers."
+      },
+      "values": [
+        {
+          "label": "Application page",
+          "value": "https://mcp.swiggy.com/builders/access/"
+        },
+        {
+          "label": "Email for the video link",
+          "value": "builders@swiggy.in"
+        },
+        {
+          "label": "Servers to choose from",
+          "value": "food, instamart, dineout, scenes"
+        },
+        {
+          "label": "Form for individual developers",
+          "value": "https://forms.gle/4vkeKyqm15Qb6fnJA"
+        },
+        {
+          "label": "Form for enterprises and startups",
+          "value": "https://forms.gle/U6hYGYLYWQPHWY826"
+        }
+      ],
+      "claims": [
+        {
+          "text": "The application states which servers you will call (food, instamart, dineout, scenes); v1 scopes are mcp:tools, mcp:resources and mcp:prompts.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p1",
+                "quote": "Which servers you'll call - any of food, instamart, dineout, scenes (v1 scopes are mcp:tools, mcp:resources, mcp:prompts)"
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "Apply at /access with integration name and organization, along with redirect URIs, servers, expected volume, use case and a demo video link.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p1",
+                "quote": "Apply at /access with: - Integration name and organization"
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "The application must include the redirect URI(s) for authentication flows, along with static IP ranges or gateway IP(s).",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p4",
+                "quote": "04Redirect URI(s) for authentication flows 5. 05Static IP ranges or gateway IP(s)"
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "The application must include a security contact, a data handling and privacy declaration, environment and infrastructure setup details, and acknowledgement of Swiggy MCP terms.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p4",
+                "quote": "06Security contact for your team 7. 07Data handling and privacy declaration 8. 08Environment and infrastructure setup details 9. 09Acknowledgement of Swiggy MCP terms"
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "Swiggy MCP is invite-based in v1 and every application is reviewed; good integrations get production OAuth redirect allowlisting fast.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p3",
+                "quote": "Swiggy MCP is invite-based in v1. We review every application. Good integrations get production OAuth redirect allowlisting fast; unclear ones get follow-up questions."
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "Apply at /access and include a link to a video of the working integration; send it to builders@swiggy.in if the application form has no video field.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p3",
+                "quote": "When you apply at /access, include a link to the video (Loom, Drive, YouTube unlisted - anything we can play)."
+              }
+            ],
+            "note": null
+          }
+        }
+      ],
+      "testingStatus": {
+        "status": "documentation_only"
+      }
+    },
+    {
+      "id": "validate-the-integration-on-staging",
+      "title": "Validate the integration on staging",
+      "description": "For developers, staging is enabled by allowlisting your redirect details during application review. Production follows once the staging integration works. Email Swiggy to register any new redirect URI or scheme.",
+      "products": [],
+      "stage": "public_launch",
+      "effort": {
+        "minMinutes": 60,
+        "maxMinutes": 480,
+        "assumption": "Assumes only minor fixes after local testing."
+      },
+      "responsibility": {
+        "developer": "Coordinate with Swiggy.",
+        "agent": "Run end-to-end tests and fix failures."
+      },
+      "values": [
+        {
+          "label": "Redirect URI requests",
+          "value": "builders@swiggy.in"
+        }
+      ],
+      "claims": [
+        {
+          "text": "Applicants get staging access first; production access follows once the staging integration is green.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p1",
+                "quote": "You'll get staging access; production follows once your staging integration is green."
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "For developers, staging access is enabled by allowlisting OAuth redirect details during application review, and production follows after a working staging integration.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p3",
+                "quote": "Developers: staging access is enabled by allowlisting your OAuth redirect details during application review; production follows after a working staging integration."
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "To register a new client redirect URI or scheme, email builders@swiggy.in.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p2",
+                "quote": "To register a new client redirect URI or scheme, email builders@swiggy.in."
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "Staging is at mcp-staging.swiggy.com/{server}, has the same shape as production and is backed by seeded data with no real orders.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p3",
+                "quote": "Staging access at mcp-staging.swiggy.com/{server} - same shape as production, backed by seeded data (no real orders)."
+              }
+            ],
+            "note": null
+          }
+        }
+      ],
+      "testingStatus": {
+        "status": "documentation_only"
+      }
+    },
+    {
+      "id": "complete-go-live-checks-and-roll-out",
+      "title": "Complete go-live checks and roll out",
+      "description": "Before real user traffic, staging must be green for at least 48 hours and builders@swiggy.in must confirm production access. Give Swiggy an email and Slack channel for your on-call team. Access then ramps up gradually.",
+      "products": [],
+      "stage": "public_launch",
+      "effort": {
+        "minMinutes": 30,
+        "maxMinutes": 120,
+        "assumption": "Assumes monitoring and an on-call contact already exist. The 48-hour wait is not included."
+      },
+      "responsibility": {
+        "developer": "Share on-call contacts and join Swiggy's validation.",
+        "agent": "Check the go-live list and monitor errors during ramp-up."
+      },
+      "values": [],
+      "claims": [
+        {
+          "text": "Go-live follows a gradual rollout: joint validation, access ramped up gradually, then live when everything is solid.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p4",
+                "quote": "We validate together, ramp up access gradually, and go live when everything is solid."
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "Go-live checklist, before first real-user traffic: staging has been green for at least 48 hours and production access has been confirmed by builders@swiggy.in.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p5",
+                "quote": "Access: staging has been green for ≥ 48 hours and production access has been confirmed by builders@swiggy.in."
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "Go-live checklist: Swiggy has an email and Slack channel to reach your on-call for S0/S1.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p5",
+                "quote": "Incident contact: Swiggy has an email + Slack channel to reach your on-call for S0/S1."
+              }
+            ],
+            "note": null
+          }
+        }
+      ],
+      "testingStatus": {
+        "status": "documentation_only"
+      }
+    }
+  ],
+  "scopes": [
+    {
+      "name": "mcp:tools",
+      "purpose": "Call any tool on any Swiggy MCP server that the signed-in user is allowed to use. It is not split into read and write.",
+      "requirement": "required",
+      "sensitivity": "unknown",
+      "evidence": {
+        "label": "official",
+        "support": [
+          {
+            "sourceId": "p2",
+            "quote": "| mcp:tools | Call any tool on any Swiggy MCP server the authenticated user is allowed to use |"
+          },
+          {
+            "sourceId": "p2",
+            "quote": "The v1 scope model is server-level, not read/write-split. Access to Food, Instamart, Dineout, and Scenes is controlled at the user level (via the user's Swiggy account) rather than via per-application allowlists."
+          },
+          {
+            "sourceId": "p5",
+            "quote": "Servers: you've confirmed which Swiggy MCP servers your integration calls (food, instamart, dineout, scenes); v1 scopes (mcp:tools/mcp:resources/mcp:prompts) are requested uniformly."
+          }
+        ],
+        "note": null
+      }
+    },
+    {
+      "name": "mcp:resources",
+      "purpose": "One of the v1 scopes requested by all integrations.",
+      "requirement": "required",
+      "sensitivity": "unknown",
+      "evidence": {
+        "label": "official",
+        "support": [
+          {
+            "sourceId": "p3",
+            "quote": "v1 scopes (mcp:tools, mcp:resources, mcp:prompts) apply uniformly; access is scoped at the user level."
+          },
+          {
+            "sourceId": "p5",
+            "quote": "Servers: you've confirmed which Swiggy MCP servers your integration calls (food, instamart, dineout, scenes); v1 scopes (mcp:tools/mcp:resources/mcp:prompts) are requested uniformly."
+          }
+        ],
+        "note": null
+      }
+    },
+    {
+      "name": "mcp:prompts",
+      "purpose": "One of the v1 scopes requested by all integrations.",
+      "requirement": "required",
+      "sensitivity": "unknown",
+      "evidence": {
+        "label": "official",
+        "support": [
+          {
+            "sourceId": "p3",
+            "quote": "v1 scopes (mcp:tools, mcp:resources, mcp:prompts) apply uniformly; access is scoped at the user level."
+          },
+          {
+            "sourceId": "p5",
+            "quote": "Servers: you've confirmed which Swiggy MCP servers your integration calls (food, instamart, dineout, scenes); v1 scopes (mcp:tools/mcp:resources/mcp:prompts) are requested uniformly."
+          }
+        ],
+        "note": null
+      }
+    }
+  ],
+  "verification": [
+    {
+      "condition": "Building and testing locally on http://localhost",
+      "products": [],
+      "audience": "own_use",
+      "required": "no",
+      "submission": [],
+      "wait": {
+        "status": "not_required",
+        "evidence": {
+          "label": "official",
+          "support": [
+            {
+              "sourceId": "p1",
+              "quote": "You don't need approval to start - steps 1 through 5 below run on http://localhost, free. You only apply for access when you're ready to hit production endpoints."
+            }
+          ],
+          "note": "No approval is needed for local development."
+        }
+      },
+      "evidence": {
+        "label": "official",
+        "support": [
+          {
+            "sourceId": "p1",
+            "quote": "You don't need approval to start - steps 1 through 5 below run on http://localhost, free. You only apply for access when you're ready to hit production endpoints."
+          },
+          {
+            "sourceId": "p6",
+            "quote": "No approval needed to start. Build locally for free, then apply only when you're ready to go live in production."
+          }
+        ],
+        "note": null
+      }
+    },
+    {
+      "condition": "Individual developer taking an integration to production",
+      "products": [],
+      "audience": "others",
+      "required": "yes",
+      "submission": [
+        "Company details or individual developer profile",
+        "Integration name and organization",
+        "Overview of how the integration works",
+        "Redirect URIs and static IP ranges or gateway IPs",
+        "Swiggy MCP servers used and expected volume",
+        "Use case and demo video link",
+        "Security contact, data handling and privacy declaration",
+        "Environment and infrastructure details",
+        "Acknowledgement of Swiggy MCP terms",
+        "Email of a technical contact"
+      ],
+      "wait": {
+        "status": "not_published",
+        "evidence": {
+          "label": "unknown",
+          "support": [],
+          "note": "No waiting time was found in the 8 pages we read."
+        }
+      },
+      "communityWait": {
+        "estimate": "More than 8 weeks in one case",
+        "note": "One developer, still waiting when they posted. They do not say which form they used. One report is too few to plan around.",
+        "reports": [
+          {
+            "waited": "58 days after everyone signed the agreement, production sign-in was still blocked.",
+            "postedAt": "2026-10-04",
+            "support": [
+              {
+                "sourceId": "p8",
+                "quote": "As of 4 October, it has been 58 days since the signed-agreement confirmation"
+              }
+            ]
+          }
+        ],
+        "context": []
+      },
+      "evidence": {
+        "label": "official",
+        "support": [
+          {
+            "sourceId": "p1",
+            "quote": "Production access is reviewed today, so record a short video of your agent flow working end-to-end and include the link with your application; it dramatically speeds up review."
+          },
+          {
+            "sourceId": "p1",
+            "quote": "Apply at /access with: - Integration name and organization"
+          },
+          {
+            "sourceId": "p4",
+            "quote": "04Redirect URI(s) for authentication flows 5. 05Static IP ranges or gateway IP(s)"
+          },
+          {
+            "sourceId": "p4",
+            "quote": "06Security contact for your team 7. 07Data handling and privacy declaration 8. 08Environment and infrastructure setup details 9. 09Acknowledgement of Swiggy MCP terms"
+          },
+          {
+            "sourceId": "p4",
+            "quote": "We review your security setup and infrastructure to keep users safe."
+          },
+          {
+            "sourceId": "p3",
+            "quote": "Swiggy MCP is invite-based in v1. We review every application. Good integrations get production OAuth redirect allowlisting fast; unclear ones get follow-up questions."
+          },
+          {
+            "sourceId": "p3",
+            "quote": "A concrete use case with real end users (not a sandbox demo)."
+          },
+          {
+            "sourceId": "p4",
+            "quote": "01Who you are - company details or individual developer profile 2. 02What you're building - a brief description of your use case 3. 03How it works - integration architecture overview"
+          },
+          {
+            "sourceId": "p3",
+            "quote": "Primary technical contact - email that reaches an engineer."
+          }
+        ],
+        "note": null
+      }
+    },
+    {
+      "condition": "Platform operator or enterprise with negotiated terms",
+      "products": [],
+      "audience": "others",
+      "required": "yes",
+      "submission": [
+        "The same details as an individual developer",
+        "Security attestations you have, such as SOC 2 or ISO 27001",
+        "Expected peak traffic",
+        "Where people will use it, such as voice, chat or an app, and in which countries",
+        "Commercial terms to negotiate with Swiggy"
+      ],
+      "wait": {
+        "status": "estimate",
+        "minDays": 28,
+        "maxDays": null,
+        "evidence": {
+          "label": "official",
+          "support": [
+            {
+              "sourceId": "p3",
+              "quote": "Platform operators / enterprise: variable - typically 4+ weeks because commercial terms are negotiated per-partner."
+            },
+            {
+              "sourceId": "p4",
+              "quote": "Custom terms can be negotiated for enterprise partners. Typical turnaround: 4+ weeks."
+            }
+          ],
+          "note": "Typically 4+ weeks"
+        }
+      },
+      "evidence": {
+        "label": "official",
+        "support": [
+          {
+            "sourceId": "p4",
+            "quote": "Pick the track that fits you. Both get full API access - the platform tailors the application flow to what we need from each."
+          },
+          {
+            "sourceId": "p3",
+            "quote": "Swiggy MCP is invite-based in v1. We review every application. Good integrations get production OAuth redirect allowlisting fast; unclear ones get follow-up questions."
+          },
+          {
+            "sourceId": "p3",
+            "quote": "Platform operators / enterprise: variable - typically 4+ weeks because commercial terms are negotiated per-partner."
+          },
+          {
+            "sourceId": "p3",
+            "quote": "For enterprise: security attestations available (SOC 2, ISO 27001), expected peak QPS, surfaces (voice/chat/app), end-user geography."
+          }
+        ],
+        "note": null
+      }
+    }
+  ],
+  "blockers": [
+    {
+      "id": "production-access-is-invite-based-and-reviewed",
+      "title": "Production access is invite-based and reviewed",
+      "detail": "Every application is reviewed, including a security check. Review looks for a concrete use case with real end users.",
+      "products": [],
+      "resolution": "Apply with a working end-to-end video, a clear use case and complete security details.",
+      "evidence": {
+        "label": "official",
+        "support": [
+          {
+            "sourceId": "p4",
+            "quote": "We review your security setup and infrastructure to keep users safe."
+          },
+          {
+            "sourceId": "p3",
+            "quote": "Swiggy MCP is invite-based in v1. We review every application. Good integrations get production OAuth redirect allowlisting fast; unclear ones get follow-up questions."
+          },
+          {
+            "sourceId": "p3",
+            "quote": "A concrete use case with real end users (not a sandbox demo)."
+          }
+        ],
+        "note": null
+      }
+    },
+    {
+      "id": "production-callback-may-stay-blocked",
+      "title": "Production callback may stay blocked",
+      "detail": "One developer reports that registration succeeded but the authorization page rejected the client as not whitelisted. On 4 October 2026 they reported 58 days since confirmation of a signed agreement. This is a single developer report, not a provider rule.",
+      "products": [],
+      "resolution": "Ask builders@swiggy.in to allowlist the exact redirect URI, and confirm it works before you announce a launch date.",
+      "evidence": {
+        "label": "community",
+        "support": [
+          {
+            "sourceId": "p2",
+            "quote": "To register a new client redirect URI or scheme, email builders@swiggy.in."
+          },
+          {
+            "sourceId": "p8",
+            "quote": "Tested Moodish’s production OAuth flow. Dynamic Client Registration succeeds, but the authorization page still rejects the client as not whitelisted."
+          },
+          {
+            "sourceId": "p8",
+            "quote": "Dynamic Client Registration accepts the production callback and returns a client ID. However, the authorization page displays:"
+          },
+          {
+            "sourceId": "p8",
+            "quote": "As of 4 October, it has been 58 days since the signed-agreement confirmation and 48 days since I raised the duplicate-signing concern."
+          },
+          {
+            "sourceId": "p8",
+            "quote": "I completed the Builders Club agreement in August, but production sign-in remains blocked more than eight weeks later."
+          }
+        ],
+        "note": null
+      }
+    },
+    {
+      "id": "cross-border-processing-needs-agreements",
+      "title": "Cross-border processing needs agreements",
+      "detail": "Processing MCP responses outside India, such as LLM inference in the US, requires a signed Data Processing Agreement before production, plus Standard Contractual Clauses or an equivalent mechanism.",
+      "products": [],
+      "resolution": "Check where your servers and model provider process data, and raise this early.",
+      "evidence": {
+        "label": "official",
+        "support": [
+          {
+            "sourceId": "p7",
+            "quote": "If your platform processes MCP responses outside India (e.g. your LLM inference runs in US-East), you must:\n\n1. Have a signed Data Processing Agreement with Swiggy before production."
+          },
+          {
+            "sourceId": "p7",
+            "quote": "Maintain Standard Contractual Clauses (SCCs) or equivalent cross-border transfer mechanisms."
+          }
+        ],
+        "note": null
+      }
+    },
+    {
+      "id": "data-use-is-restricted",
+      "title": "Data use is restricted",
+      "detail": "Using Swiggy data for analytics, advertising or model training needs explicit user consent and a DPA. User PII should not be kept beyond the current session without your own lawful basis and consent. You also may not share your access with unapproved third parties.",
+      "products": [],
+      "resolution": "Design storage, consent and deletion around these limits before applying.",
+      "evidence": {
+        "label": "official",
+        "support": [
+          {
+            "sourceId": "p4",
+            "quote": "01Reselling or sharing your MCP access with unapproved third parties"
+          },
+          {
+            "sourceId": "p7",
+            "quote": "Do not use Swiggy-originated data for analytics, advertising, or model training without explicit user consent and a DPA."
+          },
+          {
+            "sourceId": "p7",
+            "quote": "Do not persist user PII longer than needed to serve the current session - unless you have your own lawful basis and user consent."
+          }
+        ],
+        "note": null
+      }
+    }
+  ],
+  "sources": [
+    {
+      "id": "p1",
+      "url": "https://mcp.swiggy.com/builders/docs/start/developer/",
+      "title": "Developer quickstart · Swiggy Builders Club",
+      "kind": "official",
+      "retrievedAt": "2026-12-24T15:14:41.000Z"
+    },
+    {
+      "id": "p4",
+      "url": "https://mcp.swiggy.com/builders/access/",
+      "title": "Apply for Production Access | Swiggy Builders Club",
+      "kind": "official",
+      "retrievedAt": "2026-12-24T15:12:58.000Z"
+    },
+    {
+      "id": "p3",
+      "url": "https://mcp.swiggy.com/builders/docs/operate/access/",
+      "title": "Access & onboarding · Swiggy Builders Club",
+      "kind": "official",
+      "retrievedAt": "2026-12-23T17:57:22.000Z"
+    },
+    {
+      "id": "p2",
+      "url": "https://mcp.swiggy.com/builders/docs/start/authenticate/",
+      "title": "Authenticate · Swiggy Builders Club",
+      "kind": "official",
+      "retrievedAt": "2026-12-23T12:08:56.000Z"
+    },
+    {
+      "id": "p5",
+      "url": "https://mcp.swiggy.com/builders/docs/build/ship-to-production/",
+      "title": "Ship to production · Swiggy Builders Club",
+      "kind": "official",
+      "retrievedAt": "2026-12-24T15:14:57.000Z"
+    },
+    {
+      "id": "p6",
+      "url": "https://mcp.swiggy.com/builders/developers/",
+      "title": "For Developers | Swiggy Builders Club",
+      "kind": "official",
+      "retrievedAt": "2026-12-23T12:14:23.000Z"
+    },
+    {
+      "id": "p7",
+      "url": "https://mcp.swiggy.com/builders/docs/operate/data-and-compliance/",
+      "title": "Data & compliance · Swiggy Builders Club",
+      "kind": "official",
+      "retrievedAt": "2026-12-23T23:45:14.000Z"
+    },
+    {
+      "id": "p8",
+      "url": "https://github.com/Swiggy/swiggy-mcp-server-manifest/issues/132",
+      "title": "Whitelist Moodish production OAuth callback — blocked 58 days after signed agreement · Issue #132 · Swiggy/swiggy-mcp-server-manifest",
+      "kind": "community",
+      "retrievedAt": "2026-10-07T15:04:17.000Z"
+    }
+  ],
+  "checkRecord": {
+    "checked": [
+      {
+        "statement": "No approval is needed to start: steps 1 through 5 run on http://localhost, free. You apply for access only when ready to hit production endpoints.",
+        "method": "source",
+        "checkedAt": "2026-12-24T15:19:30.943Z"
+      },
+      {
+        "statement": "The MCP client registers itself via Dynamic Client Registration, so there is no client identifier to apply for.",
+        "method": "source",
+        "checkedAt": "2026-12-24T15:19:30.943Z"
+      },
+      {
+        "statement": "The application at /access includes OAuth redirect URIs, which are exact-match and HTTPS, with http://localhost allowed for dev.",
+        "method": "source",
+        "checkedAt": "2026-12-24T15:19:30.943Z"
+      },
+      {
+        "statement": "Production access is reviewed; include a link to a short video of the agent flow working end-to-end with the application to speed up review.",
+        "method": "source",
+        "checkedAt": "2026-12-24T15:19:30.943Z"
+      },
+      {
+        "statement": "Applicants get staging access first; production access follows once the staging integration is green.",
+        "method": "source",
+        "checkedAt": "2026-12-24T15:19:30.943Z"
+      },
+      {
+        "statement": "The application states which servers you will call (food, instamart, dineout, scenes); v1 scopes are mcp:tools, mcp:resources and mcp:prompts.",
+        "method": "source",
+        "checkedAt": "2026-12-24T15:19:30.943Z"
+      },
+      {
+        "statement": "Apply at /access with integration name and organization, along with redirect URIs, servers, expected volume, use case and a demo video link.",
+        "method": "source",
+        "checkedAt": "2026-12-24T15:19:30.943Z"
+      },
+      {
+        "statement": "Authentication uses OAuth 2.1 with PKCE.",
+        "method": "source",
+        "checkedAt": "2026-12-24T15:19:30.943Z"
+      },
+      {
+        "statement": "Applicants pick a track: individual developers use 'Apply as Developer'; startups and enterprises use 'Apply as Enterprise'. Both get full API access.",
+        "method": "source",
+        "checkedAt": "2026-12-24T15:19:30.943Z"
+      },
+      {
+        "statement": "The application must include the redirect URI(s) for authentication flows, along with static IP ranges or gateway IP(s).",
+        "method": "source",
+        "checkedAt": "2026-12-24T15:19:30.943Z"
+      },
+      {
+        "statement": "The application must include a security contact, a data handling and privacy declaration, environment and infrastructure setup details, and acknowledgement of Swiggy MCP terms.",
+        "method": "source",
+        "checkedAt": "2026-12-24T15:19:30.943Z"
+      },
+      {
+        "statement": "Swiggy's review includes a security check of your security setup and infrastructure.",
+        "method": "source",
+        "checkedAt": "2026-12-24T15:19:30.943Z"
+      },
+      {
+        "statement": "Go-live follows a gradual rollout: joint validation, access ramped up gradually, then live when everything is solid.",
+        "method": "source",
+        "checkedAt": "2026-12-24T15:19:30.943Z"
+      },
+      {
+        "statement": "Reselling or sharing your MCP access with unapproved third parties is not allowed.",
+        "method": "source",
+        "checkedAt": "2026-12-24T15:19:30.943Z"
+      },
+      {
+        "statement": "Custom terms can be negotiated for enterprise partners, with a typical turnaround of 4+ weeks.",
+        "method": "source",
+        "checkedAt": "2026-12-24T15:19:30.943Z"
+      },
+      {
+        "statement": "A security audit summary, SOC2 / ISO certification (if available) and an expected traffic and scaling plan are optional in the application.",
+        "method": "source",
+        "checkedAt": "2026-12-24T15:19:30.943Z"
+      },
+      {
+        "statement": "Swiggy MCP is invite-based in v1 and every application is reviewed; good integrations get production OAuth redirect allowlisting fast.",
+        "method": "source",
+        "checkedAt": "2026-12-24T15:19:30.943Z"
+      },
+      {
+        "statement": "No client identifier application is needed: the MCP client registers itself via Dynamic Client Registration.",
+        "method": "source",
+        "checkedAt": "2026-12-24T15:19:30.943Z"
+      },
+      {
+        "statement": "Apply at /access and include a link to a video of the working integration; send it to builders@swiggy.in if the application form has no video field.",
+        "method": "source",
+        "checkedAt": "2026-12-24T15:19:30.943Z"
+      },
+      {
+        "statement": "Redirect URIs must be HTTPS and exact-match; `http://localhost` is allowed for local dev, and platform schemes such as `alexa://` and `googleassistant://` are allowed case-by-case.",
+        "method": "source",
+        "checkedAt": "2026-12-24T15:19:30.943Z"
+      },
+      {
+        "statement": "The v1 scopes `mcp:tools`, `mcp:resources` and `mcp:prompts` apply uniformly, and access is scoped at the user level.",
+        "method": "source",
+        "checkedAt": "2026-12-24T15:19:30.943Z"
+      },
+      {
+        "statement": "For developers, staging access is enabled by allowlisting OAuth redirect details during application review, and production follows after a working staging integration.",
+        "method": "source",
+        "checkedAt": "2026-12-24T15:19:30.943Z"
+      },
+      {
+        "statement": "Turnaround for platform operators and enterprise is variable, typically 4+ weeks, because commercial terms are negotiated per partner.",
+        "method": "source",
+        "checkedAt": "2026-12-24T15:19:30.943Z"
+      },
+      {
+        "statement": "Review looks for a concrete use case with real end users, not a sandbox demo.",
+        "method": "source",
+        "checkedAt": "2026-12-24T15:19:30.943Z"
+      },
+      {
+        "statement": "No application for or management of a client identity is needed: Swiggy MCP supports Dynamic Client Registration (RFC 7591) at POST /auth/register.",
+        "method": "source",
+        "checkedAt": "2026-12-24T15:19:30.943Z"
+      },
+      {
+        "statement": "Redirect URIs require HTTPS (except http://localhost for local development), are exact-match allowlisted with no wildcards, and custom schemes are allowed for known MCP clients (cursor://, vscode://, claude://, windsurf://).",
+        "method": "source",
+        "checkedAt": "2026-12-24T15:19:30.943Z"
+      },
+      {
+        "statement": "To register a new client redirect URI or scheme, email builders@swiggy.in.",
+        "method": "source",
+        "checkedAt": "2026-12-24T15:19:30.943Z"
+      },
+      {
+        "statement": "Every external caller uses OAuth 2.1 with PKCE.",
+        "method": "source",
+        "checkedAt": "2026-12-24T15:19:30.943Z"
+      },
+      {
+        "statement": "The mcp:tools scope allows calling any tool on any Swiggy MCP server the authenticated user is allowed to use.",
+        "method": "source",
+        "checkedAt": "2026-12-24T15:19:30.943Z"
+      },
+      {
+        "statement": "The v1 scope model is server-level, not read/write-split; access to Food, Instamart, Dineout and Scenes is controlled at user level rather than by per-application allowlists.",
+        "method": "source",
+        "checkedAt": "2026-12-24T15:19:30.943Z"
+      },
+      {
+        "statement": "The access token lasts 5 days, a refreshed token 30 days from each refresh, the user session 30 days idle (sliding), and the authorization code 120 seconds, single-use.",
+        "method": "source",
+        "checkedAt": "2026-12-24T15:19:30.943Z"
+      },
+      {
+        "statement": "Refresh tokens are supported: /auth/token accepts grant_type=refresh_token and returns a new access token and a new refresh token.",
+        "method": "source",
+        "checkedAt": "2026-12-24T15:19:30.943Z"
+      },
+      {
+        "statement": "Go-live checklist, before first real-user traffic: staging has been green for at least 48 hours and production access has been confirmed by builders@swiggy.in.",
+        "method": "source",
+        "checkedAt": "2026-12-24T15:19:30.943Z"
+      },
+      {
+        "statement": "Every URL the OAuth flow might redirect to must be allowlisted, with exact-match.",
+        "method": "source",
+        "checkedAt": "2026-12-24T15:19:30.943Z"
+      },
+      {
+        "statement": "The v1 scopes `mcp:tools`/`mcp:resources`/`mcp:prompts` are requested uniformly; confirm which Swiggy MCP servers (`food`, `instamart`, `dineout`, `scenes`) the integration calls.",
+        "method": "source",
+        "checkedAt": "2026-12-24T15:19:30.943Z"
+      },
+      {
+        "statement": "The gateway enforces per-user and aggregate rate caps; exceeding one returns `429 Too Many Requests` with a `Retry-After` header.",
+        "method": "source",
+        "checkedAt": "2026-12-24T15:19:30.943Z"
+      },
+      {
+        "statement": "On auth failures (401), re-run the OAuth flow and never retry with the same token.",
+        "method": "source",
+        "checkedAt": "2026-12-24T15:19:30.943Z"
+      },
+      {
+        "statement": "Go-live checklist: the product's data retention, deletion, and consent flows align with the data-and-compliance page.",
+        "method": "source",
+        "checkedAt": "2026-12-24T15:19:30.943Z"
+      },
+      {
+        "statement": "Go-live checklist: Swiggy has an email and Slack channel to reach your on-call for S0/S1.",
+        "method": "source",
+        "checkedAt": "2026-12-24T15:19:30.943Z"
+      },
+      {
+        "statement": "No approval is needed to start: you can build locally for free, then apply only when ready to go live in production.",
+        "method": "source",
+        "checkedAt": "2026-12-24T15:19:30.943Z"
+      },
+      {
+        "statement": "If your platform processes MCP responses outside India (e.g. LLM inference in US-East), you must have a signed Data Processing Agreement with Swiggy before production.",
+        "method": "source",
+        "checkedAt": "2026-12-24T15:19:30.943Z"
+      },
+      {
+        "statement": "Platforms processing MCP responses outside India must also maintain Standard Contractual Clauses (SCCs) or equivalent cross-border transfer mechanisms.",
+        "method": "source",
+        "checkedAt": "2026-12-24T15:19:30.943Z"
+      },
+      {
+        "statement": "Swiggy-originated data may not be used for analytics, advertising, or model training without explicit user consent and a DPA.",
+        "method": "source",
+        "checkedAt": "2026-12-24T15:19:30.943Z"
+      },
+      {
+        "statement": "Do not persist user PII longer than needed to serve the current session, unless you have your own lawful basis and user consent.",
+        "method": "source",
+        "checkedAt": "2026-12-24T15:19:30.943Z"
+      },
+      {
+        "statement": "If a user deletes their Swiggy account or requests deletion from you, derived data on your side must also be deleted.",
+        "method": "source",
+        "checkedAt": "2026-12-24T15:19:30.943Z"
+      },
+      {
+        "statement": "If you store or process Swiggy tool responses, hash user identifiers at rest unless a specific lawful basis requires plaintext.",
+        "method": "source",
+        "checkedAt": "2026-12-24T15:19:30.943Z"
+      },
+      {
+        "statement": "A developer (issue author, not Swiggy) reports on 4 October 2026 that Dynamic Client Registration succeeds, but the authorization page still rejects the client as not whitelisted.",
+        "method": "source",
+        "checkedAt": "2026-12-24T15:19:30.943Z"
+      },
+      {
+        "statement": "Per the issue author, Dynamic Client Registration accepts the production callback and returns a client ID, but the authorization page then shows a blocker.",
+        "method": "source",
+        "checkedAt": "2026-12-24T15:19:30.943Z"
+      },
+      {
+        "statement": "According to the issue author, the authorization page directs developers to the repository where the issue was filed to request whitelisting.",
+        "method": "source",
+        "checkedAt": "2026-12-24T15:19:30.943Z"
+      },
+      {
+        "statement": "The issue author reports that, as of 4 October (2026), 58 days had passed since the signed-agreement confirmation.",
+        "method": "source",
+        "checkedAt": "2026-12-24T15:19:30.943Z"
+      },
+      {
+        "statement": "The issue author says they completed the Builders Club agreement in August, but production sign-in remained blocked more than eight weeks later.",
+        "method": "source",
+        "checkedAt": "2026-12-24T15:19:30.943Z"
+      },
+      {
+        "statement": "The issue author reports that Dynamic Client Registration returned the client ID swiggy-mcp.",
+        "method": "source",
+        "checkedAt": "2026-12-24T15:19:30.943Z"
+      },
+      {
+        "statement": "The issue author lists their authentication as authorization-code flow with PKCE (S256) and requested scope mcp:tools.",
+        "method": "source",
+        "checkedAt": "2026-12-24T15:19:30.943Z"
+      },
+      {
+        "statement": "The issue author reports that registration sends client_name: Moodish, but the sign-in page displays a different name, “Sankalpjha”.",
+        "method": "source",
+        "checkedAt": "2026-12-24T15:19:30.943Z"
+      },
+      {
+        "statement": "The authorization address is GET https://mcp.swiggy.com/auth/authorize and the code is exchanged for an access token at POST https://mcp.swiggy.com/auth/token.",
+        "method": "source",
+        "checkedAt": "2026-12-24T15:19:30.943Z"
+      },
+      {
+        "statement": "Calls to the staging endpoint use seeded data and place no real orders, although staging access requires your OAuth redirect details to be allowlisted during application review.",
+        "method": "source",
+        "checkedAt": "2026-12-24T15:19:30.943Z"
+      },
+      {
+        "statement": "Staging is at mcp-staging.swiggy.com/{server}, has the same shape as production and is backed by seeded data with no real orders.",
+        "method": "source",
+        "checkedAt": "2026-12-24T15:19:30.943Z"
+      },
+      {
+        "statement": "MCP clients such as Claude Desktop, Cursor and ChatGPT register themselves without you seeing the step.",
+        "method": "source",
+        "checkedAt": "2026-12-24T15:34:38.995Z"
+      },
+      {
+        "statement": "Swiggy's token request example sends no client secret.",
+        "method": "source",
+        "checkedAt": "2026-12-24T15:34:38.995Z"
+      },
+      {
+        "statement": "Signing in opens a browser window that asks for a phone number and a one-time code.",
+        "method": "source",
+        "checkedAt": "2026-12-24T15:34:38.995Z"
+      },
+      {
+        "statement": "On a 401, try a token refresh first, then run authorization again if that fails.",
+        "method": "source",
+        "checkedAt": "2026-12-24T15:34:38.995Z"
+      },
+      {
+        "statement": "An expired token cannot be refreshed.",
+        "method": "source",
+        "checkedAt": "2026-12-24T15:34:38.995Z"
+      },
+      {
+        "statement": "You do not need issued credentials to start.",
+        "method": "source",
+        "checkedAt": "2026-12-24T15:34:38.995Z"
+      },
+      {
+        "statement": "To test the sign-in, you need a phone that can receive a one-time code, and probably a Swiggy account.",
+        "method": "source",
+        "checkedAt": "2026-12-24T15:34:38.995Z"
+      },
+      {
+        "statement": "To go live, prepare your company details or individual developer profile, a short description of your use case and an overview of how the integration works.",
+        "method": "source",
+        "checkedAt": "2026-12-24T15:34:38.995Z"
+      }
+    ],
+    "corrected": [
+      {
+        "before": "Production access is applied for by track: individual developers use 'Apply as Developer' (https://forms.gle/4vkeKyqm15Qb6fnJA); startups and enterprises use 'Apply as Enterprise' (https://forms.gle/U6hYGYLYWQPHWY826).",
+        "after": "Applicants pick a track: individual developers use 'Apply as Developer'; startups and enterprises use 'Apply as Enterprise'. Both get full API access.",
+        "reason": "The quote and the text around it show the track buttons but no form URLs."
+      },
+      {
+        "before": "According to the issue author, the authorization page directs developers to this GitHub repository (Swiggy/swiggy-mcp-server-manifest) to request whitelisting.",
+        "after": "According to the issue author, the authorization page directs developers to the repository where the issue was filed to request whitelisting.",
+        "reason": "The quote and the text around it do not name the repository."
+      },
+      {
+        "before": "Production access is invite-based and reviewed. Every application is reviewed, including a security check. Review looks for a concrete use case with real end users. Registering a client automatically does not give you production access.",
+        "after": "Production access is invite-based and reviewed. Every application is reviewed, including a security check. Review looks for a concrete use case with real end users.",
+        "reason": "The quotes say nothing about automatic client registration and production access."
+      },
+      {
+        "before": "The app is called mcp.swiggy.com.",
+        "after": "The app is called Swiggy.",
+        "reason": "The site's front page could not be read, so the run used the address. Swiggy's own pages name the publisher as Swiggy.",
+        "foundBy": "ai_assisted_review"
+      },
+      {
+        "before": "You can build against Swiggy MCP on http://localhost for free without approval. Your MCP client registers itself through Dynamic Client Registration and signs in with OAuth 2.1 and PKCE. Production use is invite-based in v1. You apply, every application is reviewed, you integrate on staging, and then you get production access.",
+        "after": "Your MCP client registers itself with Swiggy, so there is no client ID to apply for. You can build on your own computer without approval, which Swiggy says is free. Going live is invite-based: Swiggy reviews every application, you test on staging, and then you get production access. The pages we read do not say whether production access has a fee.",
+        "reason": "Swiggy says only that local development is free. The first wording left the cost of going live unsaid.",
+        "foundBy": "ai_assisted_review"
+      },
+      {
+        "before": "Developer portal: Swiggy's application page.",
+        "after": "Developer portal: the Swiggy Builders Club site.",
+        "reason": "The application page is only for going live. The first step needs no application.",
+        "foundBy": "ai_assisted_review"
+      },
+      {
+        "before": "Unknown: where to find the client ID and client secret.",
+        "after": "There is nothing to find. The MCP client registers itself and gets a client ID back.",
+        "reason": "Swiggy uses automatic client registration, so the question did not apply.",
+        "foundBy": "ai_assisted_review"
+      },
+      {
+        "before": "On a 401, run the OAuth flow again and do not retry with the same token.",
+        "after": "On a 401, try a refresh first, and ask the user to sign in again only if that fails.",
+        "reason": "Swiggy's sign-in page says to refresh first. Its go-live page only says to sign in again. We used the more detailed page.",
+        "foundBy": "ai_assisted_review"
+      },
+      {
+        "before": "Unknown: what a developer needs before starting, such as an account, plan or business documents.",
+        "after": "Nothing is issued before you start. To go live, Swiggy lists what to include: who you are, the use case, how it works, redirect addresses, IP addresses, a security contact, data handling, infrastructure and its terms.",
+        "reason": "Swiggy's access page has this list. The run had read it but left out the first three items. A fee is a separate question and is still unknown.",
+        "foundBy": "ai_assisted_review"
+      },
+      {
+        "before": "The application step gave no links to the two forms.",
+        "after": "Both forms are listed as values to copy.",
+        "reason": "Swiggy's access page links to them. Our automatic check had removed them because it compares text without its links.",
+        "foundBy": "ai_assisted_review"
+      },
+      {
+        "before": "What to prepare left out who you are, how the integration works and a technical contact.",
+        "after": "All three are listed.",
+        "reason": "Swiggy's two access pages ask for them.",
+        "foundBy": "ai_assisted_review"
+      },
+      {
+        "before": "The developer's report of a long wait appeared only as a blocker.",
+        "after": "It is also shown beside the unknown approval time, as one community report.",
+        "reason": "Community reports belong next to a missing official time, with their date and number.",
+        "foundBy": "ai_assisted_review"
+      },
+      {
+        "before": "Enterprise approval time: Unknown.",
+        "after": "Enterprise and platform operator approval typically takes 4+ weeks.",
+        "reason": "Swiggy publishes this time. Our code dropped it because it has no upper limit.",
+        "foundBy": "ai_assisted_review"
+      },
+      {
+        "before": "What enterprises prepare: application through the enterprise track; commercial terms negotiated with swiggy.",
+        "after": "It lists what Swiggy asks enterprises for, such as security attestations and expected peak traffic.",
+        "reason": "Swiggy's access page lists these.",
+        "foundBy": "ai_assisted_review"
+      },
+      {
+        "before": "Open questions about approval, its time, own use, scopes and fees all said no answer was found.",
+        "after": "Each one now says what Swiggy does publish and what is still missing.",
+        "reason": "Partial answers were in the pages. The questions stay open, so this does not change the status.",
+        "foundBy": "ai_assisted_review"
+      },
+      {
+        "before": "Composio's directory was searched for “mcp.swiggy.com”.",
+        "after": "It was searched for “Swiggy”. There is still no entry.",
+        "reason": "The first search used the address instead of the name.",
+        "foundBy": "ai_assisted_review"
+      }
+    ],
+    "unverified": [
+      {
+        "statement": "Is the provider's approval needed before other people can connect? Answer for each kind of distribution, including unlisted and custom.",
+        "reason": "Swiggy says it reviews every application for production access, for developers and for enterprises. Its pages do not cover other ways of sharing, such as giving people a tool they each run on their own computer.",
+        "question": "approval",
+        "affects": "approval"
+      },
+      {
+        "statement": "Is approval needed when the developer uses the app only on their own account or organization?",
+        "reason": "Local building needs no approval. Swiggy's pages do not say whether personal use against its live service does.",
+        "question": "own_use"
+      },
+      {
+        "statement": "How long does approval take for an individual developer?",
+        "reason": "Swiggy gives a time only for platform operators and enterprise partners.",
+        "question": "approval_time"
+      },
+      {
+        "statement": "How does a developer request restricted scopes or sensitive data?",
+        "reason": "Swiggy lists three broad scopes and says access is controlled through each user's account. We found no process for asking for more.",
+        "question": "restricted_access"
+      },
+      {
+        "statement": "Is there a fee for access, approval or launch, and how much is it?",
+        "reason": "Swiggy says only that local building is free. We found nothing about a fee for production access.",
+        "question": "fee"
+      },
+      {
+        "statement": "Does the provider support an app manifest or a pre-filled link, and what is its format?",
+        "reason": "We looked again through the 8 saved pages and found no answer.",
+        "question": "prefilled"
+      },
+      {
+        "statement": "Do new redirect URIs or additional Swiggy MCP servers need another review after approval?",
+        "reason": "We looked again through the 8 saved pages and found no answer."
+      },
+      {
+        "statement": "Whether you can call Swiggy's own servers from your computer before approval.",
+        "reason": "Swiggy's pages disagree. The quickstart says all its steps, including a first tool call, work on localhost without approval. The access page says to use a local stand-in, or staging once your redirect address is on the approved list."
+      },
+      {
+        "statement": "Whether the 4+ weeks also applies to startups.",
+        "reason": "Startups use the same form as enterprises, but Swiggy gives this time only for platform operators and enterprise partners."
+      }
+    ]
+  }
+}

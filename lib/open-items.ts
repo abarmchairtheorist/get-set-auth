@@ -83,7 +83,7 @@ function remaining(guide: Guide, item: Unverified): OpenItem | null {
       if (open.length === 0) return null;
       return {
         statement: `How long approval takes, if it is needed, for: ${routeList(guide, open)}.`,
-        reason: `The guide gives a time for ${needed.length - without.length} of ${guide.verification.length} routes. ${REST}`,
+        reason: `The guide gives a time for ${needed.length - without.length} of the ${needed.length - without.length + open.length} routes that need or may need approval. ${REST}`,
       };
     }
     case "launch_material": {

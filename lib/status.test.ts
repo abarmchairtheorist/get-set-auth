@@ -151,7 +151,7 @@ test("saved guides carry the data the status and time totals need", () => {
     assert.ok(steps.some((s) => s.access), slug);
     assert.ok(verification.every((v) => v.audience), slug);
     assert.ok(stageEffort(steps, "test_app") && stageEffort(steps, "public_launch"), slug);
-    // Filled in by hand, or looked up by our code in a live run.
-    assert.ok(ownApp?.directory ?? composioListing?.status === "found", slug);
+    // Filled in by hand, or looked up by our code. "none" is an answer, "failed" is not.
+    assert.ok(ownApp?.directory ?? ["found", "none"].includes(composioListing?.status ?? ""), slug);
   }
 });

@@ -50,7 +50,8 @@ const site = spawn(
       ANTHROPIC_API_KEY: live ? process.env.ANTHROPIC_API_KEY : "stand-in",
       ANTHROPIC_BASE_URL: live ? undefined : (api?.url ?? "http://127.0.0.1:9"),
       RESEARCH_MODE: api || live ? "live" : "pretend",
-      RESEARCH_BUDGET_USD: live ? String(left) : "5",
+      // STAND_IN_BUDGET is for seeing what a used-up budget looks like.
+      RESEARCH_BUDGET_USD: live ? String(left) : (process.env.STAND_IN_BUDGET ?? "5"),
       DATABASE_URL: local?.url ?? process.env.DATABASE_URL,
     },
   },
