@@ -185,6 +185,16 @@ const GuideShape = z.object({
     reason: text,
   }),
   researchedAt: z.iso.datetime(),
+  /** Whether the developer must register an app. Absent when nobody has checked. */
+  ownApp: z
+    .object({
+      answer: text,
+      /** Connecting to the provider without Composio. */
+      direct: ClaimSchema,
+      /** What Composio offers, from Composio's own docs. The first claim is the answer. */
+      composio: z.array(ClaimSchema).min(1),
+    })
+    .optional(),
   prerequisites: z.array(ClaimSchema),
   readyToUse: ReadyToUseSchema,
   steps: z.array(StepSchema).min(1),

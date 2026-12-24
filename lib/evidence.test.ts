@@ -46,6 +46,18 @@ test("flags an official source outside the provider's domains", () => {
   );
 });
 
+test("accepts Composio as official only for what Composio offers", () => {
+  const useComposio = (g: Draft) => {
+    const claim = g.prerequisites[0];
+    g.sources[0].url = "https://docs.composio.dev/toolkits/example";
+    Object.assign(g, { ownApp: { answer: "No", direct: claim, composio: [claim] } });
+  };
+  const issues = issuesAfter(useComposio);
+  assert.match(issues, /ownApp\.direct\.0: .*must quote an official source/);
+  assert.match(issues, /prerequisites\.0: .*must quote an official source/);
+  assert.doesNotMatch(issues, /ownApp\.composio|sources\.0/);
+});
+
 test("flags evidence citing a source that is not listed", () => {
   assert.match(
     issuesAfter((g) => (g.scopes[0].evidence.support[0].sourceId = "missing")),

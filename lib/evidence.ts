@@ -21,6 +21,10 @@ export type EvidenceContext = {
   pages: Record<string, string>;
 };
 
+/** Composio is the official source for what Composio offers, and for nothing else. */
+const COMPOSIO_DOMAINS = ["composio.dev"];
+const isComposioClaim = (path: string) => path.startsWith("ownApp.composio");
+
 export function isOnDomain(url: string, domains: string[]): boolean {
   const host = new URL(url).hostname;
   return domains.some((d) => host === d || host.endsWith(`.${d}`));
@@ -79,6 +83,12 @@ function listEvidence(guide: Guide): [string, Evidence][] {
     items.map((item, i): [string, Evidence] => [`${path}.${i}`, item.evidence]);
 
   return [
+    ...(guide.ownApp
+      ? [
+          ...at("ownApp.direct", [guide.ownApp.direct]),
+          ...at("ownApp.composio", guide.ownApp.composio),
+        ]
+      : []),
     ...at("prerequisites", guide.prerequisites),
     ...at(
       "readyToUse.items",
@@ -111,7 +121,7 @@ export function checkEvidence(
   guide.sources.forEach((source, i) => {
     if (
       source.kind === "official" &&
-      !isOfficialPage(source.url, recognisedDomains)
+      !isOfficialPage(source.url, [...recognisedDomains, ...COMPOSIO_DOMAINS])
     ) {
       fail(
         `sources.${i}`,
@@ -121,11 +131,12 @@ export function checkEvidence(
   });
 
   for (const [path, { label, support, note }] of listEvidence(guide)) {
+    const domains = isComposioClaim(path) ? COMPOSIO_DOMAINS : recognisedDomains;
     const isOfficial = support.some(({ sourceId }) => {
       const source = sources.get(sourceId);
       return (
         source?.kind === "official" &&
-        isOfficialPage(source.url, recognisedDomains)
+        isOfficialPage(source.url, domains)
       );
     });
 

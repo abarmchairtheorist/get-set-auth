@@ -27,6 +27,10 @@ for (const guide of guides) {
   });
 }
 
+test("a guide says whether you need your own OAuth app", () => {
+  for (const guide of guides) assert.ok(guide.ownApp, guide.slug);
+});
+
 test("Slack's review time is given in the two stages Slack publishes", () => {
   const waits = findGuide("slack")!.verification.map((v) => v.wait);
   const stages = waits.flatMap((w) => (w.status === "estimate" ? [w.stages] : []));

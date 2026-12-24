@@ -5,6 +5,7 @@ import { GuideHeader } from "@/components/guide/guide-header";
 import { GuideOverview } from "@/components/guide/guide-overview";
 import { GuideSection } from "@/components/guide/guide-section";
 import { GuideStepItem } from "@/components/guide/guide-step";
+import { OwnApp } from "@/components/guide/own-app";
 import { RouteWarning } from "@/components/guide/route-warning";
 import { WaitTime } from "@/components/guide/wait-time";
 import { GuideLayout } from "@/components/layout/guide-layout";
@@ -15,6 +16,7 @@ import { findGuide, guides } from "@/lib/guides";
 
 const sections = [
   { id: "overview", title: "Overview" },
+  { id: "own-app", title: "Your own OAuth app" },
   { id: "prerequisites", title: "Before you start" },
   { id: "ready-to-use", title: "Ready to use" },
   { id: "steps", title: "Setup steps" },
@@ -46,6 +48,7 @@ export default async function GuidePage({ params }: PageProps<"/guides/[slug]">)
     <GuideLayout sections={sections}>
       <GuideHeader guide={guide} />
       <GuideOverview guide={guide} />
+      <OwnApp guide={guide} />
 
       <GuideSection id="prerequisites" title="Before you start">
         {guide.prerequisites.length === 0 ? (

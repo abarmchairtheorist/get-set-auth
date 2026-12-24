@@ -16,6 +16,96 @@
     "reason": "Own-workspace use and unlisted distribution are fairly simple. A Marketplace listing needs 10 active workspaces, a video demo, test accounts and a review whose functional stage alone can take up to 10 weeks."
   },
   "researchedAt": "2026-12-23T20:28:22.611Z",
+  "ownApp": {
+    "answer": "Not if you use Composio's shared Slack app. Yes if you connect to Slack directly.",
+    "direct": {
+      "text": "Yes. Slack's OAuth flow uses your own app's client ID and client secret.",
+      "evidence": {
+        "label": "official",
+        "support": [
+          {
+            "sourceId": "p2",
+            "quote": "Include both your app's client ID, which is found in the App Management page"
+          },
+          {
+            "sourceId": "p2",
+            "quote": "You have to prove both that you have the right temporary authorization code, and that you have your app's client secret."
+          }
+        ],
+        "note": null
+      }
+    },
+    "composio": [
+      {
+        "text": "No. Composio provides the Slack app, so you do not register anything with Slack.",
+        "evidence": {
+          "label": "official",
+          "support": [
+            {
+              "sourceId": "composio-slack",
+              "quote": "Composio-managed OAuth available"
+            },
+            {
+              "sourceId": "composio-managed-apps",
+              "quote": "You don't register anything with Slack for either one."
+            }
+          ],
+          "note": null
+        }
+      },
+      {
+        "text": "You still need your own app for scopes Composio's apps do not request, or for your own app name on Slack's consent screen together with new-message triggers.",
+        "evidence": {
+          "label": "official",
+          "support": [
+            {
+              "sourceId": "composio-managed-apps",
+              "quote": "Use your own Slack app when you need message triggers and your app name on the Slack consent screen, or scopes that neither managed app requests."
+            }
+          ],
+          "note": null
+        }
+      },
+      {
+        "text": "Composio has two Slack apps. Standard is approved by Slack but does not receive new-message triggers. Legacy receives them, but is not approved and has lower rate limits.",
+        "evidence": {
+          "label": "official",
+          "support": [
+            {
+              "sourceId": "composio-managed-apps",
+              "quote": "Slack has approved Standard but not Legacy."
+            },
+            {
+              "sourceId": "composio-managed-apps",
+              "quote": "Standard | Yes | Higher | Every Slack trigger except the four below"
+            },
+            {
+              "sourceId": "composio-managed-apps",
+              "quote": "Legacy | No | Lower | Every Slack trigger"
+            },
+            {
+              "sourceId": "composio-managed-apps",
+              "quote": "Use Standard unless your product reacts to new Slack messages."
+            }
+          ],
+          "note": null
+        }
+      },
+      {
+        "text": "Composio's apps are shared with other customers, so you may run into shared rate limits as you grow.",
+        "evidence": {
+          "label": "official",
+          "support": [
+            {
+              "sourceId": "composio-managed-apps",
+              "quote": "Because the OAuth app is shared, you may run into shared provider rate limits as your usage grows."
+            }
+          ],
+          "note": null
+        }
+      }
+    ]
+  },
   "prerequisites": [
     {
       "text": "A Slack workspace to develop in. You can distribute the app to other workspaces later.",
@@ -1524,6 +1614,31 @@
         "statement": "Apps that do not meet these thresholds cannot resubmit for 30 days.",
         "method": "source",
         "checkedAt": "2026-12-24T06:45:57.912Z"
+      },
+      {
+        "statement": "Yes. Slack's OAuth flow uses your own app's client ID and client secret.",
+        "method": "source",
+        "checkedAt": "2026-12-24T06:58:23.199Z"
+      },
+      {
+        "statement": "No. Composio provides the Slack app, so you do not register anything with Slack.",
+        "method": "source",
+        "checkedAt": "2026-12-24T06:58:23.199Z"
+      },
+      {
+        "statement": "You still need your own app for scopes Composio's apps do not request, or for your own app name on Slack's consent screen together with new-message triggers.",
+        "method": "source",
+        "checkedAt": "2026-12-24T06:58:23.199Z"
+      },
+      {
+        "statement": "Composio has two Slack apps. Standard is approved by Slack but does not receive new-message triggers. Legacy receives them, but is not approved and has lower rate limits.",
+        "method": "source",
+        "checkedAt": "2026-12-24T06:58:23.199Z"
+      },
+      {
+        "statement": "Composio's apps are shared with other customers, so you may run into shared rate limits as you grow.",
+        "method": "source",
+        "checkedAt": "2026-12-24T06:58:23.199Z"
       }
     ],
     "corrected": [
@@ -1656,6 +1771,20 @@
       "title": "Updated low-usage submission criteria for Slack Marketplace apps, 2 November 2026",
       "kind": "official",
       "retrievedAt": "2026-12-24T06:44:25.948Z"
+    },
+    {
+      "id": "composio-managed-apps",
+      "url": "https://docs.composio.dev/toolkits/managed-auth",
+      "title": "Composio: Managed OAuth apps",
+      "kind": "official",
+      "retrievedAt": "2026-12-24T06:57:15.693Z"
+    },
+    {
+      "id": "composio-slack",
+      "url": "https://docs.composio.dev/toolkits/slack",
+      "title": "Composio: Slack toolkit",
+      "kind": "official",
+      "retrievedAt": "2026-12-24T06:57:15.693Z"
     }
   ]
 }

@@ -15,6 +15,12 @@ export function GuideOverview({ guide }: { guide: Guide }) {
   return (
     <GuideSection id="overview" title="Overview">
       <dl className="divide-y divide-border border-y border-border">
+        <Row term="Own OAuth app?">
+          {guide.ownApp?.answer ?? "Unknown"}{" "}
+          <a href="#own-app" className={link}>
+            Why
+          </a>
+        </Row>
         <Row term="Approval">
           <ul className="space-y-4">
             {guide.verification.map((v) => (

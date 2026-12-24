@@ -16,6 +16,54 @@
     "reason": "Creating the app is short. Public distribution adds a fee, testing and app review, and some scopes or data need separate approval. Use only within your own organization is simpler."
   },
   "researchedAt": "2026-12-24T04:40:13.501Z",
+  "ownApp": {
+    "answer": "Yes, both directly and through Composio.",
+    "direct": {
+      "text": "Yes. Shopify's OAuth flow uses your own app's client ID and client secret.",
+      "evidence": {
+        "label": "official",
+        "support": [
+          {
+            "sourceId": "p1",
+            "quote": "You have your app's client ID and client secret from the Dev Dashboard."
+          }
+        ],
+        "note": null
+      }
+    },
+    "composio": [
+      {
+        "text": "Yes. Composio does not offer a managed Shopify app. Register your own, then give Composio its client ID and client secret.",
+        "evidence": {
+          "label": "official",
+          "support": [
+            {
+              "sourceId": "composio-shopify",
+              "quote": "Composio-managed OAuth not available"
+            },
+            {
+              "sourceId": "composio-managed-apps",
+              "quote": "Register your own OAuth app when a toolkit does not have managed OAuth. Then create a custom auth config with the app's client ID and client secret."
+            }
+          ],
+          "note": null
+        }
+      },
+      {
+        "text": "This could change. Composio's help text mentions a default Shopify app that may be under review or expired, and says to use your own until it is restored.",
+        "evidence": {
+          "label": "official",
+          "support": [
+            {
+              "sourceId": "composio-shopify",
+              "quote": "The default Shopify OAuth app may be under review or expired. Use your own OAuth app or API authentication method until the default is restored."
+            }
+          ],
+          "note": null
+        }
+      }
+    ]
+  },
   "prerequisites": [
     {
       "text": "A user account with app development permissions.",
@@ -1335,6 +1383,21 @@
         "statement": "Custom distribution does not require approval.",
         "method": "source",
         "checkedAt": "2026-12-24T06:35:03.530Z"
+      },
+      {
+        "statement": "Yes. Shopify's OAuth flow uses your own app's client ID and client secret.",
+        "method": "source",
+        "checkedAt": "2026-12-24T06:58:23.200Z"
+      },
+      {
+        "statement": "Yes. Composio does not offer a managed Shopify app. Register your own, then give Composio its client ID and client secret.",
+        "method": "source",
+        "checkedAt": "2026-12-24T06:58:23.200Z"
+      },
+      {
+        "statement": "This could change. Composio's help text mentions a default Shopify app that may be under review or expired, and says to use your own until it is restored.",
+        "method": "source",
+        "checkedAt": "2026-12-24T06:58:23.200Z"
       }
     ],
     "corrected": [
@@ -1414,6 +1477,20 @@
       "title": "Manage your app credentials",
       "kind": "official",
       "retrievedAt": "2026-12-23T14:47:42.000Z"
+    },
+    {
+      "id": "composio-managed-apps",
+      "url": "https://docs.composio.dev/toolkits/managed-auth",
+      "title": "Composio: Managed OAuth apps",
+      "kind": "official",
+      "retrievedAt": "2026-12-24T06:57:15.693Z"
+    },
+    {
+      "id": "composio-shopify",
+      "url": "https://docs.composio.dev/toolkits/shopify",
+      "title": "Composio: Shopify toolkit",
+      "kind": "official",
+      "retrievedAt": "2026-12-24T06:57:15.693Z"
     }
   ]
 }
