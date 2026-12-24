@@ -866,9 +866,16 @@ Content
 - products, on steps, verification and blockers: if the pages cover several of the provider's products, list the ones the item applies to, named exactly as its cited pages name them. Use [] if the cited pages are about the provider as a whole, or if it has only one product. A rule, limit or waiting time from one product's page applies to that product only: name the product in the text as well, and give products with different reviews separate verification entries.
 - blockers: what is most likely to stop or delay the developer, main one first.
 - readyToUse: only if a claim confirms the provider supports an app manifest or pre-filled link. For a manifest, value is valid JSON using only fields that claims confirm. Otherwise leave it empty.
-- agentSummary and developerSummary: one sentence each, starting with a verb such as "Drafts" or "Signs in".
+- agentSummary and developerSummary: one sentence each, telling an agent or the reader what to do, starting with a verb such as "Draft" or "Sign in".
 
-Style: plain, direct and specific. Short sentences. No marketing language.`,
+Style: plain, direct and specific. Short sentences. No marketing language.
+- Speak to the reader as "you". Never write "the developer" for the reader. Do not write "we", except in "the pages we read".
+- US spelling. Never change the spelling or wording of a quote, a name or a page title.
+- Numerals for times and counts. Write ranges with "to", such as "24 to 48 hours", and open-ended times as "4 weeks or more", never "4+ weeks". A provider's time keeps its numbers and units.
+- Sentence case for titles. Full sentences end with a period, titles and labels do not. Never join a list with semicolons.
+- Match singular and plural to the number: "1 step", "2 steps".
+- Always write "redirect URL", unless you are naming a provider's field or parameter that is called something else. Write "SOC 2".
+- blocker titles: a plain consequence for the reader, such as "Public apps must pass App Store review" or "Users in other regions can't connect until you turn on Multi-DC". Never a bare label such as "Data center mismatch", and never more than its claims support.`,
     prompt: JSON.stringify(
       {
         provider: { name: provider.name, website: provider.website },

@@ -8,8 +8,8 @@
   "summary": "You can create a Slack app and install it in your own workspace, but we found no official answer on whether using it only there needs Slack review. Slack did not ask for one in our test. Installing it in other workspaces requires an OAuth 2.0 flow with HTTPS and public distribution turned on. Commercial apps should be listed in the Slack Marketplace, which requires review and at least 10 active workspaces before you can submit.",
   "mainBlockerId": "10-active-workspaces-needed-before-submission",
   "responsibilitySummary": {
-    "agent": "Drafts the manifest, builds and checks the OAuth flow, and prepares scope explanations, test instructions and a demo script.",
-    "developer": "Signs in, creates the app, decides on scopes and distribution, activates public distribution, recruits workspaces and submits for review."
+    "agent": "Draft the manifest, build and check the OAuth flow, and prepare scope explanations, test instructions and a demo script.",
+    "developer": "Sign in, create the app, decide on scopes and distribution, activate public distribution, recruit workspaces and submit for review."
   },
   "difficulty": {
     "level": "high",
@@ -18,7 +18,7 @@
   "researchedAt": "2026-12-23T20:28:22.611Z",
   "setupTest": {
     "testedAt": "2026-12-24T14:19:58.000Z",
-    "conditions": "one free workspace",
+    "conditions": "1 free workspace",
     "time": "Our small test app took about 18 minutes with an agent, about 14 of them waiting on steps that needed a person.",
     "note": "Some of that waiting was the agent's mistake. Twice, the person could not find the right page because the agent had left another tab in front. We did not measure how much time this added."
   },
@@ -60,7 +60,7 @@
         }
       },
       {
-        "text": "Composio has two Slack apps. Standard is approved by Slack but does not receive new-message triggers. Legacy receives them, but is not approved and has lower rate limits.",
+        "text": "Composio has 2 Slack apps. Standard is approved by Slack but does not receive new-message triggers. Legacy receives them, but is not approved and has lower rate limits.",
         "evidence": {
           "label": "official",
           "support": [
@@ -244,7 +244,7 @@
     {
       "id": "create-the-app",
       "title": "Create the app",
-      "description": "On the apps page, click Create New App. To configure by hand, select Pick features and click Continue. To use a manifest, paste it, pick a development workspace and click Next. In our test with a pre-filled manifest link, the last button was Create and Install, so the app was installed straight away. Slack also creates an app-level token with the app. Revoke it if you don't need it, under Basic Information > App-Level Tokens.",
+      "description": "On the apps page, click Create New App. To configure by hand, select Pick features and click Continue. To use a manifest, paste it, pick a development workspace and click Next. In our test with a pre-filled manifest link, the last button was Create and Install, so the app was installed right away. Slack also creates an app-level token with the app. Revoke it if you don't need it, under Basic Information > App-Level Tokens.",
       "stage": "test_app",
       "access": "self_serve",
       "effort": {
@@ -492,14 +492,14 @@
         "findings": [
           "Slack rejected chat:write.public as optional while chat:write was required. The error was \"Missing bot optional extension scopes `chat:write`\". We did not try making both optional."
         ],
-        "agent": "Chose the two scopes and fixed the manifest error.",
+        "agent": "Chose the 2 scopes and fixed the manifest error.",
         "person": []
       }
     },
     {
       "id": "set-the-redirect-url-and-build-oauth",
       "title": "Set the redirect URL and build OAuth",
-      "description": "Add a Redirect URL under OAuth & Permissions. Use HTTPS before other workspaces install the app. For testing in your own workspace, http://localhost worked for us with PKCE never turned on. The redirect_uri you send must match the Redirect URL or be a subdirectory of it, and it cannot contain #. Send users to the authorize URL. The temporary code you receive expires after ten minutes. Find the client ID and client secret on the app settings page, under Basic Information > App Credentials.",
+      "description": "Add a Redirect URL under OAuth & Permissions. Use HTTPS before other workspaces install the app. For testing in your own workspace, http://localhost worked for us with PKCE never turned on. The redirect_uri you send must match the Redirect URL or be a subdirectory of it, and it cannot contain #. Send users to the authorize URL. The temporary code you receive expires after 10 minutes. Find the client ID and client secret on the app settings page, under Basic Information > App Credentials.",
       "stage": "test_app",
       "effort": {
         "minMinutes": 60,
@@ -586,7 +586,7 @@
           }
         },
         {
-          "text": "The temporary authorization code received at the Redirect URL expires after ten minutes.",
+          "text": "The temporary authorization code received at the Redirect URL expires after 10 minutes.",
           "evidence": {
             "label": "official",
             "support": [
@@ -674,7 +674,7 @@
       ],
       "testingStatus": {
         "status": "attempted",
-        "result": "Worked. OAuth completed with http://localhost, and Slack returned a bot token with the two scopes we asked for. We cancelled the token after the test.",
+        "result": "Worked. OAuth completed with http://localhost, and Slack returned a bot token with the 2 scopes we asked for. We canceled the token after the test.",
         "findings": [
           "The client secret was where this step says, hidden behind a Show button."
         ],
@@ -705,7 +705,7 @@
       },
       "responsibility": {
         "developer": "Authorize the install and test the app in Slack.",
-        "agent": "Check API responses and missing-scope errors, including behaviour when optional scopes are declined."
+        "agent": "Check API responses and missing-scope errors, including behavior when optional scopes are declined."
       },
       "values": [],
       "claims": [
@@ -751,7 +751,7 @@
       ],
       "testingStatus": {
         "status": "attempted",
-        "result": "Worked. The app was already installed from step 1, and one test message arrived in a public channel the app had not joined. We did not test reinstalling after a scope change.",
+        "result": "Worked. The app was already installed from step 1, and 1 test message arrived in a public channel the app had not joined. We did not test reinstalling after a scope change.",
         "agent": "Sent the test message and checked that it arrived.",
         "person": []
       }
@@ -759,7 +759,7 @@
     {
       "id": "activate-public-distribution",
       "title": "Activate public distribution",
-      "description": "Open Manage Distribution, complete the checklist and click Activate Public Distribution. The checklist had four items when we read it, listed below. Users in other workspaces can then complete your OAuth flow. Without this, outside installs fail.",
+      "description": "Open Manage Distribution, complete the checklist and click Activate Public Distribution. The checklist had 4 items when we read it, listed below. Users in other workspaces can then complete your OAuth flow. Without this, outside installs fail.",
       "stage": "public_launch",
       "effort": {
         "minMinutes": 10,
@@ -833,11 +833,11 @@
       "testingStatus": {
         "status": "read_only",
         "read": "checklist",
-        "result": "We did not tick anything or activate distribution. The Activate button stayed disabled.",
+        "result": "We did not check any item or activate distribution. The Activate button stayed disabled.",
         "findings": [
-          "Enable Features & Functionality: lists features such as bots, slash commands and permissions. Already ticked for our app.",
-          "Add OAuth Redirect URLs: already ticked for our app.",
-          "Remove Hard Coded Information: you tick a box to confirm that no tokens or webhook URLs are hard-coded.",
+          "Enable Features & Functionality: lists features such as bots, slash commands and permissions. Already checked for our app.",
+          "Add OAuth Redirect URLs: already checked for our app.",
+          "Remove Hard Coded Information: you check a box to confirm that no tokens or webhook URLs are hard-coded.",
           "Use HTTPS For Your Features: still open for our app, because its redirect URL was http://localhost."
         ],
         "agent": "Read the checklist.",
@@ -933,7 +933,7 @@
     {
       "id": "submit-to-the-slack-marketplace",
       "title": "Submit to the Slack Marketplace",
-      "description": "Submit a production-ready app with test credentials and a short video. For a new app, the video should show installation and OAuth, set-up and end-to-end use, including uninstallation. All requested scopes and features must be testable or fully demonstrated.",
+      "description": "Submit a production-ready app with test credentials and a short video. For a new app, the video should show installation and OAuth, setup and end-to-end use, including uninstallation. All requested scopes and features must be testable or fully demonstrated.",
       "stage": "public_launch",
       "effort": {
         "minMinutes": 120,
@@ -960,7 +960,7 @@
           }
         },
         {
-          "text": "A short video demo is required for new submissions and for updates that add functionality or scopes. For new submissions it should show installation and OAuth, set-up and end-to-end functionality including uninstallation.",
+          "text": "A short video demo is required for new submissions and for updates that add functionality or scopes. For new submissions it should show installation and OAuth, setup and end-to-end functionality including uninstallation.",
           "evidence": {
             "label": "official",
             "support": [
@@ -1071,7 +1071,7 @@
         "support": [],
         "note": "The pages we read do not say."
       },
-      "answer": "Unknown whether Slack review is required",
+      "answer": "We don't know if Slack review is required",
       "tested": "Slack did not ask for a review when we created, installed and used our app. This is what happened in our test, not Slack's rule. We own the workspace, so we did not test whether an admin must approve the app."
     },
     {
@@ -1390,7 +1390,7 @@
   "blockers": [
     {
       "id": "10-active-workspaces-needed-before-submission",
-      "title": "10 active workspaces needed before submission",
+      "title": "You need 10 active workspaces before you can submit",
       "detail": "A Marketplace submission needs at least 10 installs on active workspaces, kept throughout the review. Security and compliance partners working with the Discovery API are exempt.",
       "resolution": "Activate unlisted distribution first and onboard users.",
       "evidence": {
@@ -1414,7 +1414,7 @@
     },
     {
       "id": "limits-on-unlisted-apps",
-      "title": "Limits on unlisted apps",
+      "title": "Unlisted apps can read fewer messages and can't use the Real-time Search API",
       "detail": "For installs after May 29, 2025, unlisted apps get Tier 1 limits and up to 15 messages per request on conversations.history and conversations.replies. They also cannot use the Real-time Search API.",
       "resolution": "Design around these limits until the app is listed in the Marketplace.",
       "evidence": {
@@ -1434,7 +1434,7 @@
     },
     {
       "id": "workspace-admin-restrictions",
-      "title": "Workspace admin restrictions",
+      "title": "Some workspaces limit which apps people can install",
       "detail": "Some workspaces require an admin to authorize installs. Others may allow only Marketplace apps, which can make reaching 10 workspaces harder.",
       "resolution": "Ask each target workspace about its install policy early.",
       "evidence": {
@@ -1450,7 +1450,7 @@
     },
     {
       "id": "disallowed-scopes-and-app-types",
-      "title": "Disallowed scopes and app types",
+      "title": "Slack won't list apps that use certain scopes or coded workflows",
       "detail": "Marketplace apps must not request legacy or restricted scopes, broad workspace data scopes or coded workflow scopes. Coded workflows cannot be listed.",
       "resolution": "Check your scopes against the review guide before building.",
       "evidence": {
@@ -1474,8 +1474,8 @@
     },
     {
       "id": "long-review-and-locked-live-app",
-      "title": "Long review and locked live app",
-      "detail": "Functional review can take up to 10 weeks. After publishing, scope and redirect URI changes do not work until reviewed and published. Installs requesting unapproved scopes fail with unapproved_scope.",
+      "title": "Functional review can take up to 10 weeks, and changes to a live app need review too",
+      "detail": "Functional review can take up to 10 weeks. After publishing, scope and redirect URL changes do not work until reviewed and published. Installs requesting unapproved scopes fail with unapproved_scope.",
       "resolution": "Settle scopes and redirect URLs before submitting. Request new scopes in production only after approval.",
       "evidence": {
         "label": "official",
@@ -1619,7 +1619,7 @@
         "checkedAt": "2026-12-23T20:28:22.611Z"
       },
       {
-        "statement": "The temporary authorization code received at the Redirect URL expires after ten minutes.",
+        "statement": "The temporary authorization code received at the Redirect URL expires after 10 minutes.",
         "method": "source",
         "checkedAt": "2026-12-23T20:28:22.611Z"
       },
@@ -1634,7 +1634,7 @@
         "checkedAt": "2026-12-23T20:28:22.611Z"
       },
       {
-        "statement": "A short video demo is required for new submissions and for updates that add functionality or scopes. For new submissions it should show installation and OAuth, set-up and end-to-end functionality including uninstallation.",
+        "statement": "A short video demo is required for new submissions and for updates that add functionality or scopes. For new submissions it should show installation and OAuth, setup and end-to-end functionality including uninstallation.",
         "method": "source",
         "checkedAt": "2026-12-23T20:28:22.611Z"
       },
@@ -1654,7 +1654,7 @@
         "checkedAt": "2026-12-23T20:28:22.611Z"
       },
       {
-        "statement": "On a published app, changes affected by app configuration, such as scope changes or updated redirect URIs, do not work until submitted and published.",
+        "statement": "On a published app, changes affected by app configuration, such as scope changes or updated redirect URLs, do not work until submitted and published.",
         "method": "source",
         "checkedAt": "2026-12-23T20:28:22.611Z"
       },
@@ -1729,7 +1729,7 @@
         "checkedAt": "2026-12-23T20:28:22.611Z"
       },
       {
-        "statement": "For a published app, updates affected by app configuration, such as scope changes or updated redirect URIs, don't work until submitted and published.",
+        "statement": "For a published app, updates affected by app configuration, such as scope changes or updated redirect URLs, don't work until submitted and published.",
         "method": "source",
         "checkedAt": "2026-12-23T20:28:22.611Z"
       },
@@ -1809,7 +1809,7 @@
         "checkedAt": "2026-12-24T06:58:23.199Z"
       },
       {
-        "statement": "Composio has two Slack apps. Standard is approved by Slack but does not receive new-message triggers. Legacy receives them, but is not approved and has lower rate limits.",
+        "statement": "Composio has 2 Slack apps. Standard is approved by Slack but does not receive new-message triggers. Legacy receives them, but is not approved and has lower rate limits.",
         "method": "source",
         "checkedAt": "2026-12-24T06:58:23.199Z"
       },
@@ -1844,7 +1844,7 @@
         "checkedAt": "2026-12-24T14:29:31.595Z"
       },
       {
-        "statement": "A pre-filled manifest link created and installed an app in one free workspace. Slack did not ask for a review.",
+        "statement": "A pre-filled manifest link created and installed an app in 1 free workspace. Slack did not ask for a review.",
         "method": "setup_attempt",
         "checkedAt": "2026-12-24T14:19:58.000Z"
       },
@@ -1864,7 +1864,7 @@
         "checkedAt": "2026-12-24T14:19:58.000Z"
       },
       {
-        "statement": "The public distribution checklist has four items.",
+        "statement": "The public distribution checklist has 4 items.",
         "method": "setup_attempt",
         "checkedAt": "2026-12-24T14:19:58.000Z"
       }
@@ -1903,13 +1903,13 @@
       {
         "before": "On the apps page, click Create New App. To configure by hand, select Pick features and click Continue. To use a manifest, paste it, pick a development workspace and click Next.",
         "after": "With a manifest link, the last button was Create and Install, so creating and installing the app were one action.",
-        "reason": "The guide showed creating and installing as two separate steps. We tested only the manifest link, not configuring by hand.",
+        "reason": "The guide showed creating and installing as 2 separate steps. We tested only the manifest link, not configuring by hand.",
         "foundBy": "setup_test"
       },
       {
         "before": "The guide did not mention an app-level token.",
         "after": "Slack also creates an app-level token with the app. It does not expire by default. Revoke it under Basic Information > App-Level Tokens if you don't need it.",
-        "reason": "We found one with the connections:write scope that we had not asked for. Cancelling the bot token did not remove it.",
+        "reason": "We found one with the connections:write scope that we had not asked for. Canceling the bot token did not remove it.",
         "foundBy": "setup_test"
       },
       {
@@ -1920,19 +1920,19 @@
       },
       {
         "before": "What the public distribution checklist contains was unknown.",
-        "after": "It has four items: Enable Features & Functionality, Add OAuth Redirect URLs, Remove Hard Coded Information, and Use HTTPS For Your Features.",
-        "reason": "Slack's docs mention the checklist but do not list its items. We read it in our test app's settings on 24 December 2026.",
+        "after": "It has 4 items: Enable Features & Functionality, Add OAuth Redirect URLs, Remove Hard Coded Information, and Use HTTPS For Your Features.",
+        "reason": "Slack's docs mention the checklist but do not list its items. We read it in our test app's settings on December 24, 2026.",
         "foundBy": "setup_test"
       },
       {
         "before": "We found no official answer on whether using the app only in your own workspace needs Slack review.",
         "after": "We still found no official answer. Slack did not ask for a review in our test.",
-        "reason": "This is one result from one free workspace, so the answer stays Unknown.",
+        "reason": "This is 1 result from 1 free workspace, so the answer stays Unknown.",
         "foundBy": "setup_test"
       },
       {
         "before": "Slack Marketplace approval takes up to 84 days, or 56 days for changes to a published app.",
-        "after": "Slack publishes two stages: preliminary feedback in up to 10 business days, then functional review in up to 10 weeks, or 6 weeks for changes to a published app.",
+        "after": "Slack publishes 2 stages: preliminary feedback in up to 10 business days, then functional review in up to 10 weeks, or 6 weeks for changes to a published app.",
         "reason": "The totals were our own arithmetic. Slack does not publish a total."
       },
       {
@@ -1958,7 +1958,7 @@
       {
         "before": "5 active workspaces are enough. Slack's changelog of 8 July 2025 lowered the requirement from 10 to 5, starting 11 August 2025.",
         "after": "At least 10 active workspaces are needed.",
-        "reason": "Slack's sources conflict. The newer dated source wins: on 1 September 2026 Slack said that 10 has applied since July 2026, up from a \"temporary lower threshold\". The older address api.slack.com/slack-marketplace/review-guide now redirects to the current guide, which also says 10."
+        "reason": "Slack's sources conflict. The newer dated source wins: on September 1, 2026 Slack said that 10 has applied since July 2026, up from a \"temporary lower threshold\". The older address api.slack.com/slack-marketplace/review-guide now redirects to the current guide, which also says 10."
       },
       {
         "before": "Where to find the client secret was unknown.",
@@ -1969,6 +1969,36 @@
         "before": "HTTPS endpoints for the OAuth redirect URL and other listed request URLs.",
         "after": "An HTTPS address for the OAuth redirect URL. If other workspaces can install the app, its other request URLs need HTTPS too.",
         "reason": "The other request URLs need HTTPS only when other workspaces can install the app. The first version left that condition out. The part about the redirect URL was corrected again after our setup test."
+      },
+      {
+        "before": "Blocker: 10 active workspaces needed before submission.",
+        "after": "Blocker: You need 10 active workspaces before you can submit.",
+        "reason": "Plainer wording. The source and meaning are the same."
+      },
+      {
+        "before": "Blocker: Limits on unlisted apps.",
+        "after": "Blocker: Unlisted apps can read fewer messages and can't use the Real-time Search API.",
+        "reason": "Plainer wording. The source and meaning are the same."
+      },
+      {
+        "before": "Blocker: Workspace admin restrictions.",
+        "after": "Blocker: Some workspaces limit which apps people can install.",
+        "reason": "Plainer wording. The source and meaning are the same."
+      },
+      {
+        "before": "Blocker: Disallowed scopes and app types.",
+        "after": "Blocker: Slack won't list apps that use certain scopes or coded workflows.",
+        "reason": "Plainer wording. The source and meaning are the same."
+      },
+      {
+        "before": "Blocker: Long review and locked live app.",
+        "after": "Blocker: Functional review can take up to 10 weeks, and changes to a live app need review too.",
+        "reason": "Plainer wording. The source and meaning are the same."
+      },
+      {
+        "before": "Times and counts were written as words, such as \"ten minutes\" and \"four items\".",
+        "after": "They are numerals, such as \"10 minutes\" and \"4 items\".",
+        "reason": "Consistent wording. No quote, number or meaning changed."
       }
     ],
     "unverified": [
@@ -1990,7 +2020,7 @@
       },
       {
         "statement": "Whether an app with 20 monthly active users but fewer than 10 active workspaces can be reviewed.",
-        "reason": "Slack's September and November 2026 announcements do not say how the two rules apply together in this case."
+        "reason": "Slack's September and November 2026 announcements do not say how the 2 rules apply together in this case."
       }
     ]
   },

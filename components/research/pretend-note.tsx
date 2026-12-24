@@ -15,7 +15,7 @@ export function PretendNote({ title, children }: { title: string; children: Reac
 export function StandInNote({ show }: { show: boolean }) {
   return show ? (
     <PretendNote title="Test with stand-in replies">
-      The research steps are real code, but the pages and answers are made up. Do not use
+      The research steps are real code, but the pages and answers are made up. Don’t use
       anything here as guidance.
     </PretendNote>
   ) : null;
@@ -23,7 +23,7 @@ export function StandInNote({ show }: { show: boolean }) {
 
 export const MadeUpNote = () => (
   <PretendNote title="Made-up test">
-    This guide was written from stand-in replies, not real pages. Do not use anything here as
+    This guide was written from stand-in replies, not real pages. Don’t use anything here as
     guidance.
   </PretendNote>
 );

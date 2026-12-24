@@ -1,8 +1,10 @@
+import Link from "next/link";
 import { Suspense } from "react";
 import { GuideCards } from "@/components/guide/guide-list";
 import { HomeSearch } from "@/components/guide/search-form";
 import { TryApps, TryLive } from "@/components/guide/try-live";
 import { Page, SectionHead } from "@/components/layout/page";
+import { link } from "@/components/ui/box";
 import { guides } from "@/lib/guides";
 
 // Not researched yet. Remove an app from here once it has a guide.
@@ -18,8 +20,15 @@ export default function Home() {
       <HomeSearch />
 
       <section id="guides">
-        <SectionHead title="Guides" note={`${guides.length} apps. Setup times are our estimates.`} />
-        <GuideCards guides={guides} />
+        <SectionHead
+          title="Guides"
+          note={
+            <Link href="/guides" className={link}>
+              See all guides
+            </Link>
+          }
+        />
+        <GuideCards guides={guides.slice(0, 4)} />
       </section>
 
       <section>

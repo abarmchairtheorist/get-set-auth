@@ -5,7 +5,8 @@ import { findDeveloperSite } from "./developer-site.ts";
 import { findGuide, guides } from "./guides.ts";
 import { identify } from "./identify.ts";
 import { researchMode } from "./mode.ts";
-import { pretendStage, pretendSuggest, STAGES } from "./pretend.ts";
+import { pretendStage, pretendSuggest } from "./pretend.ts";
+import { RUN_STEPS } from "./steps.ts";
 import { describe, isPublicAddress, openSite, shortName, siteOf, type OpenedSite } from "./site.ts";
 
 // No test here opens a real website.
@@ -129,14 +130,14 @@ test("research is off unless pretend mode is asked for", () => {
 test("a pretend run moves through its stages and ends", () => {
   const start = new Date("2026-12-24T10:00:00Z");
   const at = (seconds: number) => pretendStage(start, new Date(start.getTime() + seconds * 1000));
-  assert.deepEqual([at(-5), at(0), at(4), at(3600)], [0, 0, 1, STAGES.length]);
+  assert.deepEqual([at(-5), at(0), at(4), at(3600)], [0, 0, 1, RUN_STEPS.length]);
 });
 
 test("cards give the provider's wait, or say it is unknown", () => {
   assert.equal(approvalWaitSummary(findGuide("slack")!).wait, "Up to 10 business days, then up to 10 weeks");
   assert.equal(approvalWaitSummary(findGuide("slack")!).advice, null);
   assert.equal(approvalWaitSummary(findGuide("shopify")!).advice, "Plan for about 30 days");
-  assert.match(approvalWaitSummary(findGuide("shopify")!).wait, /^Unknown\. Community estimate: about/);
+  assert.match(approvalWaitSummary(findGuide("shopify")!).wait, /^Not published\. Community estimate: about/);
 });
 
 // ---------------------------------------------------------------- developer sites

@@ -5,11 +5,11 @@ import type { ApprovalWait } from "@/types/guide";
 export function WaitTime({ wait }: { wait: ApprovalWait }) {
   switch (wait.status) {
     case "unknown":
-      return "Unknown";
+      return "Unknown.";
     case "not_required":
       return "No wait for review.";
     case "not_published":
-      return "Unknown. No published time was found.";
+      return "Not published.";
     case "estimate":
       if (!wait.stages) {
         return wait.evidence.note ?? waitInDays(wait);

@@ -43,4 +43,4 @@ export const isMadeUp = ({ madeUp, sources }: Pick<Guide, "madeUp" | "sources">)
 const onThisComputer = (address = "") =>
   URL.canParse(address) && ["127.0.0.1", "localhost"].includes(new URL(address).hostname);
 
-export const RESEARCH_OFF = "Live research isn’t switched on yet.";
+export const RESEARCH_OFF = "Live research is switched off right now.";

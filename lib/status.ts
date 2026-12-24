@@ -1,6 +1,6 @@
 import type { Guide } from "../types/guide.ts";
 import { isSupported } from "./evidence.ts";
-import { questionOf, routeList, routesWithoutAnswer } from "./open-items.ts";
+import { questionOf, routeName, routesWithoutAnswer } from "./open-items.ts";
 
 /**
  * How far a guide can be relied on, worked out from its data.
@@ -82,12 +82,16 @@ export function statusSummary(guide: Guide): string {
   if (label !== "partial") return reasons[0];
   const { prerequisites, steps, checkRecord } = guide;
   const missing = (kind: string) => checkRecord.unverified.find((u) => u.affects === kind);
-  const say = (gap: string) => `We could not confirm ${gap}.`;
+  const say = (gap: string) => `We couldn’t confirm ${gap}.`;
 
   const routes = routesWithoutAnswer(guide);
   if (routes.length > 0) {
     return say(
-      `whether ${guide.appName}'s approval is needed for ${routes.length === 1 ? "this route" : `these ${routes.length} routes`}: ${routeList(guide, routes)}`,
+      `whether ${guide.appName}'s approval is needed for ${
+        routes.length === 1
+          ? `this route: ${routeName(guide, routes[0])}`
+          : `${routes.length} of the ${forOthers(guide).length} ways to let other people connect`
+      }`,
     );
   }
   if (forOthers(guide).length === 0 || missing("approval")) {

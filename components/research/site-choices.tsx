@@ -37,12 +37,12 @@ export function SiteChoices({ sites }: { sites: SiteChoice[] }) {
               ) : (
                 <p className="mt-1 flex gap-2 text-sm">
                   <Icon name="warning" className="mt-0.5 text-warning-ink" />
-                  We could not read this site. Open it to check before you confirm.
+                  We couldn’t read this site. Open it to check before you confirm.
                 </p>
               )}
               {askName && (
                 <p className="mt-1 text-sm text-muted">
-                  We will look for the app’s name on its official pages.
+                  We’ll look for the app’s name on its official pages.
                 </p>
               )}
             </div>

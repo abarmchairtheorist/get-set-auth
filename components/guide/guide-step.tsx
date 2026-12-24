@@ -28,7 +28,8 @@ export function GuideStepItem({ step, number, guide, failure }: Props) {
       tags={
         <>
           {failure && <EvidenceLabel label="unverified" />}
-          <TestedTag step={step} />
+          {/* A guide with no test at all says so once, at the top. */}
+          {guide.setupTest && <TestedTag step={step} />}
         </>
       }
     >
@@ -51,16 +52,18 @@ export function GuideStepItem({ step, number, guide, failure }: Props) {
           <dd>{responsibility.developer ?? "Nothing in this step."}</dd>
         </div>
       </dl>
-      <Fold inner title="Test notes" count={noteCount(step)}>
-        <StepTest guide={guide} step={step} />
-      </Fold>
-      <Fold inner title="Sources for this step" count={claims.length}>
-        {claims.length > 0 ? (
+      {step.testingStatus.status !== "documentation_only" && (
+        <Fold inner title="Test notes" count={noteCount(step)}>
+          <StepTest guide={guide} test={step.testingStatus} />
+        </Fold>
+      )}
+      {claims.length > 0 ? (
+        <Fold inner title="Sources for this step" count={claims.length}>
           <Claims claims={claims} sources={guide.sources} />
-        ) : (
-          <p>No source covers this step.</p>
-        )}
-      </Fold>
+        </Fold>
+      ) : (
+        <p className="text-sm text-muted">No source covers this step.</p>
+      )}
     </StepFold>
   );
 }

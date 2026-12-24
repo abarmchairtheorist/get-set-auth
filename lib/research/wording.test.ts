@@ -30,3 +30,21 @@ test("OAuth token claims, quotes and values are left alone", () => {
     note: "The pages we read do not say who signed in.",
   });
 });
+
+test("new guides follow the house style, but nothing quoted or named is touched", () => {
+  const cases = [
+    ["Takes 24-48 hours, or 4+ weeks.", "Takes 24 to 48 hours, or 4 weeks or more."],
+    ["The code expires after ten minutes.", "The code expires after 10 minutes."],
+    ["Your organisation can authorise it. We cancelled it.", "Your organization can authorize it. We canceled it."],
+    ["A SOC2 report.", "A SOC 2 report."],
+    ['Slack calls it "organisation set-up".', 'Slack calls it "organisation set-up".'],
+    ["On 2026-12-24 we read 3 pages.", "On 2026-12-24 we read 3 pages."],
+  ];
+  for (const [before, after] of cases) assert.equal(plain(before), after);
+  const exact = {
+    appName: "Colour Centre",
+    sources: [{ title: "Organisation set-up in ten minutes" }],
+    corrected: [{ before: "24-48 hours", after: "24 to 48 hours" }],
+  };
+  assert.deepEqual(plainGuide(exact), exact);
+});

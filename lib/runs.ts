@@ -26,7 +26,7 @@ export type Run = {
   status: RunStatus;
   /** Why it failed: "time", "budget", "service", "unreadable", "checks" or "other". */
   problem: string | null;
-  /** The step it has reached, counting from 0. See STAGES in lib/pretend.ts. */
+  /** The step it has reached, counting from 0. See RUN_STEPS in lib/steps.ts. */
   stage: number;
   createdAt: Date;
   finishedAt: Date | null;

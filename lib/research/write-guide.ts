@@ -93,7 +93,7 @@ export async function writeGuide(
   const answered = new Set(clientRegistersItself(draft, all.kept, pages) ? ["credentials"] : []);
   const cutOff = pages.filter(looksCutOff).map((p) => `"${p.title}"`);
   const notFound =
-    `We looked again through the ${pages.length} saved pages and found no answer.` +
+    `We looked again through the ${pages.length} saved ${pages.length === 1 ? "page" : "pages"} and found no answer.` +
     (cutOff.length > 0 ? ` Our saved copy was cut off for: ${cutOff.join(", ")}.` : "");
   const open: OpenQuestion[] = [
     ...second.open.filter((q) => !answered.has(q.id)).map((q) => ({

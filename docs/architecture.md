@@ -67,9 +67,9 @@ Decisions:
 
 ## Pages and saved guides
 
-- `/` has the search box, saved guides and apps to try. `/search?q=` finds a guide or asks which site is meant. `/guides/<slug>` shows a guide. `/runs/<id>` shows a run.
+- `/` has the search box, 4 guide cards and apps to try. `/guides` is a table of all checked guides, with a filter. `/search` is "Research an app": `?q=` opens a guide when the name clearly matches one, and otherwise asks which site is meant. `/guides/<slug>` shows a guide. `/runs/<id>` shows a run.
 - **An app is listed under "Try it live" only as "Not researched yet".** No other planned app is named until it has a guide.
-- **Guides are JSON files in `guides/`**, copied from `research-runs/`. `lib/guides.ts` checks their structure, so a malformed file fails the build. Guides made on the website are saved in the database and found by search, but join the home page only after a person checks them. A guide there can still be Partial, and its card says so. A live run's guide that was corrected in AI-assisted review has `reviewedAt`, which adds a note at the top and opens its list of corrections.
+- **Guides are JSON files in `guides/`**, copied from `research-runs/`. `lib/guides.ts` checks their structure, so a malformed file fails the build. Guides made on the website are saved in the database and found by search, but join the home page and the Guides table only after a person checks them. A guide there can still be Partial, and its card says so. A live run's guide that was corrected in AI-assisted review has `reviewedAt`, which adds a note at the top and opens its list of corrections.
 - **Waiting times are shown in the provider's own stages and units.** The total in days is our arithmetic and is never shown. `stages` is filled in by hand for Slack. A guide without it shows the published times from the wait's note.
 - **Approval is answered by route**, and each answer names who decides ("Slack review not required"). A route can carry a warning and its own sourced facts. These fields are filled in by hand for Slack.
 - **"Do you need your own OAuth app?"** is answered for connecting directly and through Composio (`ownApp`). Composio's docs count as official only for what Composio offers, never for a provider's rules. Filled in by hand. A guide without it says Unknown.
@@ -208,7 +208,9 @@ There is no contextual assistant. Step completion is kept only in the browser.
 
 The top shows the status with its reason, whether we tested the setup, the first step, the time to a
 test app and a public launch, the approval wait and the main blocker. If approval is needed and no
-official time was found, the "Approval time unknown" warning is there too.
+official time was found, a warning is there too. It says "Not published" when the provider's pages give
+no time, and "Unknown" when we do not know the answer. For a wide launch range, `mainLaunchStep()`
+names the step behind more than half of it.
 
 Below it: your own app, prerequisites, setup steps, approval, then details and sources. Only the
 first step starts open. Quotes, test notes, blockers, scopes, unknowns, corrections and sources are
@@ -217,6 +219,13 @@ the part of the page an address points to.
 
 Cards on the home page use `shortWait()`. It names the route or says how many routes have no time,
 so a short value never passes for a general answer.
+
+## Wording
+
+New guides get the same house style as the pages. The writing instructions in `lib/research/stages.ts`
+ask for it, and `plainGuide()` applies the parts code can do safely, such as "24 to 48 hours" and US
+spelling. Neither touches quotes, source titles, names or values to copy. `keepUnits()` keeps a number
+and its unit on one line. Changes to a guide's claims are listed in its corrections.
 
 ## What is still unknown
 

@@ -245,10 +245,10 @@ test("keeps a published minimum when there is no maximum, and checks who it is f
   d.verification[0].wait = { status: "estimate", minDays: 28, maxDays: null, note: "Typically 4+ weeks", claimIds: ["c4"] };
   const { wait } = build(d).verification[0];
   assert.ok(wait.status === "estimate");
-  assert.deepEqual([wait.minDays, wait.maxDays, wait.evidence.note], [28, null, "Typically 4+ weeks"]);
+  assert.deepEqual([wait.minDays, wait.maxDays, wait.evidence.note], [28, null, "Typically 4 weeks or more"]);
   const checkedText = draftStatements(d, checked.kept).find((s) => s.id === "wait-0")!.text;
   assert.equal(checkedText, "Waiting time for Enterprise partner: Typically 4+ weeks");
-  assert.equal(waitInDays(wait), "At least 28 days");
+  assert.equal(waitInDays(wait), "At least 28\u00a0days");
 
   d.verification[0].wait.minDays = null;
   assert.equal(build(d).verification[0].wait.status, "unknown");

@@ -27,13 +27,13 @@ function EntryLine({ entry }: { entry: Entry }) {
 /** What Composio's list says. A lookup that failed is never shown as "no entry". */
 export function ComposioListing({ listing }: { listing?: Listing }) {
   if (!listing || listing.status === "failed") {
-    return <p className="font-medium">We could not check Composio&apos;s directory.</p>;
+    return <p>We couldn’t check Composio’s directory.</p>;
   }
   const checked = `Checked on ${formatDate(listing.checkedAt)}.`;
   if (listing.status === "none") {
     return (
       <>
-        <p className="font-medium">No entry named “{listing.searched}” was found.</p>
+        <p>We found no entry named “{listing.searched}”.</p>
         <p className="text-sm text-muted">{checked} It may be listed under another name.</p>
       </>
     );
@@ -52,8 +52,8 @@ export function ComposioListing({ listing }: { listing?: Listing }) {
         </div>
       ))}
       {exact.length === 0 && (
-        <p className="font-medium">
-          No single entry for “{listing.searched}”, but its products may be listed separately.
+        <p>
+          We found no single entry for “{listing.searched}”, but its products may be listed separately.
         </p>
       )}
       {family.length > 0 && (

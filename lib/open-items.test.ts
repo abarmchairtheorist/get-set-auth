@@ -75,11 +75,11 @@ test("the status is explained in one plain sentence", () => {
   });
   assert.equal(
     statusSummary(one),
-    "We could not confirm whether Example's approval is needed for this route: standalone app used by other accounts.",
+    "We couldn’t confirm whether Example's approval is needed for this route: standalone app used by other accounts.",
   );
   assert.equal(
     statusSummary(changed((g) => g.checkRecord.unverified.push(ask("credentials")))),
-    "We could not confirm where to find the client ID and client secret.",
+    "We couldn’t confirm where to find the client ID and client secret.",
   );
   for (const { id, affects } of QUESTIONS) {
     const g = changed((g) => g.checkRecord.unverified.push(ask(id)));
@@ -109,7 +109,7 @@ test("products are shown only when a guide covers several", () => {
   assert.equal(productAnswer(many, ["Example Mail"]), "Product: Example Mail");
   assert.equal(productAnswer(many, ["A", "B"]), "Products: A and B");
   assert.equal(productAnswer(many, []), "Not specific to one Example product");
-  assert.match(productAnswer(many)!, /could not confirm which Example product/);
+  assert.match(productAnswer(many)!, /couldn’t confirm which Example product/);
 });
 
 test("a card does not pass off one route's wait as the answer for all", () => {
@@ -121,8 +121,8 @@ test("the short wait on a card keeps the meaning of the full one", () => {
   const short = (slug: string) => shortWait(guides.find((g) => g.slug === slug)!);
   assert.equal(short("slack"), "Up to 10 business days, then up to 10 weeks");
   assert.equal(short("shopify"), "Not published, plan for about 30 days");
-  assert.equal(short("zoho"), "CRM extensions: usually 24-48 hours");
-  assert.equal(short("swiggy"), "Not published for 1 of 2 routes");
+  assert.equal(short("zoho"), "CRM extensions: usually 24 to 48 hours");
+  assert.equal(short("swiggy"), "Not published for individual developers");
   // A time for one route says so when another route is still unknown.
   assert.doesNotMatch(shortWait(changed(() => {})), /one route/);
   assert.match(shortWait(changed((g) => addRoute(g))), /, one route$/);
@@ -193,5 +193,5 @@ test("Composio: the overview answer follows the listing", async () => {
   assert.match(await answer("Acme", "acme.com"), /^Not if you use Composio's managed app/);
   assert.match(await answer("Acme Mail", "x.com"), /lists no managed OAuth app/);
   assert.match(await answer("Nobody", "nobody.com"), /found no Composio entry/);
-  assert.match(ownAppAnswer(changed(() => {})), /could not check/);
+  assert.match(ownAppAnswer(changed(() => {})), /couldn’t check/);
 });

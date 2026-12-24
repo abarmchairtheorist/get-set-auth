@@ -8,8 +8,8 @@
   "summary": "Create the app in Shopify's Dev Dashboard, set scopes and redirect URLs on an app version, then use the OAuth flow that matches who will install it. Stores in your own organization can use the client credentials grant. Standalone and API-only apps for other merchants use the authorization code grant. Public distribution requires App Store registration with a one-time fee and app review. You can't change the distribution method once selected.",
   "mainBlockerId": "app-store-review-for-public-apps",
   "responsibilitySummary": {
-    "agent": "Drafts the app configuration, implements the OAuth or client credentials flow, checks redirect URIs and scopes, and prepares review materials.",
-    "developer": "Signs in to the Dev Dashboard, chooses the permanent distribution method, creates the app, handles the secret, pays the App Store fee if public, and submits for review and approvals."
+    "agent": "Draft the app configuration, implement the OAuth or client credentials flow, check redirect URLs and scopes, and prepare review materials.",
+    "developer": "Sign in to the Dev Dashboard, choose the permanent distribution method, create the app, handle the secret, pay the App Store fee if public, and submit for review and approvals."
   },
   "difficulty": {
     "level": "medium",
@@ -154,7 +154,7 @@
       }
     },
     {
-      "text": "For the authorization code grant: a callback URL on your app's server.",
+      "text": "For the authorization code grant: a redirect URL on your app's server.",
       "evidence": {
         "label": "official",
         "support": [
@@ -335,12 +335,12 @@
     {
       "id": "configure-a-version-with-scopes-and-redirect-urls",
       "title": "Configure a version with scopes and redirect URLs",
-      "description": "An app needs at least one version before it can be installed. Set scopes in the Scopes field, or under [access_scopes] in shopify.app.toml. Add redirect URLs to Allowed redirection URL(s), or to the [auth] section. Leave redirect URLs empty for the client credentials grant.",
+      "description": "An app needs at least 1 version before it can be installed. Set scopes in the Scopes field, or under [access_scopes] in shopify.app.toml. Add redirect URLs to Allowed redirection URL(s), or to the [auth] section. Leave redirect URLs empty for the client credentials grant.",
       "stage": "test_app",
       "effort": {
         "minMinutes": 10,
         "maxMinutes": 30,
-        "assumption": "Your scopes and callback URL are already known."
+        "assumption": "Your scopes and redirect URL are already known."
       },
       "responsibility": {
         "developer": "Approve the scope list and create the version in the Dev Dashboard, or deploy the configuration.",
@@ -362,7 +362,7 @@
       ],
       "claims": [
         {
-          "text": "Add the redirect URI to **Allowed redirection URL(s)** on an app version in the Dev Dashboard, or to the `[auth]` section of `shopify.app.toml`.",
+          "text": "Add the redirect URL to **Allowed redirection URL(s)** on an app version in the Dev Dashboard, or to the `[auth]` section of `shopify.app.toml`.",
           "evidence": {
             "label": "official",
             "support": [
@@ -414,7 +414,7 @@
           }
         },
         {
-          "text": "An app must have at least one version before it can be installed on a store. A version is a snapshot of the app's configuration, URLs and settings.",
+          "text": "An app must have at least 1 version before it can be installed on a store. A version is a snapshot of the app's configuration, URLs and settings.",
           "evidence": {
             "label": "official",
             "support": [
@@ -538,7 +538,7 @@
       },
       "responsibility": {
         "developer": "Review the code and approve a test installation.",
-        "agent": "Implement the flow, token storage and token renewal, and check that redirect URIs match."
+        "agent": "Implement the flow, token storage and token renewal, and check that redirect URLs match."
       },
       "values": [
         {
@@ -552,7 +552,7 @@
       ],
       "claims": [
         {
-          "text": "`redirect_uri` must exactly match a redirect URI configured in the Dev Dashboard or the app's configuration TOML file.",
+          "text": "`redirect_uri` must exactly match a redirect URL configured in the Dev Dashboard or the app's configuration TOML file.",
           "evidence": {
             "label": "official",
             "support": [
@@ -890,7 +890,7 @@
     {
       "id": "select-distribution",
       "title": "Select the distribution method",
-      "description": "Select the distribution method you chose in step 1. You can't change it afterwards. If you have separate development and production apps, select it on the production app.",
+      "description": "Select the distribution method you chose in step 1. You can't change it later. If you have separate development and production apps, select it on the production app.",
       "stage": "public_launch",
       "effort": {
         "minMinutes": 10,
@@ -942,7 +942,7 @@
       "effort": {
         "minMinutes": 60,
         "maxMinutes": 240,
-        "assumption": "Public distribution only, including listing content and one round of fixes."
+        "assumption": "Public distribution only, including listing content and 1 round of fixes."
       },
       "responsibility": {
         "developer": "Register for the App Store, pay the fee, submit and reply to the reviewer.",
@@ -1155,8 +1155,8 @@
         "note": null
       },
       "communityWait": {
-        "estimate": "About 10 days to 3 weeks",
-        "note": "Counts reports of a finished wait since August 2026. Apps still waiting are left out, so the real range may be longer. Each round of fixes can add another wait.",
+        "estimate": "About 10 days to 3 weeks for a first review or final approval",
+        "note": "Counts reports of a finished wait since August 2026. The reports cover both first reviews and final approvals. Apps still waiting are left out, so the real range may be longer. Each round of fixes can add another wait.",
         "reports": [
           {
             "waited": "About 10 days until published",
@@ -1169,7 +1169,7 @@
             ]
           },
           {
-            "waited": "9 to 10 business days for each of three reviews, all rejected",
+            "waited": "9 to 10 business days for each of 3 reviews, all rejected",
             "postedAt": "2026-11-30",
             "support": [
               {
@@ -1193,7 +1193,7 @@
             ]
           },
           {
-            "waited": "3 weeks until approved, after two rounds of review",
+            "waited": "3 weeks until approved, after 2 rounds of review",
             "postedAt": "2026-08-26",
             "support": [
               {
@@ -1219,7 +1219,7 @@
             ]
           },
           {
-            "text": "In spring 2026 waits were longer. One developer reported 5 to 6 weeks.",
+            "text": "In spring 2026 waits were longer. 1 developer reported 5 to 6 weeks.",
             "postedAt": "2026-03-28",
             "support": [
               {
@@ -1334,7 +1334,7 @@
   "blockers": [
     {
       "id": "app-store-review-for-public-apps",
-      "title": "App Store review for public apps",
+      "title": "Public apps must pass App Store review",
       "detail": "The app can't be submitted until the issues on the review page are fixed. It can be paused or need further fixes during review.",
       "resolution": "Test on a development store, clear every listed issue and answer reviewer emails.",
       "evidence": {
@@ -1362,7 +1362,7 @@
     },
     {
       "id": "approval-for-restricted-scopes-and-protected-data",
-      "title": "Approval for restricted scopes and protected data",
+      "title": "Restricted scopes and protected customer data need Shopify's approval",
       "detail": "Some scopes can't be declared until Shopify approves them. Protected customer data brings extra requirements.",
       "resolution": "Request only what the app needs and apply early.",
       "evidence": {
@@ -1390,7 +1390,7 @@
     },
     {
       "id": "distribution-method-is-permanent",
-      "title": "Distribution method is permanent",
+      "title": "You can't change the distribution method later",
       "detail": "A wrong choice can't be changed. Custom distribution limits which stores can install and can't use Shopify app billing.",
       "resolution": "Settle your target merchants and billing before selecting.",
       "evidence": {
@@ -1414,7 +1414,7 @@
     },
     {
       "id": "older-app-types-are-not-an-option",
-      "title": "Older app types are not an option",
+      "title": "You can no longer create Shopify admin custom apps",
       "detail": "Shopify admin custom apps can no longer be created. Legacy private or unpublished apps don't get new access scopes.",
       "resolution": "Create a public or custom distribution app in the Dev Dashboard.",
       "evidence": {
@@ -1445,12 +1445,12 @@
         "checkedAt": "2026-12-24T04:40:13.501Z"
       },
       {
-        "statement": "Add the redirect URI to **Allowed redirection URL(s)** on an app version in the Dev Dashboard, or to the `[auth]` section of `shopify.app.toml`.",
+        "statement": "Add the redirect URL to **Allowed redirection URL(s)** on an app version in the Dev Dashboard, or to the `[auth]` section of `shopify.app.toml`.",
         "method": "source",
         "checkedAt": "2026-12-24T04:40:13.501Z"
       },
       {
-        "statement": "`redirect_uri` must exactly match a redirect URI configured in the Dev Dashboard or the app's configuration TOML file.",
+        "statement": "`redirect_uri` must exactly match a redirect URL configured in the Dev Dashboard or the app's configuration TOML file.",
         "method": "source",
         "checkedAt": "2026-12-24T04:40:13.501Z"
       },
@@ -1600,7 +1600,7 @@
         "checkedAt": "2026-12-24T04:40:13.501Z"
       },
       {
-        "statement": "An app must have at least one version before it can be installed on a store. A version is a snapshot of the app's configuration, URLs and settings.",
+        "statement": "An app must have at least 1 version before it can be installed on a store. A version is a snapshot of the app's configuration, URLs and settings.",
         "method": "source",
         "checkedAt": "2026-12-24T04:40:13.501Z"
       },
@@ -1660,7 +1660,7 @@
         "checkedAt": "2026-12-24T04:40:13.501Z"
       },
       {
-        "statement": "Public keys are app settings, not part of app versions or `shopify.app.toml`, so adding or revoking one needs no version release. An app can have up to two active keys.",
+        "statement": "Public keys are app settings, not part of app versions or `shopify.app.toml`, so adding or revoking one needs no version release. An app can have up to 2 active keys.",
         "method": "source",
         "checkedAt": "2026-12-24T04:40:13.501Z"
       },
@@ -1775,6 +1775,37 @@
         "before": "The guide did not mention Shopify's limits on submitting new apps.",
         "after": "For a new app going to public distribution: no other new app of yours in review, and at least 10 paid installs on each app you have already published. If you have no published apps, the installs rule doesn't apply.",
         "reason": "This is on Shopify's submission page, which we had not read."
+      },
+      {
+        "before": "Blocker: App Store review for public apps.",
+        "after": "Blocker: Public apps must pass App Store review.",
+        "reason": "Plainer wording. The source and meaning are the same."
+      },
+      {
+        "before": "Blocker: Approval for restricted scopes and protected data.",
+        "after": "Blocker: Restricted scopes and protected customer data need Shopify's approval.",
+        "reason": "Plainer wording. The source and meaning are the same."
+      },
+      {
+        "before": "Blocker: Distribution method is permanent.",
+        "after": "Blocker: You can't change the distribution method later.",
+        "reason": "Plainer wording. The source and meaning are the same."
+      },
+      {
+        "before": "Blocker: Older app types are not an option.",
+        "after": "Blocker: You can no longer create Shopify admin custom apps.",
+        "reason": "Plainer wording. The source and meaning are the same."
+      },
+      {
+        "before": "Community estimate: About 10 days to 3 weeks.",
+        "after": "Community estimate: About 10 days to 3 weeks for a first review or final approval.",
+        "foundBy": "ai_assisted_review",
+        "reason": "The reports mix first reviews with final approvals. The first wording didn't say so."
+      },
+      {
+        "before": "Counts were written as words, and redirect URLs were also called redirect URIs and callback URLs.",
+        "after": "Counts are numerals, and the guide says \"redirect URL\" throughout.",
+        "reason": "Consistent wording. No quote, number or meaning changed."
       }
     ],
     "unverified": [
@@ -1787,8 +1818,8 @@
         "reason": "Shopify says there is a one-time fee. The pages we read do not give the amount."
       },
       {
-        "statement": "Whether redirect URIs must use HTTPS or can point to localhost.",
-        "reason": "The pages we read say only that the address must exactly match one you have configured."
+        "statement": "Whether redirect URLs must use HTTPS or can point to localhost.",
+        "reason": "The pages we read say only that the URL must exactly match one you have configured."
       }
     ]
   },

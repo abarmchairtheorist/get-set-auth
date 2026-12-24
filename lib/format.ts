@@ -1,8 +1,15 @@
 import type { Guide, GuideStep } from "../types/guide.ts";
+import { keepUnits } from "./units.ts";
 
 type Range = { minMinutes: number; maxMinutes: number };
 
-export function formatEffort({ minMinutes, maxMinutes }: Range): string {
+export const formatEffort = (range: Range): string => keepUnits(effortText(range));
+
+function effortText({ minMinutes, maxMinutes }: Range): string {
+  // Only some developers need this work, so the shortest time is none.
+  if (minMinutes === 0) {
+    return `Up to ${maxMinutes < 60 ? `${maxMinutes} min` : hours(maxMinutes)}, if needed`;
+  }
   if (maxMinutes < 60) {
     return minMinutes === maxMinutes
       ? `${maxMinutes} min`
@@ -35,11 +42,28 @@ export function stageEffort(
   return total;
 }
 
+/**
+ * The step behind most of a wide launch range, going by the step times. Null when
+ * the range is not wide or no single step explains it.
+ */
+export function mainLaunchStep(steps: GuideStep[]): GuideStep | null {
+  const total = stageEffort(steps, "public_launch");
+  if (!total || total.maxMinutes < 480 || total.maxMinutes < total.minMinutes * 4) return null;
+  const spread = (r: Range) => r.maxMinutes - r.minMinutes;
+  return (
+    steps.find(
+      (s) => s.stage === "public_launch" && s.effort && spread(s.effort) > spread(total) / 2,
+    ) ?? null
+  );
+}
+
 /** A published time as days. Either end may be missing, and that is said. */
 export const waitInDays = ({ minDays, maxDays }: { minDays: number | null; maxDays: number | null }) =>
-  maxDays === null
-    ? `At least ${minDays} days`
-    : `${minDays === null ? "Up to" : `${minDays} to`} ${maxDays} days`;
+  keepUnits(
+    maxDays === null
+      ? `At least ${minDays} days`
+      : `${minDays === null ? "Up to" : `${minDays} to`} ${maxDays} days`,
+  );
 
 const lowerStart = (text: string) => text[0].toLowerCase() + text.slice(1).replace(/\.$/, "");
 
@@ -74,10 +98,11 @@ export function approvalWaitSummary(guide: Guide): {
     timed?.wait.status === "estimate"
       ? ` ${timed.condition}: ${lowerStart(timed.wait.evidence.note ?? waitInDays(timed.wait))}.`
       : "";
+  const noTime = wait.status === "unknown" ? "Unknown" : "Not published";
   return {
     wait: communityWait
-      ? `Unknown. Community estimate: ${communityWait.estimate.toLowerCase()}`
-      : "Unknown",
+      ? `${noTime}. Community estimate: ${communityWait.estimate.toLowerCase()}`
+      : noTime,
     route: other ? `${condition.replace(/\.$/, "")}.${other}` : condition,
     advice: communityWait?.advice?.replace(/\.$/, "") ?? null,
   };
@@ -119,6 +144,7 @@ export function shortWait(guide: Guide): string {
   }
   const [first] = needed;
   if (first.wait.status !== "estimate") {
+    if (first.group) return `Not published for ${first.group}`;
     return `Not published for ${needed.length - timed.length} of ${needed.length} routes`;
   }
   const time = routeWait(first, guide.appName);
@@ -129,14 +155,14 @@ export function shortWait(guide: Guide): string {
 
 /** Time a run has taken, such as "1 min 12 s". */
 export const formatElapsed = (seconds: number) =>
-  seconds < 60 ? `${seconds} s` : `${Math.floor(seconds / 60)} min ${seconds % 60} s`;
+  keepUnits(seconds < 60 ? `${seconds} s` : `${Math.floor(seconds / 60)} min ${seconds % 60} s`);
 
 export const formatDate = (iso: string) =>
-  new Intl.DateTimeFormat("en-GB", { dateStyle: "long", timeZone: "UTC" }).format(
+  new Intl.DateTimeFormat("en-US", { dateStyle: "long", timeZone: "UTC" }).format(
     new Date(iso),
   );
 
-/** When and where we tried the setup, such as "24 December 2026, one free workspace". */
+/** When and where we tried the setup, such as "December 24, 2026, 1 free workspace". */
 export const testContext = ({ setupTest }: Guide) =>
   setupTest ? `${formatDate(setupTest.testedAt)}, ${setupTest.conditions}` : null;
 
@@ -154,7 +180,7 @@ export function testCoverage({ steps }: Guide): string {
     steps.flatMap((s, i) => (s.testingStatus.status === status ? [i + 1] : []));
   const tested = numbers("attempted");
   const untried = numbers("documentation_only");
-  if (untried.length === steps.length) return "We have not tested this setup.";
+  if (untried.length === steps.length) return "We haven’t tested this setup.";
   return [
     tested.length > 0 && `${stepNumbers(tested)} tested.`,
     ...steps.map(
@@ -166,10 +192,27 @@ export function testCoverage({ steps }: Guide): string {
     .join(" ");
 }
 
+/** How much of the setup we tried, for a table. */
+export function testedShare({ steps }: Guide): string {
+  const tested = steps.filter((s) => s.testingStatus.status === "attempted").length;
+  return tested === 0 ? "Not tested" : `${tested} of ${steps.length} steps`;
+}
+
+/** Whether other people can connect without the provider's approval, in a few words. */
+export function approvalNeed({ verification }: Guide): string {
+  const answers = new Set(
+    verification.filter((v) => v.audience !== "own_use").map((v) => v.required),
+  );
+  if (answers.size === 0) return "Unknown";
+  if (answers.has("unknown")) return answers.size === 1 ? "Unknown" : "Unknown for some routes";
+  if (answers.size > 1) return "Required for some routes";
+  return answers.has("yes") ? "Required" : "Not required";
+}
+
 /** The steps we tried and when, in one sentence. Each step says the rest. */
 export function testedLine({ steps, setupTest }: Guide): string {
   const tested = steps.flatMap((s, i) => (s.testingStatus.status === "attempted" ? [i + 1] : []));
-  if (!setupTest || tested.length === 0) return "We have not tested this setup.";
+  if (!setupTest || tested.length === 0) return "We haven’t tested this setup.";
   return `${stepNumbers(tested)} tested by us on ${formatDate(setupTest.testedAt)}.`;
 }
 
@@ -179,12 +222,12 @@ export const approvalAnswer = (guide: Guide, route: Guide["verification"][number
   {
     yes: `${guide.appName} approval required`,
     no: `${guide.appName} approval not required`,
-    unknown: `Unknown whether ${guide.appName} approval is required`,
+    unknown: `We don’t know if ${guide.appName} approval is required`,
   }[route.required];
 
 /** The same answer beside the app's own name, where repeating it adds nothing. */
 export function shortAnswer(guide: Guide, route: Guide["verification"][number]): string {
-  if (route.required === "unknown") return "Unknown";
+  if (route.required === "unknown") return "We don’t know if approval is needed";
   const answer = approvalAnswer(guide, route).replace(`${guide.appName} `, "");
   return answer[0].toUpperCase() + answer.slice(1);
 }
@@ -195,7 +238,7 @@ const listed = new Intl.ListFormat("en-GB", { type: "conjunction" });
 export function productAnswer(guide: Guide, products?: string[]): string | null {
   const all = [...guide.steps, ...guide.verification, ...guide.blockers];
   if (!all.some((item) => item.products?.length)) return null;
-  if (!products) return `We could not confirm which ${guide.appName} product this applies to.`;
+  if (!products) return `We couldn’t confirm which ${guide.appName} product this applies to.`;
   if (products.length === 0) return `Not specific to one ${guide.appName} product`;
   return `${products.length === 1 ? "Product" : "Products"}: ${listed.format(products)}`;
 }
@@ -208,7 +251,7 @@ export const failedCheck = (guide: Guide, statement: string) =>
 /** Whether the developer must register an app, going only by what Composio lists. */
 export function ownAppAnswer({ appName, ownApp, composioListing: listing }: Guide): string {
   if (ownApp) return ownApp.answer;
-  if (!listing || listing.status === "failed") return "Unknown. We could not check Composio's directory.";
+  if (!listing || listing.status === "failed") return "Unknown. We couldn’t check Composio's directory.";
   const direct = `if you connect to ${appName} directly`;
   if (listing.status === "none") return `Yes ${direct}. We found no Composio entry.`;
   const exact = listing.entries.filter((e) => e.match === "exact");

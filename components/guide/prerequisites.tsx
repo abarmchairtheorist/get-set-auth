@@ -16,7 +16,7 @@ export function Prerequisites({ guide }: { guide: Guide }) {
   return (
     <GuideSection id="prerequisites" title="Before you start">
       {prerequisites.length === 0 && (
-        <p>Unknown. The pages we read did not list any prerequisites.</p>
+        <p>Unknown. The pages we read don’t say what you need first.</p>
       )}
       <ul>
         {now.map(({ text, evidence }) => (
@@ -45,7 +45,7 @@ export function Prerequisites({ guide }: { guide: Guide }) {
       </ul>
       {prerequisites.length > 0 && isOpen(guide, "prerequisites") && (
         <p className="mt-1 text-sm text-muted">
-          This is what we found. We could not confirm that the list is complete.
+          This is what we found. We couldn’t confirm that the list is complete.
         </p>
       )}
       {later.length > 0 && (

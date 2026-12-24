@@ -59,23 +59,24 @@ test("search does not match other apps or lookalike addresses", () => {
 });
 
 test("formats hands-on time", () => {
-  const f = (minMinutes: number, maxMinutes: number) => formatEffort({ minMinutes, maxMinutes });
+  const f = (minMinutes: number, maxMinutes: number) =>
+    formatEffort({ minMinutes, maxMinutes }).replaceAll("\u00a0", " ");
   assert.equal(f(5, 15), "5 to 15 min");
   assert.equal(f(10, 60), "10 min to 1 hour");
   assert.equal(f(60, 240), "1 to 4 hours");
-  assert.equal(f(0, 30), "0 to 30 min");
+  assert.equal(f(0, 30), "Up to 30 min, if needed");
 });
 
 test("Slack's page says exactly what we tested", () => {
   const slack = findGuide("slack")!;
-  assert.equal(testContext(slack), "24 December 2026, one free workspace");
+  assert.equal(testContext(slack), "December 24, 2026, 1 free workspace");
   assert.equal(testCoverage(slack), "Steps 1 to 4 tested. Step 5: checklist read only. Steps 6 and 7 not tried.");
-  assert.equal(testCoverage(findGuide("shopify")!), "We have not tested this setup.");
-  assert.equal(testedLine(slack), "Steps 1 to 4 tested by us on 24 December 2026.");
-  assert.equal(testedLine(findGuide("shopify")!), "We have not tested this setup.");
+  assert.equal(testCoverage(findGuide("shopify")!), "We haven’t tested this setup.");
+  assert.equal(testedLine(slack), "Steps 1 to 4 tested by us on December 24, 2026.");
+  assert.equal(testedLine(findGuide("shopify")!), "We haven’t tested this setup.");
   assert.deepEqual(
     slack.verification.map((v) => shortAnswer(slack, v)),
-    ["Unknown", "Review not required", "Review required", "Review required"],
+    ["We don’t know if approval is needed", "Review not required", "Review required", "Review required"],
   );
   const own = slack.verification.find((v) => v.audience === "own_use")!;
   assert.equal(own.required, "unknown");

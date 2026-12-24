@@ -176,6 +176,8 @@ export const VerificationCaseSchema = z.object({
   products,
   /** Who connects to the app. Only "own_use" is ignored when judging the guide's status. */
   audience: z.enum(["others", "own_use"]).optional(),
+  /** Who this route is for, such as "individual developers". Short values use it. */
+  group: text.optional(),
   required: z.enum(["yes", "no", "unknown"]),
   /** Says what is required and by whom, such as "Slack review required". */
   answer: text.optional(),

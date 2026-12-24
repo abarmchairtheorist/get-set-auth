@@ -29,18 +29,23 @@ function Route({ guide, route }: { guide: Guide; route: Guide["verification"][nu
   const { sources, appName } = guide;
   const { condition, evidence, wait, warning, tested, claims, submission } = route;
   const answer = approvalAnswer(guide, route);
+  // The label already says Unknown, so an unknown wait does not repeat it.
+  const noWait = route.required === "unknown" && wait.status === "unknown";
+  const noTime = wait.status === "unknown" || wait.status === "not_published";
   return (
     <li>
       <details>
         <summary className="arrow flex flex-wrap items-center gap-x-2.5 px-3.5 py-2.5 hover:bg-surface md:flex-nowrap">
           <span className="min-w-0 flex-[1_1_70%] font-medium md:flex-1">{condition}</span>
-          <span className="min-w-0 max-md:basis-full max-md:pl-4 md:flex-[0.8]">
+          <span className={`min-w-0 max-md:basis-full max-md:pl-4 ${noWait ? "md:flex-[2.35]" : "md:flex-[0.8]"}`}>
             {shortAnswer(guide, route)}
           </span>
-          <span className="min-w-0 text-sm text-muted max-md:basis-full max-md:pl-4 md:flex-[1.55]">
-            <span className="sr-only">Wait: </span>
-            {routeWait(route, appName)}
-          </span>
+          {!noWait && (
+            <span className="min-w-0 text-sm text-muted max-md:basis-full max-md:pl-4 md:flex-[1.55]">
+              <span className="sr-only">Wait: </span>
+              {routeWait(route, appName)}
+            </span>
+          )}
           <span className="flex justify-end max-md:mt-1 max-md:pl-4 md:min-w-[76px]">
             <EvidenceLabel label={evidence.label} />
           </span>
@@ -48,8 +53,13 @@ function Route({ guide, route }: { guide: Guide; route: Guide["verification"][nu
         <div className="space-y-2.5 pr-3.5 pb-3 pl-[30px] text-sm">
           <AppliesTo guide={guide} products={route.products} />
           <div>
-            <p className="font-medium">{answer}</p>
-            <EvidenceDetails evidence={evidence} sources={sources} />
+            {/* The row already says when the answer is unknown. */}
+            {route.required !== "unknown" && <p className="font-medium">{answer}</p>}
+            {route.required === "unknown" && evidence.support.length === 0 ? (
+              <p className="text-muted">{evidence.note}</p>
+            ) : (
+              <EvidenceDetails evidence={evidence} sources={sources} />
+            )}
           </div>
           {tested && (
             <p>
@@ -91,12 +101,16 @@ function Route({ guide, route }: { guide: Guide; route: Guide["verification"][nu
           )}
           <div>
             <p className="font-medium">Waiting time</p>
-            <WaitTime wait={wait} />
-            <EvidenceDetails
-              // WaitTime already gives an estimate's note.
-              evidence={wait.status === "estimate" ? { ...wait.evidence, note: null } : wait.evidence}
-              sources={sources}
-            />
+            {!noWait && <WaitTime wait={wait} />}
+            {noTime && wait.evidence.support.length === 0 ? (
+              <p className="text-muted">{wait.evidence.note}</p>
+            ) : (
+              <EvidenceDetails
+                // WaitTime already gives an estimate's note.
+                evidence={wait.status === "estimate" ? { ...wait.evidence, note: null } : wait.evidence}
+                sources={sources}
+              />
+            )}
             {/* When the time is unknown, the warning at the top already shows this. */}
             {route.communityWait && !routesWithoutApprovalTime(guide).includes(route) && (
               <CommunityEstimate wait={route.communityWait} route={condition} sources={sources} />
@@ -125,7 +139,7 @@ function AskProvider({ guide }: { guide: Guide }) {
         count={routesWithoutAnswer(guide).length}
       >
         <p className="mb-2">
-          We could not confirm whether approval is needed for every way other people connect. Send
+          We couldn’t confirm whether approval is needed for every way other people connect. Send
           this to {guide.appName}&apos;s developer support before you plan a launch.
         </p>
         <CopyValue label={`Question for ${guide.appName}`} value={question} />

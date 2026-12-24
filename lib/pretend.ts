@@ -1,4 +1,5 @@
 import type { Suggestion } from "./identify.ts";
+import { RUN_STEPS } from "./steps.ts";
 
 /**
  * Stand-ins used until live research is switched on. They cost nothing and never
@@ -26,20 +27,11 @@ export async function pretendSuggest(name: string): Promise<Suggestion[]> {
   });
 }
 
-/** The same steps a real run takes. */
-export const STAGES = [
-  "Find and read official pages",
-  "Check each claim against its source",
-  "Look again for missing answers",
-  "Write the guide",
-  "Check the guide",
-];
-
 const STAGE_MS = 3000;
 
-/** The stage a pretend run has reached. Equal to STAGES.length when it is over. */
+/** The stage a pretend run has reached. Equal to RUN_STEPS.length when it is over. */
 export const pretendStage = (createdAt: Date, now: Date): number =>
   Math.min(
-    STAGES.length,
+    RUN_STEPS.length,
     Math.max(0, Math.floor((now.getTime() - createdAt.getTime()) / STAGE_MS)),
   );

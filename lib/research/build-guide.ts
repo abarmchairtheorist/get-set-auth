@@ -181,7 +181,7 @@ export function buildGuide(input: {
         evidence: {
           label: "unknown",
           support: [],
-          note: `No waiting time was found in the ${pages.length} pages we read.`,
+          note: `No waiting time was found in the ${pages.length} ${pages.length === 1 ? "page" : "pages"} we read.`,
         },
       };
     }

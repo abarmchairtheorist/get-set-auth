@@ -24,13 +24,12 @@ export function GuideDetails({ guide }: { guide: Guide }) {
   const open = openItems(guide);
   const ready = readyToUse.status === "available" ? readyToUse.items : [];
   const { corrected } = checkRecord;
+  const pages = [...new Map(sources.map((s) => [s.url, s])).values()];
   return (
     <GuideSection id="details" title="Details and sources">
       <div className={box}>
-        <Fold id="blockers" title="Blockers" count={blockers.length}>
-          {blockers.length === 0 ? (
-            <p>No blocker found in the sources checked.</p>
-          ) : (
+        {blockers.length > 0 && (
+          <Fold id="blockers" title="Blockers" count={blockers.length}>
             <ul className={rows}>
               {blockers.map((b) => (
                 <li key={b.id} id={blockerId(b)}>
@@ -46,8 +45,8 @@ export function GuideDetails({ guide }: { guide: Guide }) {
                 </li>
               ))}
             </ul>
-          )}
-        </Fold>
+          </Fold>
+        )}
 
         <Fold id="scopes" title="Scopes and manifest" count={scopes.length + ready.length}>
           <Scopes guide={guide} />
@@ -78,23 +77,28 @@ export function GuideDetails({ guide }: { guide: Guide }) {
           </div>
         </Fold>
 
-        <Fold id="unknowns" title="Still unknown" count={open.length}>
-          <p className="mb-2 text-muted">
-            What the pages we read did not answer, and statements their quotes did not fully support.
-          </p>
-          {open.length === 0 ? (
-            <p>Nothing recorded.</p>
-          ) : (
+        {open.length > 0 && (
+          <Fold id="unknowns" title="Still unknown" count={open.length}>
+            <p className="mb-2 text-muted">
+              What the pages we read didn’t answer, and statements their quotes don’t fully support.
+            </p>
             <ul className={rows}>
               {open.map((u) => (
                 <li key={u.statement}>
                   {u.statement}
+                  {u.list && (
+                    <ul className="list-disc pl-[18px]">
+                      {u.list.map((item) => (
+                        <li key={item}>{item}</li>
+                      ))}
+                    </ul>
+                  )}
                   <p className="text-muted">{u.reason}</p>
                 </li>
               ))}
             </ul>
-          )}
-        </Fold>
+          </Fold>
+        )}
 
         {corrected.length > 0 && (
           <Fold id="corrections" title="Corrections and conflicts" count={corrected.length}>
@@ -115,9 +119,9 @@ export function GuideDetails({ guide }: { guide: Guide }) {
           </Fold>
         )}
 
-        <Fold id="sources" title="Sources" count={sources.length}>
+        <Fold id="sources" title="Sources" count={pages.length}>
           <ul className="space-y-1.5">
-            {sources.map((source) => (
+            {pages.map((source) => (
               <li key={source.id} className="gap-2.5 sm:flex sm:items-start">
                 <EvidenceLabel label={source.kind} />
                 <SourceLink source={source} />
@@ -138,7 +142,7 @@ function Scopes({ guide }: { guide: Guide }) {
     return (
       <>
         <p className="mb-2 text-muted">
-          Only scopes named in the pages we read. Your app may need others.
+          These are the scopes named in the pages we read. Your app may need others.
         </p>
         <ul className={rows}>
           {scopes.map((scope) => (
@@ -155,11 +159,11 @@ function Scopes({ guide }: { guide: Guide }) {
   }
   const examples = exampleScopes(guide);
   if (examples.length === 0) {
-    return <p>Unknown. The pages we read did not say which scopes your app needs.</p>;
+    return <p>Unknown. The pages we read don’t say which scopes your app needs.</p>;
   }
   return (
     <>
-      <p>The pages we read give examples, but do not say which scopes your app needs.</p>
+      <p>The pages we read give examples, but don’t say which scopes your app needs.</p>
       <ul className="mt-1">
         {examples.map(({ step, value }) => (
           <li key={value}>
@@ -179,8 +183,8 @@ function About({ guide }: { guide: Guide }) {
   const facts: [string, ReactNode][] = [
     ["Summary", guide.summary],
     ["Difficulty", `${difficulty.level[0].toUpperCase()}${difficulty.level.slice(1)}. ${difficulty.reason}`],
-    ["Agent does", who.agent],
-    ["Developer does", who.developer],
+    ["Your agent can", who.agent],
+    ["You must", who.developer],
     [
       "OAuth docs",
       oauthDocs ? (

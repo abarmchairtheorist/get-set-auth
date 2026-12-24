@@ -1,36 +1,10 @@
-import { Badge, type Tone } from "@/components/ui/badge";
 import { KeyList, link } from "@/components/ui/box";
 import { formatDate, testedLine } from "@/lib/format";
 import { providerQuestion } from "@/lib/open-items";
-import { guideStatus, routesWithoutApprovalTime, statusSummary, type GuideStatus } from "@/lib/status";
+import { guideStatus, routesWithoutApprovalTime, statusSummary } from "@/lib/status";
 import type { CommunityWait, Guide, Source } from "@/types/guide";
 import { CheckedMark, Quotes } from "./evidence-details";
-
-type Label = GuideStatus["label"];
-
-const labels: Record<Label, { name: string; tone: Tone; meaning: string }> = {
-  ready: {
-    name: "Guide ready",
-    tone: "success",
-    meaning:
-      "How to get access, prerequisites and whether approval is needed all have sources. It does not mean we tested the setup.",
-  },
-  partial: {
-    name: "Partial",
-    tone: "warning",
-    meaning:
-      "A prerequisite or essential setup step is missing, or we don’t know whether approval is needed.",
-  },
-  not_enough_evidence: {
-    name: "Not enough evidence",
-    tone: "danger",
-    meaning: "No official source confirms how to get OAuth access.",
-  },
-};
-
-const StatusBadge = ({ label }: { label: Label }) => (
-  <Badge tone={labels[label].tone}>{labels[label].name}</Badge>
-);
+import { StatusBadge, statuses, type StatusName } from "./status-badge";
 
 export const StatusLabel = ({ guide }: { guide: Guide }) => (
   <StatusBadge label={guideStatus(guide).label} />
@@ -38,10 +12,10 @@ export const StatusLabel = ({ guide }: { guide: Guide }) => (
 
 export const StatusKey = () => (
   <KeyList
-    rows={(Object.keys(labels) as Label[]).map((label) => ({
+    rows={(Object.keys(statuses) as StatusName[]).map((label) => ({
       id: label,
       term: <StatusBadge label={label} />,
-      text: labels[label].meaning,
+      text: statuses[label].meaning,
     }))}
   />
 );
@@ -64,7 +38,7 @@ export function GuideStatusLine({ guide }: { guide: Guide }) {
         <>
           {" "}
           <a href="#unknowns" className={link}>
-            See everything we could not confirm
+            See everything we couldn’t confirm
           </a>
         </>
       )}
@@ -80,25 +54,22 @@ export function GuideStatusLine({ guide }: { guide: Guide }) {
   );
 }
 
-const warning = "mt-2.5 rounded-lg bg-warning-bg px-3.5 py-2.5 text-warning-ink";
+const note = "mt-2.5 rounded-lg px-3.5 py-2.5";
+const warning = `${note} bg-warning-bg text-warning-ink`;
+const neutral = `${note} border border-border bg-surface text-muted`;
 
 export function MainBlocker({ guide }: { guide: Guide }) {
   const blocker = guide.blockers.find((b) => b.id === guide.mainBlockerId);
+  if (!blocker) return <p className={neutral}>We found no main blocker in the pages we read.</p>;
   return (
     <div role="note" className={`${warning} md:flex md:gap-3`}>
       <p className="font-semibold whitespace-nowrap">Main blocker</p>
       <p>
-        {blocker ? (
-          <>
-            <span className="font-medium">{blocker.title}.</span>{" "}
-            {blocker.detail.match(/^.*?\.(?= [A-Z]|$)/)?.[0] ?? blocker.detail}{" "}
-            <a href={`#${blockerId(blocker)}`} className="underline underline-offset-[3px]">
-              What to do
-            </a>
-          </>
-        ) : (
-          "No blocker found in the sources checked."
-        )}
+        <span className="font-medium">{blocker.title}.</span>{" "}
+        {blocker.detail.match(/^.*?\.(?= [A-Z]|$)/)?.[0] ?? blocker.detail}{" "}
+        <a href={`#${blockerId(blocker)}`} className="underline underline-offset-[3px]">
+          What to do
+        </a>
       </p>
     </div>
   );
@@ -111,13 +82,27 @@ export const blockerId = ({ id }: Guide["blockers"][number]) => `blocker-${id}`;
 export function ApprovalTimeWarning({ guide }: { guide: Guide }) {
   const routes = routesWithoutApprovalTime(guide);
   if (routes.length === 0) return null;
+  const unpublished = routes.every((v) => v.wait.status !== "unknown");
   return (
     <div role="note" className={warning}>
       <p>
-        <span className="font-semibold">Approval time unknown.</span> Don&apos;t commit to a launch
-        date until the provider confirms.
+        <span className="font-semibold">
+          {unpublished ? "Approval time not published." : "Approval time unknown."}
+        </span>{" "}
+        Don’t commit to a launch date until the provider confirms.
       </p>
-      <p className="text-sm">Applies to: {routes.map((v) => v.condition).join("; ")}.</p>
+      {routes.length === 1 ? (
+        <p className="text-sm">This applies to: {routes[0].condition}.</p>
+      ) : (
+        <>
+          <p className="text-sm">This applies to:</p>
+          <ul className="list-disc pl-[18px] text-sm">
+            {routes.map((v) => (
+              <li key={v.condition}>{v.condition}</li>
+            ))}
+          </ul>
+        </>
+      )}
       {routes.map(
         (v) =>
           v.communityWait && (
@@ -143,7 +128,7 @@ export function CommunityEstimate({
   sources: Source[];
 }) {
   const dates = reports.map((r) => r.postedAt).sort();
-  const count = reports.length === 1 ? "1 report" : `${reports.length} reports`;
+  const count = reports.length === 1 ? "1 developer report" : `${reports.length} developer reports`;
   const [first, last] = [dates[0], dates[dates.length - 1]].map(formatDate);
   const beside = context.filter((c) => c.prominent);
   const others = context.filter((c) => !c.prominent);
@@ -160,15 +145,15 @@ export function CommunityEstimate({
     <details className="mt-1.5">
       <summary className="arrow flex items-baseline gap-2.5 py-1">
         <span className="min-w-0 text-sm">
-          <span className="font-medium">Community estimate: {estimate}.</span> {count} from
-          developers, {first === last ? first : `${first} to ${last}`}. Not confirmed by the provider.
+          <span className="font-medium">Community estimate: {estimate}.</span> {count},{" "}
+          {first === last ? first : `${first} to ${last}`}. The provider hasn’t confirmed it.
         </span>
       </summary>
       <div className="mt-1.5 space-y-3 rounded-md bg-raised px-3.5 py-3 text-sm text-text">
         {advice && (
           <p>
-            <span className="font-medium">Our advice: {advice}</span> This is our suggestion, not a
-            provider promise.
+            <span className="font-medium">Our advice: {advice}</span> This is our suggestion. The
+            provider hasn’t promised it.
           </p>
         )}
         <p className="text-muted">

@@ -11,5 +11,5 @@ test("a problem report names the guide and links to it", () => {
 });
 
 test("time so far is given in minutes and seconds", () => {
-  assert.deepEqual([0, 59, 60, 72, 360].map(formatElapsed), ["0 s", "59 s", "1 min 0 s", "1 min 12 s", "6 min 0 s"]);
+  assert.deepEqual([0, 59, 60, 72, 360].map(formatElapsed).map((t) => t.replaceAll("\u00a0", "_")), ["0_s", "59_s", "1_min 0_s", "1_min 12_s", "6_min 0_s"]);
 });

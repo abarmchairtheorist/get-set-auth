@@ -1,5 +1,5 @@
 import Form from "next/form";
-import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { TextInput } from "@/components/ui/text-input";
 
 const field = {
@@ -11,6 +11,7 @@ const field = {
 };
 const LABEL = "App name or website";
 const SUBMIT = "Find setup requirements";
+const BUSY = "Looking…";
 
 /** The home page's search, with the moving border. */
 export function HomeSearch() {
@@ -28,9 +29,9 @@ export function HomeSearch() {
         {...field}
         className="min-w-0 flex-1 bg-transparent px-3 py-[9px] text-[15px]/[22px] outline-none placeholder:text-muted"
       />
-      <Button type="submit" className="px-[18px] text-base! max-sm:w-full max-sm:py-2.5">
+      <SubmitButton busy={BUSY} className="px-[18px] text-base! max-sm:w-full max-sm:py-2.5">
         {SUBMIT}
-      </Button>
+      </SubmitButton>
     </Form>
   );
 }
@@ -44,7 +45,7 @@ export function SearchForm({ query, error }: { query?: string; error?: string })
         label={LABEL}
         defaultValue={query}
         error={error}
-        action={<Button type="submit">{SUBMIT}</Button>}
+        action={<SubmitButton busy={BUSY}>{SUBMIT}</SubmitButton>}
       />
     </Form>
   );
@@ -64,9 +65,9 @@ export function WebsiteForm({ label }: { label: string }) {
         autoComplete="off"
         inputMode="url"
         action={
-          <Button type="submit" variant="secondary">
+          <SubmitButton busy={BUSY} variant="secondary">
             Check this website
-          </Button>
+          </SubmitButton>
         }
       />
     </Form>

@@ -17,6 +17,7 @@ import { findGuide, guides } from "@/lib/guides";
 import { problemReport } from "@/lib/links";
 import { isMadeUp } from "@/lib/mode";
 import { findSavedGuide } from "@/lib/runs";
+import { unbroken } from "@/lib/units";
 
 const sections = [
   { id: "summary", title: "Summary" },
@@ -28,7 +29,10 @@ const sections = [
 ];
 
 /** Guides in the repo come first and never need the database. */
-const load = async (slug: string) => findGuide(slug) ?? (await findSavedGuide(slug));
+const load = async (slug: string) => {
+  const guide = findGuide(slug) ?? (await findSavedGuide(slug));
+  return guide && unbroken(guide);
+};
 
 export const generateStaticParams = () => guides.map(({ slug }) => ({ slug }));
 

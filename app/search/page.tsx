@@ -1,34 +1,36 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { connection } from "next/server";
-import Link from "next/link";
+import { redirect } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 import { GuideCards } from "@/components/guide/guide-list";
 import { SearchForm, WebsiteForm } from "@/components/guide/search-form";
 import { Page } from "@/components/layout/page";
 import { PretendNote, StandInNote } from "@/components/research/pretend-note";
 import { SiteChoices } from "@/components/research/site-choices";
-import { guides, searchGuides } from "@/lib/guides";
+import { guideFor, guides, hostOf, searchGuides } from "@/lib/guides";
 import { identify } from "@/lib/identify";
 import { CAPS } from "@/lib/limits";
 import { suggestSites } from "@/lib/lookup";
-import { RESEARCH_OFF, researchMode, usesStandIns } from "@/lib/mode";
+import { researchMode, usesStandIns } from "@/lib/mode";
 import { pretendSuggest, SAMPLE_NAMES } from "@/lib/pretend";
 import { savedGuides } from "@/lib/runs";
+import { keepUnits } from "@/lib/units";
 import { visitorKey } from "@/lib/visitor";
 
-export const metadata: Metadata = { title: "Search" };
+export const metadata: Metadata = {
+  title: "Research an app",
+  description: "Open the guide for an app, or research one that has no guide yet.",
+};
 
 export default function SearchPage({ searchParams }: PageProps<"/search">) {
   return (
     <Page>
-      <Link
-        href="/"
-        className="mb-2 inline-block text-sm text-muted hover:text-accent"
-      >
-        ← Back to home
-      </Link>
-      <h1 className="type-section mb-2.5">Find an app</h1>
+      <h1 className="type-page">Research an app</h1>
+      <p className="mt-1.5 mb-5 max-w-[640px] text-muted">
+        Enter an app name or website. If we already have a guide, we’ll open it. If not, you confirm
+        the site and we research it in about 2 to 3&nbsp;minutes.
+      </p>
       <Suspense fallback={<SearchForm />}>
         <Search searchParams={searchParams} />
       </Suspense>
@@ -41,17 +43,25 @@ async function Search({ searchParams }: Pick<PageProps<"/search">, "searchParams
   const typed = Array.isArray(q) ? q[0] : q;
   const query = typed?.trim().slice(0, 200) ?? "";
   const missing = typed !== undefined && !query;
+  // Read the setting from the running site, not from when it was built.
+  await connection();
+  const off = researchMode() === "off";
 
   return (
     <>
       <SearchForm query={query} error={missing ? "Enter an app name or website." : undefined} />
-      {typeof problem === "string" && PROBLEMS[problem] && researchMode() !== "off" && (
+      {off && (
+        <p role="note" className="mt-3 rounded-lg border border-border bg-surface px-3.5 py-2.5 text-sm">
+          Live research is switched off right now. You can still open the guides we have.
+        </p>
+      )}
+      {typeof problem === "string" && PROBLEMS[problem] && !off && (
         <p role="alert" className="mt-4 text-danger-ink">
           {PROBLEMS[problem]}
         </p>
       )}
       {query && (
-        <Suspense key={query} fallback={<p role="status" className="mt-8 text-muted">Checking the site.</p>}>
+        <Suspense key={query} fallback={<Looking query={query} />}>
           <Results query={query} />
         </Suspense>
       )}
@@ -59,15 +69,28 @@ async function Search({ searchParams }: Pick<PageProps<"/search">, "searchParams
   );
 }
 
+/** Shown at once, while a name is looked up or a site is opened. */
+const Looking = ({ query }: { query: string }) => (
+  <p role="status" className="mt-8 text-muted">
+    {hostOf(query.toLowerCase())
+      ? `Checking ${query}. This can take a few seconds.`
+      : `Looking for “${query}”. This can take a few seconds.`}
+  </p>
+);
+
 const PROBLEMS: Record<string, string> = {
-  start: "We couldn’t start the run because it could not be saved. Try again in a minute.",
-  visitor: `You have started ${CAPS.runsPerVisitor} runs in the last 24 hours, which is the limit. You can still read every guide. Try again tomorrow.`,
-  total: "New research has reached its spending limit, so no run was started. You can still read every guide.",
+  start: "We couldn’t start the research because we couldn’t save it. Try again in a minute.",
+  visitor: keepUnits(
+    `You’ve started ${CAPS.runsPerVisitor} research runs in the last 24 hours, which is the limit. You can still read every guide. Try again tomorrow.`,
+  ),
+  total: "Research has reached its spending limit, so we didn’t start. You can still read every guide.",
 };
 
 const NO_LOOKUP = {
-  visitor: `You have looked up ${CAPS.lookupsPerVisitor} names in the last 24 hours, which is the limit.`,
-  total: "Looking up names has reached its spending limit.",
+  visitor: keepUnits(
+    `You’ve looked up ${CAPS.lookupsPerVisitor} names in the last 24 hours, which is the limit.`,
+  ),
+  total: "Name lookup has reached its spending limit.",
   service: "We couldn’t look up that name just now.",
 };
 
@@ -85,6 +108,8 @@ async function Results({ query }: { query: string }) {
   // this line that second render would open the site and pay for the lookup again.
   await connection();
   const all = [...guides, ...(await savedGuides())];
+  const exact = guideFor(query, all);
+  if (exact) redirect(`/guides/${exact.slug}`);
   if (researchMode() === "off") {
     const found = searchGuides(query, all);
     return found.length > 0 ? (
@@ -92,8 +117,8 @@ async function Results({ query }: { query: string }) {
         <GuideCards guides={found} />
       </Section>
     ) : (
-      <Section title={`There is no guide for “${query}” yet.`}>
-        <p className="text-muted">{RESEARCH_OFF}</p>
+      <Section title={`We don’t have a guide for “${query}” yet.`}>
+        <p className="text-muted">Live research is off, so we can’t make one right now.</p>
         <h3 className="type-section">Guides you can read now</h3>
         <GuideCards guides={guides} />
       </Section>
@@ -110,6 +135,10 @@ async function Results({ query }: { query: string }) {
     case "empty":
       return null;
     case "guides":
+      // An old address can lead to a site we already have a guide for.
+      if (hostOf(query.toLowerCase()) && result.guides.length === 1) {
+        redirect(`/guides/${result.guides[0].slug}`);
+      }
       return (
         <Section title={`Guides for “${query}”`}>
           <GuideCards guides={result.guides} />
@@ -120,8 +149,8 @@ async function Results({ query }: { query: string }) {
       return (
         <Section title={result.sites.length > 1 ? "Which one do you mean?" : "Is this the right site?"}>
           <p className="text-muted">
-            There is no guide for this yet. Research starts only after you confirm, and uses
-            only the site you choose. It usually takes 2 to 3 minutes.
+            We don’t have a guide for this yet. Research starts only after you confirm, and uses
+            only the site you choose. It usually takes 2 to 3&nbsp;minutes.
           </p>
           {pretend && (
             <PretendNote title="Pretend mode">
@@ -136,7 +165,7 @@ async function Results({ query }: { query: string }) {
       );
     case "unknown_name":
       return (
-        <Section title={`We don’t know an app called “${query}”.`}>
+        <Section title={`We couldn’t find an app called “${query}”.`}>
           <p className="text-muted">Check the spelling, or enter the app’s website.</p>
           {pretend && (
             <PretendNote title="Pretend mode">
@@ -148,7 +177,7 @@ async function Results({ query }: { query: string }) {
       );
     case "no_lookup":
       return (
-        <Section title={`There is no guide for “${query}” yet.`}>
+        <Section title={`We don’t have a guide for “${query}” yet.`}>
           <p className="text-muted">
             {NO_LOOKUP[result.reason]} You can still enter the app’s website.
           </p>
@@ -164,7 +193,7 @@ async function Results({ query }: { query: string }) {
       );
     case "site_not_found":
       return (
-        <Section title={`We can’t find a website at “${query}”.`}>
+        <Section title={`We couldn’t find a website at “${query}”.`}>
           <p className="text-muted">Check the address and try again.</p>
           <WebsiteForm label="App’s website" />
         </Section>

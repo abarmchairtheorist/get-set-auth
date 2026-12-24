@@ -8,8 +8,8 @@
   "summary": "You register a client in the Zoho API Console, then use the OAuth authorization code flow, or a Self Client for backend access to your own account. Zoho uses separate data centers, so users outside your app's data center need Multi-DC support. The review times we found are for Zoho CRM and Zoho Commerce extensions only. The pages we read do not say whether a standalone OAuth app needs approval.",
   "mainBlockerId": "data-center-mismatch",
   "responsibilitySummary": {
-    "agent": "Drafts the OAuth flow, token refresh, data center handling and extension submission materials.",
-    "developer": "Signs in to the Zoho API Console, registers the client, stores the secret, grants consent and submits any extension for review."
+    "agent": "Draft the OAuth flow, token refresh, data center handling and extension submission materials.",
+    "developer": "Sign in to the Zoho API Console, register the client, store the secret, grant consent and submit any extension for review."
   },
   "difficulty": {
     "level": "medium",
@@ -216,7 +216,7 @@
   },
   "prerequisites": [
     {
-      "text": "For a server-based app, have a client name, homepage URL and redirect URI ready. Dummy values are accepted if you do not have a domain and redirect URL yet.",
+      "text": "For a server-based app, have a client name, homepage URL and redirect URL ready. Dummy values are accepted if you do not have a domain and redirect URL yet.",
       "evidence": {
         "label": "official",
         "support": [
@@ -350,7 +350,7 @@
     {
       "id": "register-the-client-in-the-api-console",
       "title": "Register the client in the API Console",
-      "description": "Open the API Console, select the client type and click CREATE NOW. If you already have an application, click ADD CLIENT. For a server-based app, enter the client name, homepage URL and redirect URIs. You can add several redirect URIs. The client name may not contain special characters other than _ and &.",
+      "description": "Open the API Console, select the client type and click CREATE NOW. If you already have an application, click ADD CLIENT. For a server-based app, enter the client name, homepage URL and redirect URLs. You can add several redirect URLs. The client name may not contain special characters other than _ and &.",
       "products": [
         "Zoho Connect",
         "Zoho Mail",
@@ -365,7 +365,7 @@
       },
       "responsibility": {
         "developer": "Sign in and create the client.",
-        "agent": "Prepare the client name, homepage URL and redirect URI."
+        "agent": "Prepare the client name, homepage URL and redirect URL."
       },
       "values": [
         {
@@ -373,7 +373,7 @@
           "value": "https://api-console.zoho.com/"
         },
         {
-          "label": "Redirect URI format",
+          "label": "Redirect URL format",
           "value": "https://www.your-domain.com/callback"
         }
       ],
@@ -418,7 +418,7 @@
           }
         },
         {
-          "text": "The Authorized Redirect URI is where Zoho Accounts sends the authorization code or access token; the page says it should begin with https:// or https://, and multiple redirect URIs can be added.",
+          "text": "The Authorized Redirect URI is where Zoho Accounts sends the authorization code or access token; the page says it should begin with https:// or https://, and multiple redirect URLs can be added.",
           "evidence": {
             "label": "official",
             "support": [
@@ -431,7 +431,7 @@
           }
         },
         {
-          "text": "A valid redirect URI is specified in the format \"https://www.your-domain.com/callback\".",
+          "text": "A valid redirect URL is specified in the format \"https://www.your-domain.com/callback\".",
           "evidence": {
             "label": "official",
             "support": [
@@ -720,7 +720,7 @@
           }
         },
         {
-          "text": "Access tokens expire an hour after generation and are renewed by a POST request using the refresh token on your domain-specific Zoho Accounts URL.",
+          "text": "Access tokens expire 1 hour after generation and are renewed by a POST request using the refresh token on your domain-specific Zoho Accounts URL.",
           "evidence": {
             "label": "official",
             "support": [
@@ -870,7 +870,7 @@
           }
         },
         {
-          "text": "Zoho lists eight data centers: US, EU, India, Australia, Japan, Canada, Saudi Arabia and the UK.",
+          "text": "Zoho lists 8 data centers: US, EU, India, Australia, Japan, Canada, Saudi Arabia and the UK.",
           "evidence": {
             "label": "official",
             "support": [
@@ -1126,7 +1126,7 @@
               "quote": "The review process usually takes 24-48 hours. Once it has been approved by the team the Marketplace Status will change to Approved and the extension will be listed in the marketplace."
             }
           ],
-          "note": "Zoho CRM extensions: usually 24-48 hours."
+          "note": "Zoho CRM extensions: usually 24 to 48 hours."
         }
       },
       "evidence": {
@@ -1182,7 +1182,7 @@
               "quote": "The extension will be reviewed within a week from the date you submit it for review."
             }
           ],
-          "note": "Zoho Commerce extensions: reviewed within a week from the date of submission."
+          "note": "Zoho Commerce extensions: reviewed within 1 week of submission."
         }
       },
       "evidence": {
@@ -1212,7 +1212,7 @@
   "blockers": [
     {
       "id": "data-center-mismatch",
-      "title": "Data center mismatch",
+      "title": "Users in other regions can't connect until you turn on Multi-DC",
       "detail": "Tokens must come from the same data center domain as the registration unless Multi-DC is enabled. With Multi-DC, by default, each data center has its own client secret. You can choose to use the same secret for all of them.",
       "products": [
         "Zoho Accounts",
@@ -1248,7 +1248,7 @@
     },
     {
       "id": "marketplace-review-rejection",
-      "title": "Marketplace review rejection",
+      "title": "Zoho can reject your extension and ask for changes",
       "detail": "Zoho Commerce checks that an extension follows its guidelines and uses only the scopes it needs. Zoho Marketplace checks installation, documentation and pricing.",
       "products": [
         "Zoho Commerce",
@@ -1280,7 +1280,7 @@
     },
     {
       "id": "edition-limit-on-private-extension-links",
-      "title": "Edition limit on private extension links",
+      "title": "Private extension links work only in Zoho CRM Enterprise edition and above",
       "detail": "Private installation URLs are supported only in Zoho CRM Enterprise edition and above.",
       "products": [
         "Zoho CRM"
@@ -1378,7 +1378,7 @@
         "checkedAt": "2026-12-24T13:36:57.504Z"
       },
       {
-        "statement": "The Authorized Redirect URI is where Zoho Accounts sends the authorization code or access token; the page says it should begin with https:// or https://, and multiple redirect URIs can be added.",
+        "statement": "The Authorized Redirect URI is where Zoho Accounts sends the authorization code or access token; the page says it should begin with https:// or https://, and multiple redirect URLs can be added.",
         "method": "source",
         "checkedAt": "2026-12-24T13:36:57.504Z"
       },
@@ -1438,7 +1438,7 @@
         "checkedAt": "2026-12-24T13:36:57.504Z"
       },
       {
-        "statement": "The extension is reviewed within a week from the date of submission for review.",
+        "statement": "The extension is reviewed within 1 week of submission.",
         "method": "source",
         "checkedAt": "2026-12-24T13:36:57.504Z"
       },
@@ -1488,7 +1488,7 @@
         "checkedAt": "2026-12-24T13:36:57.504Z"
       },
       {
-        "statement": "The Marketplace review of an extension usually takes 24-48 hours; once approved, Marketplace Status changes to Approved and the extension is listed.",
+        "statement": "The Marketplace review of an extension usually takes 24 to 48 hours; once approved, Marketplace Status changes to Approved and the extension is listed.",
         "method": "source",
         "checkedAt": "2026-12-24T13:36:57.504Z"
       },
@@ -1568,7 +1568,7 @@
         "checkedAt": "2026-12-24T13:36:57.504Z"
       },
       {
-        "statement": "A valid redirect URI is specified in the format \"https://www.your-domain.com/callback\".",
+        "statement": "A valid redirect URL is specified in the format \"https://www.your-domain.com/callback\".",
         "method": "source",
         "checkedAt": "2026-12-24T13:36:57.504Z"
       },
@@ -1663,7 +1663,7 @@
         "checkedAt": "2026-12-24T13:36:57.504Z"
       },
       {
-        "statement": "Access tokens expire an hour after generation and are renewed by a POST request using the refresh token on your domain-specific Zoho Accounts URL.",
+        "statement": "Access tokens expire 1 hour after generation and are renewed by a POST request using the refresh token on your domain-specific Zoho Accounts URL.",
         "method": "source",
         "checkedAt": "2026-12-24T13:36:57.504Z"
       },
@@ -1678,7 +1678,7 @@
         "checkedAt": "2026-12-24T13:51:53.204Z"
       },
       {
-        "statement": "Zoho lists eight data centers: US, EU, India, Australia, Japan, Canada, Saudi Arabia and the UK.",
+        "statement": "Zoho lists 8 data centers: US, EU, India, Australia, Japan, Canada, Saudi Arabia and the UK.",
         "method": "source",
         "checkedAt": "2026-12-24T13:51:53.204Z"
       },
@@ -1735,13 +1735,13 @@
       },
       {
         "before": "Marketplace review usually takes 24-48 hours.",
-        "after": "Zoho CRM extensions: usually 24-48 hours.",
+        "after": "Zoho CRM extensions: usually 24 to 48 hours.",
         "reason": "The first wording sounded as if it covered extensions for every Zoho product.",
         "foundBy": "ai_assisted_review"
       },
       {
         "before": "Reviewed within a week from the date of submission.",
-        "after": "Zoho Commerce extensions: reviewed within a week from the date of submission.",
+        "after": "Zoho Commerce extensions: reviewed within 1 week of submission.",
         "reason": "This time applies only to Zoho Commerce, whose own team does the review.",
         "foundBy": "ai_assisted_review"
       },
@@ -1760,7 +1760,7 @@
       {
         "before": "A public extension is checked for guideline compliance, including that it uses only necessary scopes. Marketplace review also covers installation, documentation and pricing.",
         "after": "Zoho Commerce checks that an extension follows its guidelines and uses only the scopes it needs. Zoho Marketplace checks installation, documentation and pricing.",
-        "reason": "The first wording merged two reviews run by different Zoho teams.",
+        "reason": "The first wording merged 2 reviews run by different Zoho teams.",
         "foundBy": "ai_assisted_review"
       },
       {
@@ -1774,6 +1774,26 @@
         "after": "They now say \"The pages we read\" or \"The quotes we used\".",
         "reason": "The first wording was our internal language.",
         "foundBy": "ai_assisted_review"
+      },
+      {
+        "before": "Blocker: Data center mismatch.",
+        "after": "Blocker: Users in other regions can't connect until you turn on Multi-DC.",
+        "reason": "Plainer wording. The source and meaning are the same."
+      },
+      {
+        "before": "Blocker: Marketplace review rejection.",
+        "after": "Blocker: Zoho can reject your extension and ask for changes.",
+        "reason": "Plainer wording. The source and meaning are the same."
+      },
+      {
+        "before": "Blocker: Edition limit on private extension links.",
+        "after": "Blocker: Private extension links work only in Zoho CRM Enterprise edition and above.",
+        "reason": "Plainer wording. The source and meaning are the same."
+      },
+      {
+        "before": "Times were written as \"24-48 hours\", and redirect URLs were also called redirect URIs.",
+        "after": "Times are written as \"24 to 48 hours\", and the guide says \"redirect URL\" except where it names Zoho's own field.",
+        "reason": "Consistent wording. No quote, number or meaning changed."
       }
     ],
     "unverified": [
@@ -1812,12 +1832,12 @@
         "reason": "We looked again through the 8 saved pages and found no answer."
       },
       {
-        "statement": "How long do refresh tokens last, and what happens when a user goes over the limit of 20?",
+        "statement": "How long refresh tokens last, and what happens when a user goes over the limit of 20.",
         "reason": "We looked again through the 8 saved pages and found no answer."
       },
       {
         "statement": "How long Marketplace review takes for extensions to products other than Zoho CRM and Zoho Commerce.",
-        "reason": "The pages we read give a time only for those two."
+        "reason": "The pages we read give a time only for those 2."
       }
     ]
   }

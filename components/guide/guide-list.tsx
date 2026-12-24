@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { LetterTile } from "@/components/ui/box";
 import { formatEffort, shortWait, stageEffort } from "@/lib/format";
+import { keepUnits } from "@/lib/units";
 import type { Guide } from "@/types/guide";
 import { StatusLabel } from "./guide-status";
 
@@ -25,12 +26,12 @@ export function GuideCards({ guides }: { guides: Guide[] }) {
               </span>
               <span className="mt-2.5 grid grid-cols-[1fr_1.9fr] sm:grid-cols-[1fr_2.4fr] gap-3 text-sm leading-[18px]">
                 <span>
-                  <span className="block text-xs leading-[18px] text-muted">Test app</span>
+                  <span className="block text-xs leading-[18px] text-muted">Time to a test app</span>
                   {testApp ? formatEffort(testApp) : "Unknown"}
                 </span>
                 <span>
                   <span className="block text-xs leading-[18px] text-muted">Approval wait</span>
-                  {shortWait(guide)}
+                  {keepUnits(shortWait(guide))}
                 </span>
               </span>
             </Link>

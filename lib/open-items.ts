@@ -10,7 +10,12 @@ import { QUESTIONS } from "./research/look-again.ts";
  */
 
 type Unverified = Guide["checkRecord"]["unverified"][number];
-export type OpenItem = { statement: string; reason: string };
+export type OpenItem = {
+  statement: string;
+  /** What the statement is about, when it names several routes. */
+  list?: string[];
+  reason: string;
+};
 
 type Route = Guide["verification"][number];
 const REST = "The pages we read did not settle the rest.";
@@ -22,8 +27,14 @@ const lowerFirst = (text: string, appName: string) =>
     ? text[0].toLowerCase() + text.slice(1)
     : text;
 
-export const routeList = (guide: Guide, routes: Route[]) =>
-  routes.map((r) => lowerFirst(r.condition, guide.appName)).join("; ");
+/** One route goes into the sentence. Several become a list under it. */
+function about(guide: Guide, sentence: string, routes: Route[]): Pick<OpenItem, "statement" | "list"> {
+  return routes.length === 1
+    ? { statement: `${sentence}: ${lowerFirst(routes[0].condition, guide.appName)}.` }
+    : { statement: `${sentence}:`, list: routes.map((r) => r.condition) };
+}
+
+export const routeName = (guide: Guide, route: Route) => lowerFirst(route.condition, guide.appName);
 
 const forOthers = (guide: Guide) => guide.verification.filter((v) => v.audience !== "own_use");
 const unknownRoutes = (routes: Route[]) => routes.filter((r) => r.required === "unknown");
@@ -63,10 +74,9 @@ function remaining(guide: Guide, item: Unverified): OpenItem | null {
       const known = others.length - open.length;
       if (known === 0) break;
       return {
-        statement:
-          open.length > 0
-            ? `Whether ${appName}'s approval is needed for: ${routeList(guide, open)}.`
-            : `Whether any other way of sharing your app needs ${appName}'s approval.`,
+        ...(open.length > 0
+          ? about(guide, `Whether ${appName}'s approval is needed for`, open)
+          : { statement: `Whether any other way of sharing your app needs ${appName}'s approval.` }),
         reason: `The guide answers this for ${known === 1 ? "1 other route" : `${known} other routes`}. ${REST}`,
       };
     }
@@ -82,7 +92,7 @@ function remaining(guide: Guide, item: Unverified): OpenItem | null {
       const open = [...without, ...unknownRoutes(guide.verification)];
       if (open.length === 0) return null;
       return {
-        statement: `How long approval takes, if it is needed, for: ${routeList(guide, open)}.`,
+        ...about(guide, "How long approval takes, if it is needed, for", open),
         reason: `The guide gives a time for ${needed.length - without.length} of the ${needed.length - without.length + open.length} routes that need or may need approval. ${REST}`,
       };
     }
@@ -92,7 +102,7 @@ function remaining(guide: Guide, item: Unverified): OpenItem | null {
       if (needed.length === without.length) break;
       if (without.length === 0) return null;
       return {
-        statement: `What must be submitted for: ${routeList(guide, without)}.`,
+        ...about(guide, "What you must submit for", without),
         reason: item.reason,
       };
     }

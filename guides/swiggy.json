@@ -8,12 +8,12 @@
   "summary": "Your MCP client registers itself with Swiggy, so there is no client ID to apply for. You can build on your own computer without approval, which Swiggy says is free. Going live is invite-based: Swiggy reviews every application, you test on staging, and then you get production access. The pages we read do not say whether production access has a fee.",
   "mainBlockerId": "production-access-is-invite-based-and-reviewed",
   "responsibilitySummary": {
-    "agent": "Builds the OAuth client with Dynamic Client Registration and PKCE, handles tokens and drafts the application material.",
-    "developer": "Signs in, accepts the Swiggy MCP terms, records or approves the demo, submits the application and coordinates go-live with Swiggy."
+    "agent": "Build the OAuth client with Dynamic Client Registration and PKCE, handle tokens and draft the application material.",
+    "developer": "Sign in, accept the Swiggy MCP terms, record or approve the demo, submit the application and coordinate go-live with Swiggy."
   },
   "difficulty": {
     "level": "high",
-    "reason": "Local setup is simple. Production needs a reviewed application with redirect URIs, static IPs, security and privacy details, followed by staging validation. One developer also reports a long wait for callback allowlisting."
+    "reason": "Local setup is simple. Production needs a reviewed application with redirect URLs, static IPs, security and privacy details, followed by staging validation. 1 developer also reports a long wait for its redirect URL to be allowlisted."
   },
   "researchedAt": "2026-12-24T15:19:30.943Z",
   "reviewedAt": "2026-12-24T15:34:38.995Z",
@@ -97,7 +97,7 @@
       }
     },
     {
-      "text": "Have HTTPS redirect URIs and static IP ranges or gateway IPs ready for the application.",
+      "text": "Have HTTPS redirect URLs and static IP ranges or gateway IPs ready for the application.",
       "evidence": {
         "label": "official",
         "support": [
@@ -165,7 +165,7 @@
     {
       "id": "register-the-client-and-sign-in-locally",
       "title": "Register the client and sign in locally",
-      "description": "There is no client ID or secret to look up. Your MCP client sends a registration request to Swiggy and gets a client ID back. Many MCP clients do this for you. Then run the sign-in flow with PKCE and a localhost redirect address.",
+      "description": "There is no client ID or secret to look up. Your MCP client sends a registration request to Swiggy and gets a client ID back. Many MCP clients do this for you. Then run the sign-in flow with PKCE and a localhost redirect URL.",
       "products": [],
       "stage": "test_app",
       "access": "automatic",
@@ -192,7 +192,7 @@
           "value": "https://mcp.swiggy.com/auth/token"
         },
         {
-          "label": "Local redirect URI",
+          "label": "Local redirect URL",
           "value": "http://localhost:YOUR_PORT/YOUR_CALLBACK_PATH"
         },
         {
@@ -254,7 +254,7 @@
           }
         },
         {
-          "text": "Redirect URIs require HTTPS (except http://localhost for local development), are exact-match allowlisted with no wildcards, and custom schemes are allowed for known MCP clients (cursor://, vscode://, claude://, windsurf://).",
+          "text": "Redirect URLs require HTTPS (except http://localhost for local development), are exact-match allowlisted with no wildcards, and custom schemes are allowed for known MCP clients (cursor://, vscode://, claude://, windsurf://).",
           "evidence": {
             "label": "official",
             "support": [
@@ -478,7 +478,7 @@
     {
       "id": "prepare-production-security-and-data-handling",
       "title": "Prepare production security and data handling",
-      "description": "Set up exact-match HTTPS redirect URIs for every URL the flow may use, with no wildcards. Collect static IPs, a security contact, infrastructure details and a privacy declaration. Make retention, deletion and consent flows match Swiggy's data rules. A security audit summary, SOC2 or ISO certificate and scaling plan are optional.",
+      "description": "Set up an exact-match HTTPS redirect URL for every address the flow may use, with no wildcards. Collect static IPs, a security contact, infrastructure details and a privacy declaration. Make retention, deletion and consent flows match Swiggy's data rules. A security audit summary, SOC 2 or ISO certificate and scaling plan are optional.",
       "products": [],
       "stage": "public_launch",
       "effort": {
@@ -488,12 +488,12 @@
       },
       "responsibility": {
         "developer": "Decide data handling, choose the security contact and arrange any required agreements.",
-        "agent": "Draft the privacy and infrastructure descriptions and check redirect URIs and data deletion logic."
+        "agent": "Draft the privacy and infrastructure descriptions and check redirect URLs and data deletion logic."
       },
       "values": [],
       "claims": [
         {
-          "text": "The application must include the redirect URI(s) for authentication flows, along with static IP ranges or gateway IP(s).",
+          "text": "The application must include the redirect URL(s) for authentication flows, along with static IP ranges or gateway IP(s).",
           "evidence": {
             "label": "official",
             "support": [
@@ -519,7 +519,7 @@
           }
         },
         {
-          "text": "A security audit summary, SOC2 / ISO certification (if available) and an expected traffic and scaling plan are optional in the application.",
+          "text": "A security audit summary, SOC 2 or ISO certification (if available) and an expected traffic and scaling plan are optional in the application.",
           "evidence": {
             "label": "official",
             "support": [
@@ -532,7 +532,7 @@
           }
         },
         {
-          "text": "Redirect URIs require HTTPS (except http://localhost for local development), are exact-match allowlisted with no wildcards, and custom schemes are allowed for known MCP clients (cursor://, vscode://, claude://, windsurf://).",
+          "text": "Redirect URLs require HTTPS (except http://localhost for local development), are exact-match allowlisted with no wildcards, and custom schemes are allowed for known MCP clients (cursor://, vscode://, claude://, windsurf://).",
           "evidence": {
             "label": "official",
             "support": [
@@ -678,7 +678,7 @@
     {
       "id": "apply-for-production-access",
       "title": "Apply for production access",
-      "description": "Submit the form with your integration name, organization, redirect URIs, IPs, servers, expected volume, use case and video link. Include the security and privacy items and acknowledge the Swiggy MCP terms. If the form has no video field, email the link.",
+      "description": "Submit the form with your integration name, organization, redirect URLs, IPs, servers, expected volume, use case and video link. Include the security and privacy items and acknowledge the Swiggy MCP terms. If the form has no video field, email the link.",
       "products": [],
       "stage": "public_launch",
       "access": "application",
@@ -728,7 +728,7 @@
           }
         },
         {
-          "text": "Apply at /access with integration name and organization, along with redirect URIs, servers, expected volume, use case and a demo video link.",
+          "text": "Apply at /access with integration name and organization, along with redirect URLs, servers, expected volume, use case and a demo video link.",
           "evidence": {
             "label": "official",
             "support": [
@@ -741,7 +741,7 @@
           }
         },
         {
-          "text": "The application must include the redirect URI(s) for authentication flows, along with static IP ranges or gateway IP(s).",
+          "text": "The application must include the redirect URL(s) for authentication flows, along with static IP ranges or gateway IP(s).",
           "evidence": {
             "label": "official",
             "support": [
@@ -800,7 +800,7 @@
     {
       "id": "validate-the-integration-on-staging",
       "title": "Validate the integration on staging",
-      "description": "For developers, staging is enabled by allowlisting your redirect details during application review. Production follows once the staging integration works. Email Swiggy to register any new redirect URI or scheme.",
+      "description": "For developers, staging is enabled by allowlisting your redirect details during application review. Production follows once the staging integration works. Email Swiggy to register any new redirect URL or scheme.",
       "products": [],
       "stage": "public_launch",
       "effort": {
@@ -814,7 +814,7 @@
       },
       "values": [
         {
-          "label": "Redirect URI requests",
+          "label": "Redirect URL requests",
           "value": "builders@swiggy.in"
         }
       ],
@@ -846,7 +846,7 @@
           }
         },
         {
-          "text": "To register a new client redirect URI or scheme, email builders@swiggy.in.",
+          "text": "To register a new client redirect URL or scheme, email builders@swiggy.in.",
           "evidence": {
             "label": "official",
             "support": [
@@ -1048,7 +1048,7 @@
         "Company details or individual developer profile",
         "Integration name and organization",
         "Overview of how the integration works",
-        "Redirect URIs and static IP ranges or gateway IPs",
+        "Redirect URLs and static IP ranges or gateway IPs",
         "Swiggy MCP servers used and expected volume",
         "Use case and demo video link",
         "Security contact, data handling and privacy declaration",
@@ -1065,8 +1065,8 @@
         }
       },
       "communityWait": {
-        "estimate": "More than 8 weeks in one case",
-        "note": "One developer, still waiting when they posted. They do not say which form they used. One report is too few to plan around.",
+        "estimate": "More than 8 weeks in 1 case",
+        "note": "This is 1 developer, who was still waiting when they posted. They do not say which form they used. 1 report is too few to plan around.",
         "reports": [
           {
             "waited": "58 days after everyone signed the agreement, production sign-in was still blocked.",
@@ -1122,7 +1122,8 @@
           }
         ],
         "note": null
-      }
+      },
+      "group": "individual developers"
     },
     {
       "condition": "Platform operator or enterprise with negotiated terms",
@@ -1152,7 +1153,7 @@
               "quote": "Custom terms can be negotiated for enterprise partners. Typical turnaround: 4+ weeks."
             }
           ],
-          "note": "Typically 4+ weeks"
+          "note": "Typically 4 weeks or more"
         }
       },
       "evidence": {
@@ -1176,14 +1177,15 @@
           }
         ],
         "note": null
-      }
+      },
+      "group": "platform operators and enterprises"
     }
   ],
   "blockers": [
     {
       "id": "production-access-is-invite-based-and-reviewed",
-      "title": "Production access is invite-based and reviewed",
-      "detail": "Every application is reviewed, including a security check. Review looks for a concrete use case with real end users.",
+      "title": "You can't go live until Swiggy approves your application",
+      "detail": "Production access is invite-based. Every application is reviewed, including a security check. Review looks for a concrete use case with real end users.",
       "products": [],
       "resolution": "Apply with a working end-to-end video, a clear use case and complete security details.",
       "evidence": {
@@ -1207,10 +1209,10 @@
     },
     {
       "id": "production-callback-may-stay-blocked",
-      "title": "Production callback may stay blocked",
-      "detail": "One developer reports that registration succeeded but the authorization page rejected the client as not whitelisted. On 4 October 2026 they reported 58 days since confirmation of a signed agreement. This is a single developer report, not a provider rule.",
+      "title": "Production sign-in may stay blocked after you register",
+      "detail": "1 developer reports that registration succeeded but the authorization page rejected the client as not whitelisted. On October 4, 2026 they reported 58 days since confirmation of a signed agreement. This is a single developer report, not a provider rule.",
       "products": [],
-      "resolution": "Ask builders@swiggy.in to allowlist the exact redirect URI, and confirm it works before you announce a launch date.",
+      "resolution": "Ask builders@swiggy.in to allowlist the exact redirect URL, and confirm it works before you announce a launch date.",
       "evidence": {
         "label": "community",
         "support": [
@@ -1240,7 +1242,7 @@
     },
     {
       "id": "cross-border-processing-needs-agreements",
-      "title": "Cross-border processing needs agreements",
+      "title": "You need signed agreements to process data outside India",
       "detail": "Processing MCP responses outside India, such as LLM inference in the US, requires a signed Data Processing Agreement before production, plus Standard Contractual Clauses or an equivalent mechanism.",
       "products": [],
       "resolution": "Check where your servers and model provider process data, and raise this early.",
@@ -1261,7 +1263,7 @@
     },
     {
       "id": "data-use-is-restricted",
-      "title": "Data use is restricted",
+      "title": "You can't use Swiggy data for analytics, ads or AI training without consent and an agreement",
       "detail": "Using Swiggy data for analytics, advertising or model training needs explicit user consent and a DPA. User PII should not be kept beyond the current session without your own lawful basis and consent. You also may not share your access with unapproved third parties.",
       "products": [],
       "resolution": "Design storage, consent and deletion around these limits before applying.",
@@ -1356,7 +1358,7 @@
         "checkedAt": "2026-12-24T15:19:30.943Z"
       },
       {
-        "statement": "The application at /access includes OAuth redirect URIs, which are exact-match and HTTPS, with http://localhost allowed for dev.",
+        "statement": "The application at /access includes OAuth redirect URLs, which are exact-match and HTTPS, with http://localhost allowed for dev.",
         "method": "source",
         "checkedAt": "2026-12-24T15:19:30.943Z"
       },
@@ -1376,7 +1378,7 @@
         "checkedAt": "2026-12-24T15:19:30.943Z"
       },
       {
-        "statement": "Apply at /access with integration name and organization, along with redirect URIs, servers, expected volume, use case and a demo video link.",
+        "statement": "Apply at /access with integration name and organization, along with redirect URLs, servers, expected volume, use case and a demo video link.",
         "method": "source",
         "checkedAt": "2026-12-24T15:19:30.943Z"
       },
@@ -1386,12 +1388,12 @@
         "checkedAt": "2026-12-24T15:19:30.943Z"
       },
       {
-        "statement": "Applicants pick a track: individual developers use 'Apply as Developer'; startups and enterprises use 'Apply as Enterprise'. Both get full API access.",
+        "statement": "Applicants pick a track: individual developers use 'Apply as Developer'. Startups and enterprises use 'Apply as Enterprise'. Both get full API access.",
         "method": "source",
         "checkedAt": "2026-12-24T15:19:30.943Z"
       },
       {
-        "statement": "The application must include the redirect URI(s) for authentication flows, along with static IP ranges or gateway IP(s).",
+        "statement": "The application must include the redirect URL(s) for authentication flows, along with static IP ranges or gateway IP(s).",
         "method": "source",
         "checkedAt": "2026-12-24T15:19:30.943Z"
       },
@@ -1416,12 +1418,12 @@
         "checkedAt": "2026-12-24T15:19:30.943Z"
       },
       {
-        "statement": "Custom terms can be negotiated for enterprise partners, with a typical turnaround of 4+ weeks.",
+        "statement": "Custom terms can be negotiated for enterprise partners, with a typical turnaround of 4 weeks or more.",
         "method": "source",
         "checkedAt": "2026-12-24T15:19:30.943Z"
       },
       {
-        "statement": "A security audit summary, SOC2 / ISO certification (if available) and an expected traffic and scaling plan are optional in the application.",
+        "statement": "A security audit summary, SOC 2 or ISO certification (if available) and an expected traffic and scaling plan are optional in the application.",
         "method": "source",
         "checkedAt": "2026-12-24T15:19:30.943Z"
       },
@@ -1441,7 +1443,7 @@
         "checkedAt": "2026-12-24T15:19:30.943Z"
       },
       {
-        "statement": "Redirect URIs must be HTTPS and exact-match; `http://localhost` is allowed for local dev, and platform schemes such as `alexa://` and `googleassistant://` are allowed case-by-case.",
+        "statement": "Redirect URLs must be HTTPS and exact-match; `http://localhost` is allowed for local dev, and platform schemes such as `alexa://` and `googleassistant://` are allowed case-by-case.",
         "method": "source",
         "checkedAt": "2026-12-24T15:19:30.943Z"
       },
@@ -1456,7 +1458,7 @@
         "checkedAt": "2026-12-24T15:19:30.943Z"
       },
       {
-        "statement": "Turnaround for platform operators and enterprise is variable, typically 4+ weeks, because commercial terms are negotiated per partner.",
+        "statement": "Turnaround for platform operators and enterprise is variable, typically 4 weeks or more, because commercial terms are negotiated per partner.",
         "method": "source",
         "checkedAt": "2026-12-24T15:19:30.943Z"
       },
@@ -1471,12 +1473,12 @@
         "checkedAt": "2026-12-24T15:19:30.943Z"
       },
       {
-        "statement": "Redirect URIs require HTTPS (except http://localhost for local development), are exact-match allowlisted with no wildcards, and custom schemes are allowed for known MCP clients (cursor://, vscode://, claude://, windsurf://).",
+        "statement": "Redirect URLs require HTTPS (except http://localhost for local development), are exact-match allowlisted with no wildcards, and custom schemes are allowed for known MCP clients (cursor://, vscode://, claude://, windsurf://).",
         "method": "source",
         "checkedAt": "2026-12-24T15:19:30.943Z"
       },
       {
-        "statement": "To register a new client redirect URI or scheme, email builders@swiggy.in.",
+        "statement": "To register a new client redirect URL or scheme, email builders@swiggy.in.",
         "method": "source",
         "checkedAt": "2026-12-24T15:19:30.943Z"
       },
@@ -1576,7 +1578,7 @@
         "checkedAt": "2026-12-24T15:19:30.943Z"
       },
       {
-        "statement": "A developer (issue author, not Swiggy) reports on 4 October 2026 that Dynamic Client Registration succeeds, but the authorization page still rejects the client as not whitelisted.",
+        "statement": "A developer (issue author, not Swiggy) reports on October 4, 2026 that Dynamic Client Registration succeeds, but the authorization page still rejects the client as not whitelisted.",
         "method": "source",
         "checkedAt": "2026-12-24T15:19:30.943Z"
       },
@@ -1591,12 +1593,12 @@
         "checkedAt": "2026-12-24T15:19:30.943Z"
       },
       {
-        "statement": "The issue author reports that, as of 4 October (2026), 58 days had passed since the signed-agreement confirmation.",
+        "statement": "The issue author reports that, as of October 4, 2026, 58 days had passed since the signed-agreement confirmation.",
         "method": "source",
         "checkedAt": "2026-12-24T15:19:30.943Z"
       },
       {
-        "statement": "The issue author says they completed the Builders Club agreement in August, but production sign-in remained blocked more than eight weeks later.",
+        "statement": "The issue author says they completed the Builders Club agreement in August, but production sign-in remained blocked more than 8 weeks later.",
         "method": "source",
         "checkedAt": "2026-12-24T15:19:30.943Z"
       },
@@ -1674,7 +1676,7 @@
     "corrected": [
       {
         "before": "Production access is applied for by track: individual developers use 'Apply as Developer' (https://forms.gle/4vkeKyqm15Qb6fnJA); startups and enterprises use 'Apply as Enterprise' (https://forms.gle/U6hYGYLYWQPHWY826).",
-        "after": "Applicants pick a track: individual developers use 'Apply as Developer'; startups and enterprises use 'Apply as Enterprise'. Both get full API access.",
+        "after": "Applicants pick a track: individual developers use 'Apply as Developer'. Startups and enterprises use 'Apply as Enterprise'. Both get full API access.",
         "reason": "The quote and the text around it show the track buttons but no form URLs."
       },
       {
@@ -1684,7 +1686,7 @@
       },
       {
         "before": "Production access is invite-based and reviewed. Every application is reviewed, including a security check. Review looks for a concrete use case with real end users. Registering a client automatically does not give you production access.",
-        "after": "Production access is invite-based and reviewed. Every application is reviewed, including a security check. Review looks for a concrete use case with real end users.",
+        "after": "You can't go live until Swiggy approves your application. Production access is invite-based. Every application is reviewed, including a security check. Review looks for a concrete use case with real end users.",
         "reason": "The quotes say nothing about automatic client registration and production access."
       },
       {
@@ -1719,8 +1721,8 @@
       },
       {
         "before": "Unknown: what a developer needs before starting, such as an account, plan or business documents.",
-        "after": "Nothing is issued before you start. To go live, Swiggy lists what to include: who you are, the use case, how it works, redirect addresses, IP addresses, a security contact, data handling, infrastructure and its terms.",
-        "reason": "Swiggy's access page has this list. The run had read it but left out the first three items. A fee is a separate question and is still unknown.",
+        "after": "Nothing is issued before you start. To go live, Swiggy lists what to include: who you are, the use case, how it works, redirect URLs, IP addresses, a security contact, data handling, infrastructure and its terms.",
+        "reason": "Swiggy's access page has this list. The run had read it but left out the first 3 items. A fee is a separate question and is still unknown.",
         "foundBy": "ai_assisted_review"
       },
       {
@@ -1731,19 +1733,19 @@
       },
       {
         "before": "What to prepare left out who you are, how the integration works and a technical contact.",
-        "after": "All three are listed.",
-        "reason": "Swiggy's two access pages ask for them.",
+        "after": "All 3 are listed.",
+        "reason": "Swiggy's 2 access pages ask for them.",
         "foundBy": "ai_assisted_review"
       },
       {
         "before": "The developer's report of a long wait appeared only as a blocker.",
-        "after": "It is also shown beside the unknown approval time, as one community report.",
+        "after": "It is also shown beside the unknown approval time, as 1 community report.",
         "reason": "Community reports belong next to a missing official time, with their date and number.",
         "foundBy": "ai_assisted_review"
       },
       {
         "before": "Enterprise approval time: Unknown.",
-        "after": "Enterprise and platform operator approval typically takes 4+ weeks.",
+        "after": "Enterprise and platform operator approval typically takes 4 weeks or more.",
         "reason": "Swiggy publishes this time. Our code dropped it because it has no upper limit.",
         "foundBy": "ai_assisted_review"
       },
@@ -1764,6 +1766,31 @@
         "after": "It was searched for “Swiggy”. There is still no entry.",
         "reason": "The first search used the address instead of the name.",
         "foundBy": "ai_assisted_review"
+      },
+      {
+        "before": "Blocker: Production access is invite-based and reviewed.",
+        "after": "Blocker: You can't go live until Swiggy approves your application.",
+        "reason": "Plainer wording. The source and meaning are the same."
+      },
+      {
+        "before": "Blocker: Production callback may stay blocked.",
+        "after": "Blocker: Production sign-in may stay blocked after you register.",
+        "reason": "Plainer wording. The source and meaning are the same."
+      },
+      {
+        "before": "Blocker: Cross-border processing needs agreements.",
+        "after": "Blocker: You need signed agreements to process data outside India.",
+        "reason": "Plainer wording. The source and meaning are the same."
+      },
+      {
+        "before": "Blocker: Data use is restricted.",
+        "after": "Blocker: You can't use Swiggy data for analytics, ads or AI training without consent and an agreement.",
+        "reason": "Plainer wording. The source and meaning are the same."
+      },
+      {
+        "before": "Times were written as \"4+ weeks\", and redirect URLs were also called redirect URIs, redirect addresses and callbacks.",
+        "after": "Times are written as \"4 weeks or more\", and the guide says \"redirect URL\" throughout.",
+        "reason": "Consistent wording. No quote, number or meaning changed."
       }
     ],
     "unverified": [
@@ -1785,7 +1812,7 @@
       },
       {
         "statement": "How does a developer request restricted scopes or sensitive data?",
-        "reason": "Swiggy lists three broad scopes and says access is controlled through each user's account. We found no process for asking for more.",
+        "reason": "Swiggy lists 3 broad scopes and says access is controlled through each user's account. We found no process for asking for more.",
         "question": "restricted_access"
       },
       {
@@ -1799,15 +1826,15 @@
         "question": "prefilled"
       },
       {
-        "statement": "Do new redirect URIs or additional Swiggy MCP servers need another review after approval?",
+        "statement": "Whether new redirect URLs or additional Swiggy MCP servers need another review after approval.",
         "reason": "We looked again through the 8 saved pages and found no answer."
       },
       {
         "statement": "Whether you can call Swiggy's own servers from your computer before approval.",
-        "reason": "Swiggy's pages disagree. The quickstart says all its steps, including a first tool call, work on localhost without approval. The access page says to use a local stand-in, or staging once your redirect address is on the approved list."
+        "reason": "Swiggy's pages disagree. The quickstart says all its steps, including a first tool call, work on localhost without approval. The access page says to use a local stand-in, or staging once your redirect URL is on the approved list."
       },
       {
-        "statement": "Whether the 4+ weeks also applies to startups.",
+        "statement": "Whether the wait of 4 weeks or more also applies to startups.",
         "reason": "Startups use the same form as enterprises, but Swiggy gives this time only for platform operators and enterprise partners."
       }
     ]

@@ -1,11 +1,11 @@
 import type { ReactNode } from "react";
 
-/** The column every page but a guide uses. */
-export function Page({ children }: { children: ReactNode }) {
+/** The column every page but a guide uses. `wide` is a guide's own width. */
+export function Page({ wide = false, children }: { wide?: boolean; children: ReactNode }) {
   return (
     <main
       id="content"
-      className="mx-auto w-full max-w-[920px] px-4 pt-7 pb-12 wrap-anywhere md:px-6 md:pt-11 md:pb-16"
+      className={`mx-auto w-full px-4 pt-7 pb-12 wrap-anywhere md:px-6 md:pt-11 md:pb-16 ${wide ? "max-w-[1040px]" : "max-w-[920px]"}`}
     >
       {children}
     </main>

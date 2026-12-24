@@ -46,17 +46,40 @@ const quoteCount = (support: Evidence["support"]) => {
   return count === 1 ? "1 quote" : `${count} quotes`;
 };
 
-/** Facts with their labels and quotes in full. For use inside something that opens. */
+/** Pages behind some quotes, each once, in the order they first appear. */
+const pagesOf = (support: Evidence["support"], sources: Source[]) =>
+  [...new Set(support.map((s) => s.sourceId))].flatMap((id) => sources.find((s) => s.id === id) ?? []);
+
+/**
+ * Facts with their labels and quotes in full. For use inside something that opens.
+ * Facts from the same page are kept together, so its link appears once.
+ */
 export function Claims({ claims, sources }: { claims: Claim[]; sources: Source[] }) {
+  const byPage = [...Map.groupBy(claims, ({ evidence }) => pagesOf(evidence.support, sources).map((s) => s.id).join(" "))];
   return (
-    <ul className="space-y-3">
+    <div className="space-y-4">
+      {byPage.map(([pages, list]) => (
+        <div key={pages}>
+          <ClaimList claims={list} />
+          {pagesOf(list[0].evidence.support, sources).map((s) => (
+            <SourceLink key={s.id} source={s} />
+          ))}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function ClaimList({ claims }: { claims: Claim[] }) {
+  return (
+    <ul className="mb-1.5 space-y-3">
       {claims.map(({ text, evidence, checkedByAbhinav }) => (
         <li key={text}>
           <div className="flex items-start justify-between gap-3">
             <p>{text}</p>
             <EvidenceLabel label={evidence.label} />
           </div>
-          {evidence.support.length > 0 && <Quotes support={evidence.support} sources={sources} />}
+          {evidence.support.length > 0 && <Quotes support={evidence.support} />}
           {evidence.note && <p className="text-muted">{evidence.note}</p>}
           <CheckedMark on={checkedByAbhinav} />
         </li>
@@ -65,21 +88,23 @@ export function Claims({ claims, sources }: { claims: Claim[]; sources: Source[]
   );
 }
 
-/** Pages that carry the same words are listed under one quote. */
-export function Quotes({ support, sources }: { support: Evidence["support"]; sources: Source[] }) {
+/** Quotes from the same page share one link. Without `sources` the caller gives the links. */
+export function Quotes({ support, sources = [] }: { support: Evidence["support"]; sources?: Source[] }) {
   const byQuote = Map.groupBy(support, (s) => s.quote);
+  const byPages = Map.groupBy(byQuote, ([, cited]) => pagesOf(cited, sources).map((s) => s.id).join(" "));
   return (
-    <ul className="my-1 space-y-2 border-l-2 border-border pl-3 text-sm">
-      {[...byQuote].map(([quote, cited]) => (
-        <li key={quote}>
-          <blockquote>“{plainText(quote)}”</blockquote>
-          {cited.map(({ sourceId }) => {
-            const source = sources.find((s) => s.id === sourceId);
-            return source && <SourceLink key={sourceId} source={source} />;
-          })}
-        </li>
+    <div className="my-1 space-y-2 border-l-2 border-border pl-3 text-sm">
+      {[...byPages].map(([pages, quotes]) => (
+        <div key={pages}>
+          {quotes.map(([quote]) => (
+            <blockquote key={quote}>“{plainText(quote)}”</blockquote>
+          ))}
+          {pagesOf(quotes[0][1], sources).map((source) => (
+            <SourceLink key={source.id} source={source} />
+          ))}
+        </div>
       ))}
-    </ul>
+    </div>
   );
 }
 

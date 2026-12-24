@@ -5,36 +5,8 @@ import { box, link } from "@/components/ui/box";
 import { EvidenceLabel } from "@/components/ui/evidence-label";
 import { Icon } from "@/components/ui/icon";
 import type { RunSource } from "@/lib/runs";
+import { RUN_STEPS } from "@/lib/steps";
 import { Elapsed } from "./elapsed";
-
-/** Each of STAGES in a few words, as a heading, and in one sentence. */
-const STEPS = [
-  {
-    name: "Read pages",
-    heading: "Finding and reading official pages",
-    text: "We look for the provider’s pages about OAuth setup and approval, and read them.",
-  },
-  {
-    name: "Check claims",
-    heading: "Checking each claim against its source",
-    text: "The AI compares each claim with the page it came from, and narrows or drops any that go too far.",
-  },
-  {
-    name: "Fill gaps",
-    heading: "Looking again for missing answers",
-    text: "We go back through the saved pages for anything still unanswered.",
-  },
-  {
-    name: "Write guide",
-    heading: "Writing the guide",
-    text: "The AI turns the checked claims into setup steps, approval notes and blockers.",
-  },
-  {
-    name: "Final check",
-    heading: "Checking the guide",
-    text: "We check the guide against its sources before you see it.",
-  },
-];
 
 export const panel = "mt-5 rounded-[10px] border border-border bg-raised px-4 py-[22px] md:px-6";
 
@@ -64,7 +36,7 @@ const dots = {
 function Stepper({ stage, words }: { stage: number; words: Words }) {
   return (
     <ol className="grid gap-2.5 text-sm md:grid-cols-5 md:gap-0">
-      {STEPS.map(({ name }, i) => {
+      {RUN_STEPS.map(({ name }, i) => {
         const state = i < stage ? "done" : i === stage ? "now" : "waiting";
         return (
           <li
@@ -110,8 +82,8 @@ export function Progress({
       <Stepper stage={stage} words={words} />
       <div className="mt-5 flex flex-col gap-x-6 gap-y-3 border-t border-border pt-[18px] md:flex-row md:items-end md:justify-between">
         <div>
-          <h2 className="type-section">{STEPS[stage].heading}</h2>
-          <p className="text-muted">{STEPS[stage].text}</p>
+          <h2 className="type-section">{RUN_STEPS[stage].heading}</h2>
+          <p className="text-muted">{RUN_STEPS[stage].text}</p>
         </div>
         <div className="shrink-0 text-sm md:max-w-[230px] md:text-right">
           <p className="font-mono text-[18px]/[24px] font-medium">

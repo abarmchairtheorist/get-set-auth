@@ -1,16 +1,21 @@
 import Link from "next/link";
 import { Page } from "@/components/layout/page";
+import { link } from "@/components/ui/box";
 
 export default function GuideNotFound() {
   return (
     <Page>
       <h1 className="type-page">
-        There is no guide at this address.
+        There’s no guide at this address.
       </h1>
       <p className="mt-1.5 text-muted">
-        Check the link, or{" "}
-        <Link href="/" className="text-accent underline underline-offset-4">
-          search for the app
+        Check the link, see{" "}
+        <Link href="/guides" className={link}>
+          all guides
+        </Link>{" "}
+        or{" "}
+        <Link href="/search" className={link}>
+          research an app
         </Link>
         .
       </p>

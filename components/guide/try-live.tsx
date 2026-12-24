@@ -6,7 +6,7 @@ import { RESEARCH_OFF, researchMode } from "@/lib/mode";
 export function TryApps({ names, on }: { names: string[]; on: boolean }) {
   return (
     <>
-      <SectionHead title="Try it live" note={on ? "About 2 to 3 minutes" : RESEARCH_OFF} />
+      <SectionHead title="Try it live" note={on ? "About 2 to 3\u00a0minutes" : RESEARCH_OFF} />
       <TryCards names={names} on={on} />
     </>
   );

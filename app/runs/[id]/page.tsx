@@ -15,9 +15,10 @@ import { buttonClass } from "@/components/ui/button";
 import { formatDate } from "@/lib/format";
 import { CAPS } from "@/lib/limits";
 import { researchMode, usesStandIns } from "@/lib/mode";
-import { pretendStage, STAGES } from "@/lib/pretend";
+import { pretendStage } from "@/lib/pretend";
 import { findRun, findSavedGuide, findWork, runSources, slugOfRun, type Run } from "@/lib/runs";
 import { guideStatus } from "@/lib/status";
+import { RUN_STEPS } from "@/lib/steps";
 
 export const metadata: Metadata = {
   title: "Research run",
@@ -49,17 +50,17 @@ async function AnyRun({ params }: Pick<PageProps<"/runs/[id]">, "params">) {
 
 function PretendRun({ run }: { run: Run }) {
   const stage = pretendStage(run.createdAt, new Date());
-  const over = stage === STAGES.length;
+  const over = stage === RUN_STEPS.length;
   return (
     <>
       <PretendNote title="Pretend run">
-        This only shows how a run will look. Nothing is being researched, no sources are read
-        and no guide will be made.
+        This only shows how a run will look. We aren’t researching anything, reading any pages or
+        making a guide.
       </PretendNote>
       <RunTitle title={`Pretend run for ${run.appName}`} site={run.site} />
-      <Announce>{over ? "The pretend run is over. No guide was made." : stepOf(stage)}</Announce>
+      <Announce>{over ? "The pretend run is over. We didn’t make a guide." : stepOf(stage)}</Announce>
       {over ? (
-        <Outcome tone="neutral" label="Pretend" title="The pretend run is over. No guide was made.">
+        <Outcome tone="neutral" label="Pretend" title="The pretend run is over. We didn’t make a guide.">
           <Link href="/" className={buttonClass()}>
             Search again
           </Link>
@@ -76,7 +77,7 @@ function PretendRun({ run }: { run: Run }) {
   );
 }
 
-const stepOf = (stage: number) => `Step ${stage + 1} of ${STAGES.length}: ${STAGES[stage]}.`;
+const stepOf = (stage: number) => `Step ${stage + 1} of ${RUN_STEPS.length}: ${RUN_STEPS[stage].heading}.`;
 
 /** For screen readers. It changes only with the step, so the time is never read out. */
 function Announce({ children }: { children: string }) {
@@ -88,10 +89,10 @@ function Announce({ children }: { children: string }) {
 }
 
 const ENDED: Record<Exclude<Run["status"], "pretend" | "researching">, string> = {
-  ready: "The research is finished. The guide can be opened.",
-  no_outside_access: "The research is finished. Outside developers cannot get OAuth access.",
-  not_enough_evidence: "The research is finished. There is not enough evidence for a guide.",
-  failed: "The run did not finish, so there is no guide.",
+  ready: "The research is finished. You can open the guide.",
+  no_outside_access: "The research is finished. Outside developers can’t get OAuth access.",
+  not_enough_evidence: "The research is finished. There isn’t enough evidence for a guide.",
+  failed: "The research didn’t finish, so there’s no guide.",
 };
 
 async function RealRun({ run }: { run: Run }) {
@@ -110,8 +111,8 @@ async function RealRun({ run }: { run: Run }) {
       {going ? (
         <Progress stage={run.stage} seconds={run.seconds} words={{ done: "Done", now: "Now" }}>
           {run.seconds < LONG_SECONDS
-            ? "Usually 2 to 3 minutes"
-            : `Taking longer than usual. It stops at ${CAPS.runMinutes} minutes at most.`}
+            ? "Usually 2 to 3\u00a0minutes"
+            : `Taking longer than usual. It stops at ${CAPS.runMinutes}\u00a0minutes at most.`}
         </Progress>
       ) : (
         <Ending run={run} />
@@ -130,9 +131,9 @@ async function RealRun({ run }: { run: Run }) {
 const PROBLEMS: Record<string, string> = {
   time: `It passed the ${CAPS.runMinutes}-minute limit, or the server restarted while it was running.`,
   budget: "It reached the spending limit for one run before the guide was finished.",
-  service: "The AI service we use did not answer or refused the request.",
+  service: "The AI service we use didn’t answer, or it refused the request.",
   unreadable: "The site has no pages we could read. It may block automated readers.",
-  checks: "A guide was written, but it did not pass our checks against its sources.",
+  checks: "We wrote a guide, but it didn’t pass our checks against its sources.",
 };
 
 /** How a run ended, with one thing to do next. */
@@ -204,10 +205,10 @@ async function Ending({ run }: { run: Run }) {
         <Outcome
           tone="warning"
           label="No outside access"
-          title={`${run.appName} says outside developers cannot get OAuth access.`}
+          title={`${run.appName} says outside developers can’t get OAuth access.`}
           text={
             <>
-              <p className="text-muted">Checked {date}.</p>
+              <p className="text-muted">Checked on {date}.</p>
               <ul className="space-y-3">
                 {closed.map((c) => (
                   <li key={c.quote}>
@@ -235,11 +236,11 @@ async function Ending({ run }: { run: Run }) {
         <Outcome
           tone="warning"
           label="Not enough evidence"
-          title="Not enough evidence for a guide."
+          title="There isn’t enough evidence for a guide."
           text={
             <p>
               We found no official page that explains how an outside developer gets OAuth access to{" "}
-              {run.appName}. Checked {date}.
+              {run.appName}. Checked on {date}.
             </p>
           }
         >
@@ -251,7 +252,7 @@ async function Ending({ run }: { run: Run }) {
         <Outcome
           tone="danger"
           label="Stopped"
-          title="The run did not finish, so there is no guide."
+          title="The research didn’t finish, so there’s no guide."
           text={<p>{PROBLEMS[run.problem ?? ""] ?? "Something went wrong on our side."}</p>}
         >
           {researchMode() === "live" ? (
@@ -260,8 +261,8 @@ async function Ending({ run }: { run: Run }) {
                 Try again
               </ConfirmButton>
               <p className="mt-3 text-sm text-muted">
-                Within a day, a new try reuses the pages already read. It counts as one of your{" "}
-                {CAPS.runsPerVisitor} runs a day.
+                If you try again within 24&nbsp;hours, we reuse the pages we already read. It counts
+                as 1 of your {CAPS.runsPerVisitor} runs in 24&nbsp;hours.
               </p>
             </>
           ) : (
