@@ -6,6 +6,7 @@ import { GuideDetails } from "@/components/guide/guide-details";
 import { GuideHeader } from "@/components/guide/guide-header";
 import { GuideSection } from "@/components/guide/guide-section";
 import { GuideStepItem } from "@/components/guide/guide-step";
+import { WhoActs } from "@/components/guide/who-acts";
 import { OwnApp } from "@/components/guide/own-app";
 import { Prerequisites } from "@/components/guide/prerequisites";
 import { ExpandSteps, StepProgress } from "@/components/guide/step-fold";
@@ -70,6 +71,7 @@ async function GuideContent({ params }: Pick<PageProps<"/guides/[slug]">, "param
       <OwnApp guide={guide} />
       <Prerequisites guide={guide} />
       <GuideSection id="steps" title="Setup steps" action={<ExpandSteps />}>
+        <WhoActs guide={guide} />
         <ol className={box}>
           {guide.steps.map((step, i) => (
             <GuideStepItem

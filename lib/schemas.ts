@@ -75,6 +75,8 @@ export const ApprovalWaitSchema = z.discriminatedUnion("status", [
       maxDays: z.number().positive().nullable(),
       /** The provider's own times, stage by stage. Shown instead of the total in days, which is our arithmetic. */
       stages: z.array(z.object({ name: text, time: text })).min(1).optional(),
+      /** Who the time is for, when the provider leaves that unclear. Always shown with it. */
+      covers: text.optional(),
       evidence: EvidenceSchema,
     })
     .refine((w) => w.minDays !== null || w.maxDays !== null, {
@@ -246,7 +248,7 @@ export const CheckRecordSchema = z.object({
       after: text,
       reason: text,
       /**
-       * Absent when one of our automatic checks found it. Otherwise Claude found it
+       * Absent when an automatic check found it, or the reason says who did. Otherwise Claude found it
        * while reviewing the guide, or we found it by trying the setup.
        */
       foundBy: z.enum(["ai_assisted_review", "setup_test"]).optional(),
@@ -285,6 +287,10 @@ const GuideShape = z.object({
   researchedAt: z.iso.datetime(),
   /** Set when a live run made the guide and it was then corrected in AI-assisted review. */
   reviewedAt: z.iso.datetime().optional(),
+  /** Written by a run on the website, not by us at the command line. Set when it is saved. */
+  liveRun: z.literal(true).optional(),
+  /** The day a person finished reviewing the whole guide. Added by hand only, never by research or by Claude. */
+  personReviewedAt: z.iso.date().optional(),
   /** When and where we tried the steps. Each step's `testingStatus` says what happened. */
   setupTest: z
     .object({

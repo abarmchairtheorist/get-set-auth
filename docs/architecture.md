@@ -67,12 +67,13 @@ Decisions:
 
 ## Pages and saved guides
 
-- `/` has the search box, 4 guide cards and apps to try. `/guides` is a table of all checked guides, with a filter. `/search` is "Research an app": `?q=` opens a guide when the name clearly matches one, and otherwise asks which site is meant. `/guides/<slug>` shows a guide. `/runs/<id>` shows a run.
-- **An app is listed under "Try it live" only as "Not researched yet".** No other planned app is named until it has a guide.
-- **Guides are JSON files in `guides/`**, copied from `research-runs/`. `lib/guides.ts` checks their structure, so a malformed file fails the build. Guides made on the website are saved in the database and found by search, but join the home page and the Guides table only after a person checks them. A guide there can still be Partial, and its card says so. A live run's guide that was corrected in AI-assisted review has `reviewedAt`, which adds a note at the top and opens its list of corrections.
+- `/` has the search box, 4 guide cards and apps to try. `/search` shows the same apps to try before anyone searches. `/guides` is a table of all checked guides, with a filter. `/search` is "Research an app": `?q=` opens a guide when the name clearly matches one, and otherwise asks which site is meant. `/guides/<slug>` shows a guide. `/runs/<id>` shows a run.
+- **An app is listed under "Try it live" only as "Not researched yet".** No other planned app is named until it has a guide. An app with a guide, checked or not, is left out.
+- **Guides are JSON files in `guides/`**, copied from `research-runs/`. `lib/guides.ts` checks their structure, so a malformed file fails the build. Guides made on the website are saved in the database and found by search, but join the home page and the Guides table only after a person checks them. A guide there can still be Partial, and its card says so. A live run's guide that was corrected in AI-assisted review has `reviewedAt`, which adds a note at the top with a link to its list of corrections.
+- **A guide from a live run says "Generated automatically. Not reviewed by a person yet." at the top.** `liveRun` is set when the guide is saved. Only `personReviewedAt` removes the notice. A person reviews the whole guide first, and the date is then added by hand. AI-assisted review does not remove it.
 - **Waiting times are shown in the provider's own stages and units.** The total in days is our arithmetic and is never shown. `stages` is filled in by hand for Slack. A guide without it shows the published times from the wait's note.
 - **Approval is answered by route**, and each answer names who decides ("Slack review not required"). A route can carry a warning and its own sourced facts. These fields are filled in by hand for Slack.
-- **"Do you need your own OAuth app?"** is answered for connecting directly and through Composio (`ownApp`). Composio's docs count as official only for what Composio offers, never for a provider's rules. Filled in by hand. A guide without it says Unknown.
+- **"Do you need your own OAuth app?"** is answered for connecting directly and through Composio (`ownApp`). Composio's docs count as official only for what Composio offers, never for a provider's rules. Filled in by hand. A guide without it says Unknown. If Composio has a managed app, the section also says that existing users must reconnect if you switch to your own app later.
   - `directory` is the entry in Composio's directory, with the date we read it. Without one the page says Unknown.
 - **Hands-on time has two totals**, added up from each step's `stage`: a working test app, then the extra work for public launch. Approval waits are never included.
 - **When official sources conflict, the newer dated one wins.** The conflict is recorded in the guide's `checkRecord.corrected`.
@@ -212,13 +213,17 @@ official time was found, a warning is there too. It says "Not published" when th
 no time, and "Unknown" when we do not know the answer. For a wide launch range, `mainLaunchStep()`
 names the step behind more than half of it.
 
-Below it: your own app, prerequisites, setup steps, approval, then details and sources. Only the
+Below it: your own app, prerequisites, setup steps, approval, then details and sources. The steps start
+with what an agent can do and where the developer takes over, where "agent" means the developer's own
+AI assistant. Only the
 first step starts open. Quotes, test notes, blockers, scopes, unknowns, corrections and sources are
 folded, each with a count. Warnings are never inside a fold. `open-linked.tsx` opens whatever hides
 the part of the page an address points to.
 
 Cards on the home page use `shortWait()`. It names the route or says how many routes have no time,
-so a short value never passes for a general answer.
+so a short value never passes for a general answer. If another group's published time is longer, it says that too.
+
+If the provider doesn't say who a time is for, the wait's `covers` says so beside it.
 
 ## Wording
 

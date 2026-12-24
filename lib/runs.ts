@@ -142,7 +142,7 @@ export async function finishRun(
 /** Saves the guide and ends its run together, or does neither. */
 export async function saveGuide(runId: string, guide: Guide): Promise<boolean> {
   // Anything written while stand-ins answer is made up, and says so wherever it goes.
-  const checked = GuideSchema.parse(usesStandIns() ? { ...guide, madeUp: true } : guide);
+  const checked = GuideSchema.parse({ ...guide, liveRun: true, ...(usesStandIns() && { madeUp: true }) });
   if (findGuide(checked.slug)) throw new Error(`"${checked.slug}" belongs to a guide in the repo`);
   return db().begin(async (sql) => {
     const [run] = await sql<{ site: string }[]>`
@@ -209,7 +209,8 @@ function readGuide(data: unknown): Guide | null {
     console.error("A saved guide does not match the current structure.");
     return null;
   }
-  return isMadeUp(guide) && !showsMadeUp() ? null : guide;
+  // Every saved guide came from a live run, including any saved before guides carried the mark.
+  return isMadeUp(guide) && !showsMadeUp() ? null : { ...guide, liveRun: true };
 }
 
 export async function savePages(runId: string, pages: Page[]): Promise<void> {

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import { Logo } from "@/components/ui/logo";
 import { NavItems, NavLinks } from "./nav-links";
 import { ThemeSwitch } from "./theme-switch";
 
@@ -11,10 +12,7 @@ export function TopNav() {
         href="/"
         className="flex items-center gap-2 font-display text-[15px] font-semibold tracking-[-0.01em] whitespace-nowrap md:text-[16px]"
       >
-        <span
-          aria-hidden="true"
-          className="size-[22px] rounded-[5px] bg-linear-135 from-glow-1 to-glow-2"
-        />
+        <Logo />
         Get Set Auth
       </Link>
       <nav aria-label="Main" className="flex gap-[18px] max-md:order-last max-md:basis-full md:h-full md:flex-1">

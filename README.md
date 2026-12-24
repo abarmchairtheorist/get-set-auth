@@ -14,7 +14,7 @@ Search for an app by name or website. If there is a guide, read it. If not, conf
 
 Each guide covers the setup steps, approval, waiting time, blockers, what an agent can do, and what we could not confirm. It also says whether you need your own OAuth app at all, because Composio already offers a managed one for some providers.
 
-There are four guides: Slack and Shopify (Guide ready), Zoho and Swiggy (Partial). "Guide ready" means the main answers have sources, not that we tested the setup.
+There are four guides: Slack and Shopify (Guide ready), Zoho and Swiggy (Partial). "Guide ready" means the main answers have sources, not that we tested the setup. Guides from live runs carry a notice until a person reviews them.
 
 **Live research is switched off on the public site for now.**
 
@@ -84,6 +84,7 @@ Open http://localhost:3100. This mode shows the flow without calling the AI. `np
 - **Slack:** the guide's setup marked one permission as optional in a way Slack rejected.
 - **Zoho:** "by default" was lost, so an option looked like a fixed rule.
 - **Composio:** the Zoho page said "No entry" when the lookup had never run.
+- **Swiggy:** approval time was shown as not published. Its FAQ says "typically takes a couple of weeks", but not for whom.
 
 [All corrections](docs/evidence.md#corrections)
 

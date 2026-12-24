@@ -1,6 +1,6 @@
 # Evidence
 
-The detail behind the [README](../README.md): what was tested, what was corrected, what is still unknown and how agents were used. Everything here happened on or before 24 December 2026.
+The detail behind the [README](../README.md): what was tested, what was corrected, what is still unknown and how agents were used. Everything here happened on or before 25 December 2026.
 
 ## What was tested
 
@@ -52,7 +52,7 @@ A form with one app to create, one client secret, one approval answer and one wa
 
 ## Corrections
 
-This list covers every correction logged in the guides, in short form. Each guide page shows the full before and after wording.
+This list covers the corrections to facts, in short form. Wording-only changes made on 25 December are not repeated here. Each guide page shows every change, with the full before and after wording.
 
 ### Slack (18)
 
@@ -75,7 +75,7 @@ This list covers every correction logged in the guides, in short form. Each guid
 17. The place to find the client secret was missing.
 18. The HTTPS rule for other request addresses left out that it applies only when other workspaces can install the app.
 
-### Shopify (6)
+### Shopify (7)
 
 1. Whether custom distribution needs approval was unknown. Shopify does not require it, but some data and permissions still need approval.
 2. The authorization and token addresses were missing.
@@ -83,6 +83,7 @@ This list covers every correction logged in the guides, in short form. Each guid
 4. How long offline tokens last was missing. It is 1 hour, with a 90-day refresh token.
 5. The rule on expiring tokens was too narrow. It covers all apps created on or after 1 December 2026.
 6. Shopify's limits on submitting new apps were missing.
+7. The community estimate did not say that its reports mix first reviews with final approvals.
 
 ### Zoho (15)
 
@@ -102,7 +103,7 @@ This list covers every correction logged in the guides, in short form. Each guid
 14. The summary now names the products its review times apply to.
 15. Internal wording such as "the claims do not say" was replaced.
 
-### Swiggy (16)
+### Swiggy (17)
 
 1. Form addresses were removed because the quotes did not show them. They were later added back as links from Swiggy's own page.
 2. A repository name was removed because the quote did not show it.
@@ -120,6 +121,7 @@ This list covers every correction logged in the guides, in short form. Each guid
 14. What enterprises must prepare was incomplete.
 15. Open questions now say what Swiggy does publish and what is still missing.
 16. Composio's directory was searched for the address. It is now searched for "Swiggy", and there is still no entry.
+17. The approval time for individual developers was shown as not published. Abhinav found that Swiggy's FAQ says "The whole process typically takes a couple of weeks." It does not say which applicants that covers.
 
 ### The product itself
 
@@ -146,7 +148,7 @@ That run did not test finding Swiggy by name. We fixed name search afterwards fo
 - **Slack:** whether using an app only in your own workspace needs a review. Slack did not ask for one in our test.
 - **Shopify:** an official review time. Developers report about 10 days to 3 weeks.
 - **Zoho and Swiggy:** whether every way of sharing an app needs approval.
-- **Swiggy:** whether production access has a fee, how long approval takes for an individual developer, and whether its servers can be called before approval. Its own pages disagree on the last one.
+- **Swiggy:** whether production access has a fee, which applicants its "couple of weeks" covers, and whether its servers can be called before approval. Its own pages disagree on the last one.
 
 Each guide has its own full list under "Unknown or unverified".
 

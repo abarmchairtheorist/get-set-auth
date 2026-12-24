@@ -4,11 +4,16 @@ import { connection } from "next/server";
 import { redirect } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 import { GuideCards } from "@/components/guide/guide-list";
+import { Looking, SearchStarting } from "@/components/guide/looking";
 import { SearchForm, WebsiteForm } from "@/components/guide/search-form";
-import { Page } from "@/components/layout/page";
+import { TryLive } from "@/components/guide/try-live";
+import { Page, SectionHead } from "@/components/layout/page";
 import { PretendNote, StandInNote } from "@/components/research/pretend-note";
 import { SiteChoices } from "@/components/research/site-choices";
-import { guideFor, guides, hostOf, searchGuides } from "@/lib/guides";
+import { box } from "@/components/ui/box";
+import { Icon } from "@/components/ui/icon";
+import { guideFor, guides, searchGuides } from "@/lib/guides";
+import { hostOf } from "@/lib/host";
 import { identify } from "@/lib/identify";
 import { CAPS } from "@/lib/limits";
 import { suggestSites } from "@/lib/lookup";
@@ -31,7 +36,13 @@ export default function SearchPage({ searchParams }: PageProps<"/search">) {
         Enter an app name or website. If we already have a guide, we’ll open it. If not, you confirm
         the site and we research it in about 2 to 3&nbsp;minutes.
       </p>
-      <Suspense fallback={<SearchForm />}>
+      <Suspense
+        fallback={
+          <Suspense fallback={<SearchForm />}>
+            <SearchStarting />
+          </Suspense>
+        }
+      >
         <Search searchParams={searchParams} />
       </Suspense>
     </Page>
@@ -50,33 +61,39 @@ async function Search({ searchParams }: Pick<PageProps<"/search">, "searchParams
   return (
     <>
       <SearchForm query={query} error={missing ? "Enter an app name or website." : undefined} />
-      {off && (
-        <p role="note" className="mt-3 rounded-lg border border-border bg-surface px-3.5 py-2.5 text-sm">
-          Live research is switched off right now. You can still open the guides we have.
-        </p>
-      )}
       {typeof problem === "string" && PROBLEMS[problem] && !off && (
         <p role="alert" className="mt-4 text-danger-ink">
           {PROBLEMS[problem]}
         </p>
       )}
-      {query && (
+      {query ? (
         <Suspense key={query} fallback={<Looking query={query} />}>
           <Results query={query} />
         </Suspense>
+      ) : (
+        <>
+          <TryLive />
+          <SectionHead title="What you’ll get" />
+          <ul className={`${box} max-w-[640px]`}>
+            {GUIDE_HAS.map((item) => (
+              <li key={item} className="flex items-center gap-2.5 px-3.5 py-2.5">
+                <Icon name="check" className="text-accent" />
+                {item}
+              </li>
+            ))}
+          </ul>
+        </>
       )}
     </>
   );
 }
 
-/** Shown at once, while a name is looked up or a site is opened. */
-const Looking = ({ query }: { query: string }) => (
-  <p role="status" className="mt-8 text-muted">
-    {hostOf(query.toLowerCase())
-      ? `Checking ${query}. This can take a few seconds.`
-      : `Looking for “${query}”. This can take a few seconds.`}
-  </p>
-);
+const GUIDE_HAS = [
+  "Your first step",
+  "Time to a test app",
+  "Approval and how long it may take",
+  "What an agent can do, and where you take over",
+];
 
 const PROBLEMS: Record<string, string> = {
   start: "We couldn’t start the research because we couldn’t save it. Try again in a minute.",

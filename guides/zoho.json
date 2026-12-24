@@ -17,6 +17,7 @@
   },
   "researchedAt": "2026-12-24T13:36:57.504Z",
   "reviewedAt": "2026-12-24T13:57:52.213Z",
+  "liveRun": true,
   "composioListing": {
     "status": "found",
     "checkedAt": "2026-12-24T13:51:53.396Z",

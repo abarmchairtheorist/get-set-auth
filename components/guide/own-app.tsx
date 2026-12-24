@@ -1,6 +1,7 @@
-import { box } from "@/components/ui/box";
+import { box, link } from "@/components/ui/box";
 import { Fold } from "@/components/ui/fold";
-import { ownAppAnswer } from "@/lib/format";
+import { COMPOSIO_SWITCH } from "@/lib/composio";
+import { hasManagedApp, ownAppAnswer } from "@/lib/format";
 import type { Guide } from "@/types/guide";
 import { ComposioListing } from "./composio-listing";
 import { Claims, SourceLink } from "./evidence-details";
@@ -13,8 +14,7 @@ export function OwnApp({ guide }: { guide: Guide }) {
   const source = sources.find((s) => s.id === cited);
   // If you always need your own app, there is no choice left to explain.
   const always = ownApp && /^yes\b/i.test(ownApp.answer);
-  const managed =
-    composioListing?.status === "found" && composioListing.entries.some((e) => e.managed === "yes");
+  const managed = hasManagedApp(guide);
   const claims = ownApp
     ? [
         { title: "When you would still want your own app", list: always ? [] : (ownApp.reasons ?? []) },
@@ -28,6 +28,15 @@ export function OwnApp({ guide }: { guide: Guide }) {
         The setup steps below are for registering your own {appName} app.
         {!ownApp && managed && " With a managed app, Composio provides it instead."}
       </p>
+      {managed && (
+        <p className="mt-1.5">
+          If you switch from Composio’s app to your own later,{" "}
+          <a href={COMPOSIO_SWITCH} target="_blank" rel="noreferrer" className={link}>
+            existing users must reconnect
+          </a>
+          .
+        </p>
+      )}
       <div className={`${box} mt-2.5`}>
         {claims.map(({ title, list }) => (
           <Fold key={title} title={title} count={list.length}>

@@ -5,7 +5,7 @@ export function Page({ wide = false, children }: { wide?: boolean; children: Rea
   return (
     <main
       id="content"
-      className={`mx-auto w-full px-4 pt-7 pb-12 wrap-anywhere md:px-6 md:pt-11 md:pb-16 ${wide ? "max-w-[1040px]" : "max-w-[920px]"}`}
+      className={`mx-auto w-full px-4 pt-7 pb-12 wrap-anywhere md:px-6 md:pt-11 md:pb-14 ${wide ? "max-w-[1040px]" : "max-w-[920px]"}`}
     >
       {children}
     </main>

@@ -10,6 +10,8 @@ export type Listing = NonNullable<Guide["composioListing"]>;
 type Entry = Extract<Listing, { status: "found" }>["entries"][number];
 
 export const COMPOSIO_LIST = "https://docs.composio.dev/toolkits";
+/** Says that existing users must reconnect, because a token belongs to one app. */
+export const COMPOSIO_SWITCH = "https://docs.composio.dev/docs/migration-guide/managed-to-own-app";
 const TIMEOUT_MS = 8000;
 const COLUMNS = "| Toolkit | Slug | Tools | Triggers | Auth | Managed App |";
 const ROW =

@@ -122,7 +122,8 @@ test("the short wait on a card keeps the meaning of the full one", () => {
   assert.equal(short("slack"), "Up to 10 business days, then up to 10 weeks");
   assert.equal(short("shopify"), "Not published, plan for about 30 days");
   assert.equal(short("zoho"), "CRM extensions: usually 24 to 48 hours");
-  assert.equal(short("swiggy"), "Not published for individual developers");
+  // Two published times. The longer one must not be hidden.
+  assert.equal(short("swiggy"), "Typically a couple of weeks, longer for platform operators and enterprises");
   // A time for one route says so when another route is still unknown.
   assert.doesNotMatch(shortWait(changed(() => {})), /one route/);
   assert.match(shortWait(changed((g) => addRoute(g))), /, one route$/);

@@ -73,7 +73,7 @@ test("a guide, its pages and its cost are still there after a restart", async ()
   await stop();
   await start();
 
-  assert.deepEqual(await findSavedGuide("kept"), guide("kept"));
+  assert.deepEqual(await findSavedGuide("kept"), { ...guide("kept"), liveRun: true });
   const pages = await findPages(run.id);
   assert.deepEqual(pages.map((p) => p.id), ["p1", "p2", "p10"]);
   assert.deepEqual(pages[0], { ...page, text: page.text.replace("\u0000", "") });

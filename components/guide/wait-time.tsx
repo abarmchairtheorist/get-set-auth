@@ -12,7 +12,7 @@ export function WaitTime({ wait }: { wait: ApprovalWait }) {
       return "Not published.";
     case "estimate":
       if (!wait.stages) {
-        return wait.evidence.note ?? waitInDays(wait);
+        return [wait.evidence.note ?? waitInDays(wait), wait.covers].filter(Boolean).join(". ");
       }
       return (
         <ol>

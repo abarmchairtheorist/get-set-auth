@@ -148,6 +148,12 @@ export function shortWait(guide: Guide): string {
     return `Not published for ${needed.length - timed.length} of ${needed.length} routes`;
   }
   const time = routeWait(first, guide.appName);
+  const { maxDays } = first.wait;
+  // Another group's published time can be longer than this one.
+  const longer = timed.find(
+    ({ wait, group }) => group && wait.status === "estimate" && maxDays && (wait.minDays ?? 0) > maxDays,
+  );
+  if (longer) return `${time}, longer for ${longer.group}`;
   const open = routes.some((v) => v.required === "unknown") || timed.length < needed.length;
   // The provider's note names what it covers. A bare time does not.
   return open && !time.includes(":") ? `${time}, one route` : time;
@@ -242,6 +248,16 @@ export function productAnswer(guide: Guide, products?: string[]): string | null 
   if (products.length === 0) return `Not specific to one ${guide.appName} product`;
   return `${products.length === 1 ? "Product" : "Products"}: ${listed.format(products)}`;
 }
+
+/** True until a person has reviewed a guide that a live run wrote. AI-assisted review is not enough. */
+export const needsPersonReview = ({ liveRun, personReviewedAt }: Guide) =>
+  liveRun === true && !personReviewedAt;
+
+/** Whether Composio lists an app of its own that a developer could start with. */
+export const hasManagedApp = ({ ownApp, composioListing: listing }: Guide): boolean =>
+  ownApp
+    ? ownApp.directory?.text === "Composio-managed OAuth available"
+    : listing?.status === "found" && listing.entries.some((e) => e.managed === "yes");
 
 /** Why a statement failed its support check, or null if it is not on record. */
 export const failedCheck = (guide: Guide, statement: string) =>

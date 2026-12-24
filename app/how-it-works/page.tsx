@@ -2,15 +2,31 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { StatusKey } from "@/components/guide/guide-status";
 import { Page, SectionHead } from "@/components/layout/page";
+import { OpenLinked } from "@/components/layout/open-linked";
 import { Badge } from "@/components/ui/badge";
-import { box } from "@/components/ui/box";
+import { box, link } from "@/components/ui/box";
 import { EvidenceKey } from "@/components/ui/evidence-label";
+import { Fold } from "@/components/ui/fold";
+import { COMPOSIO_SWITCH } from "@/lib/composio";
 import { RUN_STEPS } from "@/lib/steps";
 
 export const metadata: Metadata = {
   title: "How it works",
-  description: "Who does what, what happens during research, and what each label in a guide means.",
+  description: "How to use a guide, what your OAuth app means for your users, and what each label means.",
 };
+
+const use = [
+  { title: "Find your app.", text: "Search by name or website." },
+  {
+    title: "No guide yet?",
+    text: "Confirm the right site and we research it in about 2 to 3\u00a0minutes.",
+  },
+  {
+    title: "Check the time, approval and main blocker",
+    text: "before you commit to a launch date.",
+  },
+  { title: "Follow the steps,", text: "mark them completed, and share the link." },
+];
 
 const parts = [
   {
@@ -51,78 +67,124 @@ export default function HowItWorks() {
         such. We show what we couldn’t confirm. We never guess.
       </p>
 
-      <Section title="Who does what">
-        <ul className="grid gap-3 md:grid-cols-3">
-          {parts.map(({ who, title, text }) => (
-            <li key={who} className="rounded-lg border border-border bg-raised px-4 py-3.5">
-              <h3 className="text-sm text-muted">{who}</h3>
-              <p className="type-name mt-1">{title}</p>
-              <p className="mt-1 text-sm text-muted">{text}</p>
-            </li>
-          ))}
-        </ul>
-      </Section>
-
-      <Section title="What happens during research">
+      <Section id="use" title="How to use Get Set Auth">
         <ol className={box}>
-          {RUN_STEPS.map(({ name, heading, text }, i) => (
-            <li key={name} className="flex gap-3 px-3.5 py-2.5">
+          {use.map(({ title, text }, i) => (
+            <li key={title} className="flex gap-3 px-3.5 py-2.5">
               <span className="font-mono text-sm/[21px] text-muted">{i + 1}</span>
-              <div className="min-w-0 sm:flex sm:gap-4">
-                <h3 className="font-medium sm:w-[90px] sm:shrink-0">{name}</h3>
-                <p>
-                  {heading}. <span className="text-muted">{text}</span>
-                </p>
-              </div>
+              <p>
+                <span className="font-medium">{title}</span> <span className="text-muted">{text}</span>
+              </p>
             </li>
           ))}
         </ol>
       </Section>
 
-      <Section title="About the times">
-        <ul className={box}>
-          <li className="px-3.5 py-2.5">
-            <span className="font-medium">Setup times</span>{" "}
-            <span className="text-muted">
-              are AI estimates of hands-on work. They are rounded, and not measured unless we say so.
-            </span>
-          </li>
-          <li className="px-3.5 py-2.5">
-            <span className="font-medium">Approval waits</span>{" "}
-            <span className="text-muted">come from providers or developer reports.</span>
-          </li>
-        </ul>
-      </Section>
-
-      <Section title="Guide statuses">
-        <StatusKey />
-        <p className="mt-2 text-sm text-muted">
-          A missing approval time, fee, listing detail or blocker doesn’t change the status. A time the
-          provider doesn’t give is shown as Not published, and other gaps as Unknown.
+      <Section id="your-app" title="Your OAuth app and your users">
+        <p className="max-w-[720px]">
+          An OAuth app is how a provider knows which product is asking for access. Each user who
+          connects gives access to that one app.{" "}
+          <a href={COMPOSIO_SWITCH} target="_blank" rel="noreferrer" className={link}>
+            If you start with Composio’s app and later move to your own, existing users must reconnect.
+          </a>
         </p>
       </Section>
 
-      <Section title="Evidence labels">
-        <EvidenceKey />
+      <Section id="labels" title="What the labels mean">
+        <Part id="statuses" title="Guide statuses">
+          <StatusKey />
+          <p className="mt-2 text-sm text-muted">
+            A missing approval time, fee, listing detail or blocker doesn’t change the status. A time the
+            provider doesn’t give is shown as Not published, and other gaps as Unknown.
+          </p>
+        </Part>
+        <Part id="evidence" title="Evidence labels">
+          <EvidenceKey />
+        </Part>
       </Section>
 
-      <Section title="What’s next" badge={<Badge tone="neutral">Not built yet</Badge>}>
-        <ul className={box}>
-          {next.map(({ title, text }) => (
-            <li key={title} className="px-3.5 py-2.5">
-              <span className="font-medium">{title}</span> <span className="text-muted">{text}</span>
-            </li>
-          ))}
-        </ul>
-      </Section>
+      <div className={`${box} mt-8`}>
+        <Fold id="research" title={<h2 className="type-section">How we research and check guides</h2>}>
+          <div className="text-base">
+            <Part id="who-does-what" title="Who does what">
+              <ul className="grid gap-3 md:grid-cols-3">
+                {parts.map(({ who, title, text }) => (
+                  <li key={who} className="rounded-lg border border-border bg-raised px-4 py-3.5">
+                    <h4 className="text-sm text-muted">{who}</h4>
+                    <p className="type-name mt-1">{title}</p>
+                    <p className="mt-1 text-sm text-muted">{text}</p>
+                  </li>
+                ))}
+              </ul>
+            </Part>
+
+            <Part id="research-steps" title="What happens during research">
+              <ol className={box}>
+                {RUN_STEPS.map(({ name, heading, text }, i) => (
+                  <li key={name} className="flex gap-3 px-3.5 py-2.5">
+                    <span className="font-mono text-sm/[21px] text-muted">{i + 1}</span>
+                    <div className="min-w-0 sm:flex sm:gap-4">
+                      <h4 className="font-medium sm:w-[90px] sm:shrink-0">{name}</h4>
+                      <p>
+                        {heading}. <span className="text-muted">{text}</span>
+                      </p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </Part>
+
+            <Part id="times" title="About the times">
+              <ul className={box}>
+                <li className="px-3.5 py-2.5">
+                  <span className="font-medium">Setup times</span>{" "}
+                  <span className="text-muted">
+                    are AI estimates of hands-on work. They are rounded, and not measured unless we say so.
+                  </span>
+                </li>
+                <li className="px-3.5 py-2.5">
+                  <span className="font-medium">Approval waits</span>{" "}
+                  <span className="text-muted">come from providers or developer reports.</span>
+                </li>
+              </ul>
+            </Part>
+
+            <Part id="next" title="What’s next" badge={<Badge tone="neutral">Not built yet</Badge>}>
+              <ul className={box}>
+                {next.map(({ title, text }) => (
+                  <li key={title} className="px-3.5 py-2.5">
+                    <span className="font-medium">{title}</span> <span className="text-muted">{text}</span>
+                  </li>
+                ))}
+              </ul>
+            </Part>
+          </div>
+        </Fold>
+      </div>
+      <OpenLinked />
     </Page>
   );
 }
 
-function Section({ title, badge, children }: { title: string; badge?: ReactNode; children: ReactNode }) {
+type Props = { id: string; title: string; children: ReactNode };
+
+function Section({ id, title, children }: Props) {
   return (
-    <section>
-      <SectionHead title={title} note={badge} />
+    <section id={id}>
+      <SectionHead title={title} />
+      {children}
+    </section>
+  );
+}
+
+/** A smaller heading inside a section. */
+function Part({ id, title, badge, children }: Props & { badge?: ReactNode }) {
+  return (
+    <section id={id} className="mt-5 first:mt-0">
+      <div className="mb-2 flex items-center justify-between gap-4">
+        <h3 className="type-name">{title}</h3>
+        {badge}
+      </div>
       {children}
     </section>
   );

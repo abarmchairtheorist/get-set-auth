@@ -179,12 +179,10 @@ function Scopes({ guide }: { guide: Guide }) {
 }
 
 function About({ guide }: { guide: Guide }) {
-  const { difficulty, oauthDocs, responsibilitySummary: who, setupTest } = guide;
+  const { difficulty, oauthDocs, setupTest } = guide;
   const facts: [string, ReactNode][] = [
     ["Summary", guide.summary],
     ["Difficulty", `${difficulty.level[0].toUpperCase()}${difficulty.level.slice(1)}. ${difficulty.reason}`],
-    ["Your agent can", who.agent],
-    ["You must", who.developer],
     [
       "OAuth docs",
       oauthDocs ? (

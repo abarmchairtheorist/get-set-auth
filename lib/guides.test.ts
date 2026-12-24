@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { checkEvidence } from "./evidence.ts";
-import { formatEffort, shortAnswer, testContext, testCoverage, testedLine } from "./format.ts";
+import { formatEffort, hasManagedApp, needsPersonReview, shortAnswer, testContext, testCoverage, testedLine } from "./format.ts";
 import { findGuide, guides, searchGuides } from "./guides.ts";
 
 const domains: Record<string, string[]> = {
@@ -31,6 +31,30 @@ for (const guide of guides) {
 
 test("a guide says whether you need your own OAuth app", () => {
   for (const guide of guides) assert.ok(guide.ownApp ?? guide.composioListing, guide.slug);
+});
+
+test("a live run's guide says nobody has reviewed it, until a person has", () => {
+  for (const g of guides) {
+    // AI-assisted review alone must not remove the notice.
+    if (g.reviewedAt) assert.equal(g.liveRun, true, g.slug);
+    assert.equal(needsPersonReview(g), g.liveRun === true && !g.personReviewedAt, g.slug);
+  }
+  const zoho = findGuide("zoho")!;
+  assert.equal(needsPersonReview({ ...zoho, personReviewedAt: undefined }), true);
+  assert.equal(needsPersonReview({ ...zoho, personReviewedAt: "2026-12-25" }), false);
+});
+
+test("the warning about switching apps shows only where Composio has a managed app", () => {
+  assert.deepEqual(guides.filter(hasManagedApp).map((g) => g.slug), ["slack", "zoho"]);
+});
+
+test("Swiggy's own time says that it doesn't name who it covers", () => {
+  const [, individual, enterprise] = findGuide("swiggy")!.verification;
+  assert.ok(individual.wait.status === "estimate" && enterprise.wait.status === "estimate");
+  assert.match(individual.wait.covers!, /doesn't say which applicants/);
+  assert.equal(individual.wait.evidence.label, "official");
+  assert.equal(individual.communityWait?.reports.length, 1);
+  assert.equal(enterprise.wait.evidence.note, "Typically 4 weeks or more");
 });
 
 test("Slack's review time is given in the two stages Slack publishes", () => {

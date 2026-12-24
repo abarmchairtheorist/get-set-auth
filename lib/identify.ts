@@ -1,6 +1,7 @@
 import type { Guide } from "../types/guide.ts";
 import { findDeveloperSite } from "./developer-site.ts";
-import { hostOf, searchGuides } from "./guides.ts";
+import { searchGuides } from "./guides.ts";
+import { hostOf } from "./host.ts";
 import type { Limit } from "./limits.ts";
 import { openSite, siteOf, type OpenedSite } from "./site.ts";
 

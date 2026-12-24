@@ -1,14 +1,10 @@
 import Link from "next/link";
-import { Suspense } from "react";
 import { GuideCards } from "@/components/guide/guide-list";
 import { HomeSearch } from "@/components/guide/search-form";
-import { TryApps, TryLive } from "@/components/guide/try-live";
+import { TryLive } from "@/components/guide/try-live";
 import { Page, SectionHead } from "@/components/layout/page";
 import { link } from "@/components/ui/box";
 import { guides } from "@/lib/guides";
-
-// Not researched yet. Remove an app from here once it has a guide.
-const tryLive = ["Spotify", "Zerodha"];
 
 export default function Home() {
   return (
@@ -31,11 +27,7 @@ export default function Home() {
         <GuideCards guides={guides.slice(0, 4)} />
       </section>
 
-      <section>
-        <Suspense fallback={<TryApps names={tryLive} on={false} />}>
-          <TryLive names={tryLive} />
-        </Suspense>
-      </section>
+      <TryLive />
     </Page>
   );
 }

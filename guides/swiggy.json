@@ -17,6 +17,7 @@
   },
   "researchedAt": "2026-12-24T15:19:30.943Z",
   "reviewedAt": "2026-12-24T15:34:38.995Z",
+  "liveRun": true,
   "composioListing": {
     "status": "none",
     "checkedAt": "2026-12-24T15:34:38.996Z",
@@ -1057,11 +1058,19 @@
         "Email of a technical contact"
       ],
       "wait": {
-        "status": "not_published",
+        "status": "estimate",
+        "minDays": 14,
+        "maxDays": 14,
+        "covers": "Swiggy doesn't say which applicants this covers.",
         "evidence": {
-          "label": "unknown",
-          "support": [],
-          "note": "No waiting time was found in the 8 pages we read."
+          "label": "official",
+          "support": [
+            {
+              "sourceId": "p9",
+              "quote": "The whole process typically takes a couple of weeks."
+            }
+          ],
+          "note": "Typically a couple of weeks"
         }
       },
       "communityWait": {
@@ -1343,6 +1352,13 @@
       "title": "Whitelist Moodish production OAuth callback — blocked 58 days after signed agreement · Issue #132 · Swiggy/swiggy-mcp-server-manifest",
       "kind": "community",
       "retrievedAt": "2026-10-07T15:04:17.000Z"
+    },
+    {
+      "id": "p9",
+      "url": "https://mcp.swiggy.com/builders/#faq",
+      "title": "Swiggy Builders Club FAQ: How does the application process work?",
+      "kind": "official",
+      "retrievedAt": "2026-12-24T20:01:27.347Z"
     }
   ],
   "checkRecord": {
@@ -1671,6 +1687,11 @@
         "statement": "To go live, prepare your company details or individual developer profile, a short description of your use case and an overview of how the integration works.",
         "method": "source",
         "checkedAt": "2026-12-24T15:34:38.995Z"
+      },
+      {
+        "statement": "Swiggy's FAQ says the whole application process typically takes a couple of weeks.",
+        "method": "source",
+        "checkedAt": "2026-12-24T20:01:27.347Z"
       }
     ],
     "corrected": [
@@ -1791,6 +1812,11 @@
         "before": "Times were written as \"4+ weeks\", and redirect URLs were also called redirect URIs, redirect addresses and callbacks.",
         "after": "Times are written as \"4 weeks or more\", and the guide says \"redirect URL\" throughout.",
         "reason": "Consistent wording. No quote, number or meaning changed."
+      },
+      {
+        "before": "Approval wait for individual developers: Not published.",
+        "after": "Approval wait: typically a couple of weeks. Swiggy doesn't say which applicants this covers.",
+        "reason": "Abhinav found this in the FAQ on Swiggy's Builders Club page. The research run hadn't read that page."
       }
     ],
     "unverified": [
@@ -1806,9 +1832,8 @@
         "question": "own_use"
       },
       {
-        "statement": "How long does approval take for an individual developer?",
-        "reason": "Swiggy gives a time only for platform operators and enterprise partners.",
-        "question": "approval_time"
+        "statement": "Which applicants Swiggy's time of a couple of weeks covers.",
+        "reason": "Its FAQ gives this time for the whole process and doesn't name a group. Its access pages say platform operators and enterprises typically take 4 weeks or more."
       },
       {
         "statement": "How does a developer request restricted scopes or sensitive data?",
