@@ -901,7 +901,8 @@
               }
             ],
             "note": null
-          }
+          },
+          "checkedByAbhinav": "2026-12-24"
         },
         {
           "text": "Slack will not review a submission if the app has both fewer than 10 active workspaces and fewer than 20 monthly active users.",
@@ -1240,6 +1241,20 @@
       "answer": "Slack review required",
       "claims": [
         {
+          "text": "Slack reviews Marketplace apps, unlike unlisted distributed apps.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p3",
+                "quote": "Unlike unlisted distributed apps, apps listed in the Slack Marketplace are reviewed against our requirements & guidelines"
+              }
+            ],
+            "note": null
+          },
+          "checkedByAbhinav": "2026-12-24"
+        },
+        {
           "text": "You need at least 10 installs on active workspaces, and must stay at 10 or more throughout the review.",
           "evidence": {
             "label": "official",
@@ -1254,7 +1269,8 @@
               }
             ],
             "note": null
-          }
+          },
+          "checkedByAbhinav": "2026-12-24"
         },
         {
           "text": "Slack will not review a submission if the app has both fewer than 10 active workspaces and fewer than 20 monthly active users.",

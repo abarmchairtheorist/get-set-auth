@@ -16,6 +16,13 @@ replies, but is switched off on the public site.
 - `lib/research/` researches a provider and writes a guide.
 - [docs/architecture.md](docs/architecture.md) records the approved design and what is not built yet.
 
+## Research notes
+
+- **Swiggy (24 December 2026).** Abhinav entered `mcp.swiggy.com`, Swiggy's developer site,
+  instead of the name "Swiggy", because Swiggy's main site refuses our tool. We did not try to
+  get around that. So this run tested research from a typed address, not finding Swiggy by
+  name. The guide has not been reviewed or published.
+
 ## Run it
 
 Requires Node.js 24.

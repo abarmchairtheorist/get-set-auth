@@ -3,16 +3,27 @@ import { formatDate } from "@/lib/format";
 import { plainText } from "@/lib/evidence";
 import type { Evidence, Source } from "@/types/guide";
 
-type Props = { evidence: Evidence; sources: Source[] };
+type Props = {
+  evidence: Evidence;
+  sources: Source[];
+  /** The claim's `checkedByAbhinav`. */
+  checked?: string;
+};
+
+/** Says a person opened the source and confirmed this statement. */
+export function CheckedMark({ on }: { on?: string }) {
+  return on ? <p className="text-sm text-muted">Checked by Abhinav, {formatDate(on)}</p> : null;
+}
 
 /** A claim's label, its note, and the quotes behind it on request. */
-export function EvidenceDetails({ evidence, sources }: Props) {
+export function EvidenceDetails({ evidence, sources, checked }: Props) {
   const { label, support, note } = evidence;
   if (support.length === 0) {
     return (
       <div className="mt-1 text-sm">
         <EvidenceLabel label={label} />
         {note && <p className="text-muted">{note}</p>}
+        <CheckedMark on={checked} />
       </div>
     );
   }
@@ -28,6 +39,7 @@ export function EvidenceDetails({ evidence, sources }: Props) {
         <Quotes support={support} sources={sources} />
       </details>
       {note && <p className="text-muted">{note}</p>}
+      <CheckedMark on={checked} />
     </div>
   );
 }

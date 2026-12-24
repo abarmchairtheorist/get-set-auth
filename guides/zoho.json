@@ -27,7 +27,8 @@
         "url": "https://docs.composio.dev/toolkits/zoho",
         "managed": "yes",
         "match": "exact",
-        "quote": "| [Zoho](/toolkits/zoho.md) | `ZOHO` | 115 | 0 | OAUTH2 | Yes |"
+        "quote": "| [Zoho](/toolkits/zoho.md) | `ZOHO` | 115 | 0 | OAUTH2 | Yes |",
+        "checkedByAbhinav": "2026-12-24"
       },
       {
         "name": "Zoho Analytics",
@@ -817,7 +818,25 @@
           }
         },
         {
-          "text": "The client secret can be the same for every data center or different for each one. The client ID is always the same.",
+          "text": "By default, each data center has its own client secret. You can choose to use one shared secret instead.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p9",
+                "quote": "By default, each enabled DC will have a unique client secret. Click SHOW CODE to view and copy the client secret for a particular DC."
+              },
+              {
+                "sourceId": "p9",
+                "quote": "The Client ID will be common for all DCs, but the Client Secret can be either common to all the DCs or unique for each DC depending on your preference."
+              }
+            ],
+            "note": null
+          },
+          "checkedByAbhinav": "2026-12-24"
+        },
+        {
+          "text": "The client ID is the same for every data center.",
           "evidence": {
             "label": "official",
             "support": [

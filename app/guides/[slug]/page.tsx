@@ -210,7 +210,11 @@ async function GuideContent({ params }: Pick<PageProps<"/guides/[slug]">, "param
                     {v.claims.map((claim) => (
                       <li key={claim.text}>
                         {claim.text}
-                        <EvidenceDetails evidence={claim.evidence} sources={sources} />
+                        <EvidenceDetails
+                          evidence={claim.evidence}
+                          sources={sources}
+                          checked={claim.checkedByAbhinav}
+                        />
                       </li>
                     ))}
                   </ul>

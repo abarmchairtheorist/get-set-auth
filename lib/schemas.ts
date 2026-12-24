@@ -41,7 +41,13 @@ export const EvidenceSchema = z.object({
   note: text.nullable(),
 });
 
-export const ClaimSchema = z.object({ text, evidence: EvidenceSchema });
+/**
+ * The day Abhinav opened the source and confirmed the statement. Added by hand
+ * only, never by research. It does not change the evidence label.
+ */
+const checkedByAbhinav = z.iso.date().optional();
+
+export const ClaimSchema = z.object({ text, evidence: EvidenceSchema, checkedByAbhinav });
 
 /** Active developer work only. Waiting on the provider is ApprovalWait. */
 export const EffortSchema = z
@@ -152,6 +158,7 @@ export const CommunityWaitSchema = z.object({
       support: quotes,
       /** Shown next to the estimate instead of inside the list of posts. */
       prominent: z.literal(true).optional(),
+      checkedByAbhinav,
     }),
   ),
   /** What we suggest, always labelled as ours. Never the provider's word. */
@@ -312,6 +319,7 @@ const GuideShape = z.object({
               match: z.enum(["exact", "family"]),
               /** The line in the list this comes from. */
               quote: text,
+              checkedByAbhinav,
             }),
           )
           .min(1),

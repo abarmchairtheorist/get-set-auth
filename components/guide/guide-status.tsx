@@ -1,7 +1,7 @@
 import { formatDate, testContext, testCoverage } from "@/lib/format";
 import { guideStatus, routesWithoutApprovalTime, statusSummary } from "@/lib/status";
 import type { CommunityWait, Guide, Source } from "@/types/guide";
-import { Quotes } from "./evidence-details";
+import { CheckedMark, Quotes } from "./evidence-details";
 
 const labels = {
   ready: { name: "Guide ready", color: "text-success" },
@@ -94,13 +94,13 @@ export function CommunityEstimate({
         </span>
       </p>
       {beside.map((c) => (
-        <p key={c.text} className="mt-2">
-          <span className="font-medium">{c.text}</span>
-          <br />
-          <span className="text-muted">
+        <div key={c.text} className="mt-2">
+          <p className="font-medium">{c.text}</p>
+          <p className="text-muted">
             Forum post, {formatDate(c.postedAt)}. Not counted as a report.
-          </span>
-        </p>
+          </p>
+          <CheckedMark on={c.checkedByAbhinav} />
+        </div>
       ))}
       {advice && (
         <p className="mt-2">

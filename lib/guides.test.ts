@@ -82,3 +82,26 @@ test("a correction from the setup test matches what the guide now says", () => {
   const texts = [...slack.prerequisites.map((p) => p.text), ...slack.steps.map((s) => s.description)];
   for (const { before } of fixes) assert.ok(!texts.includes(before), before);
 });
+
+test("only the five claims Abhinav confirmed are marked as checked by Abhinav", () => {
+  const marked = guides.flatMap((guide) => {
+    const found = new Set<string>();
+    JSON.stringify(guide, (_, value) => {
+      if (value?.checkedByAbhinav) {
+        assert.equal(value.checkedByAbhinav, "2026-12-24");
+        found.add(`${guide.slug}: ${value.text ?? `${value.name} managed ${value.managed}`}`);
+      }
+      return value;
+    });
+    return [...found];
+  });
+  assert.deepEqual(marked.sort(), [
+    "shopify: Shopify staff said to expect about 30 days.",
+    "slack: Slack reviews Marketplace apps, unlike unlisted distributed apps.",
+    "slack: You need at least 10 installs on active workspaces, and must stay at 10 or more throughout the review.",
+    "zoho: By default, each data center has its own client secret. You can choose to use one shared secret instead.",
+    "zoho: Zoho managed yes",
+  ]);
+  const unlisted = findGuide("slack")!.verification.find((v) => v.condition === "Unlisted distribution")!;
+  assert.equal(unlisted.evidence.label, "inferred");
+});

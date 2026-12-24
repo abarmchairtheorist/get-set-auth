@@ -3,7 +3,7 @@ import { EvidenceLabel } from "@/components/ui/evidence-label";
 import { formatEffort } from "@/lib/format";
 import type { Guide, GuideStep } from "@/types/guide";
 import { AppliesTo } from "./applies-to";
-import { Quotes } from "./evidence-details";
+import { CheckedMark, Quotes } from "./evidence-details";
 import { StepTest } from "./step-test";
 
 type Props = {
@@ -76,6 +76,7 @@ export function GuideStepItem({ step, number, guide, failure }: Props) {
               <li key={claim.text}>
                 <p>{claim.text}</p>
                 <EvidenceLabel label={claim.evidence.label} />
+                <CheckedMark on={claim.checkedByAbhinav} />
                 <Quotes support={claim.evidence.support} sources={sources} />
               </li>
             ))}

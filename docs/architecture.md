@@ -17,7 +17,7 @@ Evidence has three parts:
 
 1. **Provenance** (built): cited sources exist, and official ones are on a recognised provider domain. Our code supplies the recognised domains. A guide cannot declare its own.
 2. **Quote** (built): the quote appears in the text of the page it cites.
-3. **Support** (built): the quote supports the claim. This is judged by a separate model call, so sample guides also get an AI-assisted review. "Checked by Abhinav" is used only for claims Abhinav has personally opened and confirmed. There are none yet.
+3. **Support** (built): the quote supports the claim. This is judged by a separate model call, so sample guides also get an AI-assisted review. "Checked by Abhinav" is used only for claims Abhinav has personally opened and confirmed. There are five, each with a `checkedByAbhinav` date, and a test lists them.
 
 ## Research pipeline
 
@@ -193,7 +193,8 @@ Still unknown until a paid run: how well the second look, the Inferred rule and 
    7. Read the rest of a cut-off page when an essential item is missing, within the run's spending cap (built, tested with stand-ins)
    8. Paid test: Zoho (done, $0.59, on the local site). Partial, corrected in AI-assisted review and added to `guides/`
    9. Real Slack setup attempt (done)
-   10. Paid test: Swiggy
+   10. Paid test: Swiggy (done, $0.66, on the local site). Partial. Not reviewed, corrected or added to `guides/`
+      - Abhinav entered `mcp.swiggy.com` instead of the name, because Swiggy's main site refuses our tool
    11. PDF support, then the DigiLocker paid test, only if time and credit allow
 5. README, mobile checks and submission
 

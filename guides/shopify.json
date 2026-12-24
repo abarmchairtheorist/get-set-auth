@@ -1237,7 +1237,8 @@
                 "quote": "You can expect to see time to review being ~30 days, but we’re actively working on strategies to reduce this."
               }
             ],
-            "prominent": true
+            "prominent": true,
+            "checkedByAbhinav": "2026-12-24"
           }
         ],
         "advice": "Plan for about 30 days."

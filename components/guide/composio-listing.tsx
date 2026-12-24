@@ -1,5 +1,6 @@
 import { formatDate } from "@/lib/format";
 import type { Guide } from "@/types/guide";
+import { CheckedMark } from "./evidence-details";
 
 type Listing = NonNullable<Guide["composioListing"]>;
 type Entry = Extract<Listing, { status: "found" }>["entries"][number];
@@ -42,9 +43,12 @@ export function ComposioListing({ listing }: { listing?: Listing }) {
   return (
     <>
       {exact.map((entry) => (
-        <p key={entry.url} className="mt-1 font-medium">
-          <EntryLine entry={entry} />
-        </p>
+        <div key={entry.url} className="mt-1">
+          <p className="font-medium">
+            <EntryLine entry={entry} />
+          </p>
+          <CheckedMark on={entry.checkedByAbhinav} />
+        </div>
       ))}
       {exact.length === 0 && (
         <p className="mt-1 font-medium">
