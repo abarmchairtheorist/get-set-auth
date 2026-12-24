@@ -9,22 +9,22 @@ export const guides: Guide[] = [shopify, slack].map((g) => GuideSchema.parse(g))
 export const findGuide = (slug: string) => guides.find((g) => g.slug === slug);
 
 /** Matches an app name, or the address of its website or documentation. */
-export function searchGuides(query: string): Guide[] {
+export function searchGuides(query: string, among: Guide[] = guides): Guide[] {
   const wanted = query.trim().toLowerCase();
   if (!wanted) return [];
 
   const host = hostOf(wanted);
-  if (host) return guides.filter((g) => hostsOf(g).some((h) => related(host, h)));
+  if (host) return among.filter((g) => hostsOf(g).some((h) => related(host, h)));
 
   const words = wanted.split(/\s+/);
-  return guides.filter(({ appName }) => {
+  return among.filter(({ appName }) => {
     const name = appName.toLowerCase();
     return name.startsWith(wanted) || words.includes(name);
   });
 }
 
 /** The host in an address, with or without https://. Null for a plain name. */
-function hostOf(text: string): string | null {
+export function hostOf(text: string): string | null {
   if (/\s/.test(text) || !text.includes(".")) return null;
   const url = /^https?:\/\//.test(text) ? text : `https://${text}`;
   return URL.canParse(url) ? new URL(url).hostname : null;

@@ -19,7 +19,7 @@ export function Button({
   return (
     <button
       type={type}
-      className={`h-10 shrink-0 cursor-pointer rounded-md text-sm font-medium disabled:cursor-not-allowed disabled:opacity-50 ${variants[variant]} ${className}`}
+      className={`h-10 shrink-0 cursor-pointer whitespace-nowrap rounded-md text-sm font-medium disabled:cursor-not-allowed disabled:opacity-50 ${variants[variant]} ${className}`}
       {...props}
     />
   );

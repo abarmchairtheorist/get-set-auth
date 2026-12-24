@@ -1,10 +1,12 @@
-import { GuideList } from "@/components/guide/guide-list";
+import { GuideCards, TryCards } from "@/components/guide/guide-list";
 import { SearchForm } from "@/components/guide/search-form";
 import { EvidenceKey } from "@/components/ui/evidence-label";
 import { guides } from "@/lib/guides";
 
-// Planned samples without a guide yet.
-const plannedGuides = ["Google", "Notion"];
+// Not researched yet. Remove an app from here once it has a guide.
+const tryLive = ["Spotify", "Zerodha"];
+
+const heading = "mb-3 text-lg font-semibold tracking-tight";
 
 export default function Home() {
   return (
@@ -13,28 +15,33 @@ export default function Home() {
         <h1 className="text-[28px] leading-9 font-semibold tracking-tight">
           Understand OAuth setup before you start.
         </h1>
-        <p className="mt-3 max-w-[600px] text-muted">
-          Find the requirements, setup steps and approval process for an app.
+        <p className="mt-3 text-muted">
+          Get Set Auth shows developers what an app’s OAuth setup and approval take, with
+          sources.
         </p>
 
         <div className="mt-8">
-          <SearchForm />
+          <SearchForm large />
         </div>
 
         <section className="mt-12">
-          <h2 className="mb-3 text-lg font-semibold tracking-tight">Guides</h2>
-          <GuideList guides={guides} planned={plannedGuides} />
+          <h2 className={heading}>Ready guides</h2>
+          <GuideCards guides={guides} />
         </section>
 
-        <section className="mt-12">
-          <h2 className="text-lg font-semibold tracking-tight">
-            How claims are labelled
-          </h2>
-          <p className="mt-1 mb-4 text-muted">
-            Every requirement in a guide shows where it came from.
-          </p>
-          <EvidenceKey />
+        <section className="mt-10">
+          <h2 className={heading}>Try it live</h2>
+          <TryCards names={tryLive} />
         </section>
+
+        <details className="mt-10">
+          <summary className="w-fit cursor-pointer py-1 text-muted hover:text-text">
+            <span className="ml-1 underline underline-offset-4">How claims are labelled</span>
+          </summary>
+          <div className="mt-3">
+            <EvidenceKey />
+          </div>
+        </details>
       </div>
     </main>
   );

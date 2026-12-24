@@ -6,6 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
+    "local": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/local.ts",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
     "research": "node --env-file=.env.local --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/research.ts",

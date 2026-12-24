@@ -7,6 +7,7 @@ type TextInputProps = ComponentProps<"input"> & {
   error?: string;
   /** A button beside the input, or below it on narrow screens. */
   action?: ReactNode;
+  large?: boolean;
 };
 
 export function TextInput({
@@ -15,6 +16,7 @@ export function TextInput({
   hint,
   error,
   action,
+  large = false,
   ...props
 }: TextInputProps) {
   const message = error ?? hint;
@@ -28,7 +30,7 @@ export function TextInput({
           id={id}
           aria-invalid={error ? true : undefined}
           aria-describedby={message ? `${id}-message` : undefined}
-          className={`h-10 w-full min-w-0 rounded-md border bg-canvas px-3 text-base text-ellipsis placeholder:text-sm placeholder:text-muted disabled:cursor-not-allowed disabled:bg-surface md:text-[15px] ${error ? "border-danger" : "border-control"}`}
+          className={`${large ? "h-12" : "h-10"} w-full min-w-0 rounded-md border bg-canvas px-3 text-base text-ellipsis placeholder:text-sm placeholder:text-muted disabled:cursor-not-allowed disabled:bg-surface md:text-[15px] ${error ? "border-danger" : "border-control"}`}
           {...props}
         />
         {action}

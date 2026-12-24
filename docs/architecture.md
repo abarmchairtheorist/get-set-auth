@@ -4,7 +4,7 @@ The original briefs are `product-brief.md` and `design-brief.md`. This file reco
 technical decisions and the changes agreed since, and wins where they conflict.
 
 The guide structure, the evidence checks, the command-line research pipeline and
-the home, search and guide pages exist today. Everything else here is a plan.
+the home, search, site confirmation and guide pages exist today. Everything else here is a plan.
 
 ## Validation is two separate checks
 
@@ -55,7 +55,7 @@ Decisions:
 - **3 searches, not 8.** One search costs about $0.05 because its results are long. More would leave too little for reading.
 - **Everything is saved** in `research-runs/`, which is not committed because it holds copies of provider pages. `resume` redoes the later stages from saved pages.
 - **`npm run replay`** runs the saved Slack and Shopify pages through the current rules for free. The model's newer replies are written by hand, so it tests our code, not the model.
-- **Official domains are typed in by us** when a run starts. Confirming the site with the user comes next.
+- **Official domains are typed in by us** on the command line. On the website, the confirmed site takes their place.
 - **PDFs are skipped** until PDF support is built.
 
 ## What every guide includes
@@ -67,7 +67,8 @@ Decisions:
 
 ## Pages and saved guides
 
-- `/` lists the guides, `/search?q=` finds one by app name or website, and `/guides/<slug>` shows it.
+- `/` has the search box, ready guides and apps to try. `/search?q=` finds a guide or asks which site is meant. `/guides/<slug>` shows a guide. `/runs/<id>` shows a run.
+- **An app is listed under "Try it live" only as "Not researched yet".** No other planned app is named until it has a guide.
 - **Guides are JSON files in `guides/`**, copied from `research-runs/`. `lib/guides.ts` checks their structure, so a malformed file fails the build. Phase 4 adds the database.
 - **Waiting times are shown in the provider's own stages and units.** The total in days is our arithmetic and is never shown. `stages` is filled in by hand for Slack. A guide without it shows the published times from the wait's note.
 - **Approval is answered by route**, and each answer names who decides ("Slack review not required"). A route can carry a warning and its own sourced facts. These fields are filled in by hand for Slack.
@@ -77,6 +78,18 @@ Decisions:
 - **When official sources conflict, the newer dated one wins.** The conflict is recorded in the guide's `checkRecord.corrected`.
 - **Instructions that failed their support check** are marked Unverified on the step, with the reason.
 - An unknown guide address shows a not-found page. Next.js may send it with status 200 and a `noindex` tag.
+
+## Confirming the site
+
+Research never starts from a search. It starts when someone presses "Yes, this one" for a site.
+
+- **A name** is turned into one or more suggested sites. **A website** is used as typed. Nothing is guessed for an unknown name.
+- **Our server opens the site** and shows its name, address and description (`lib/site.ts`). This is a plain request and costs nothing. If the site refuses, we say so, and the person can still confirm.
+- **The address comes from a stranger,** so only public https sites are opened. Private network addresses, ports and logins are refused, every redirect is checked again, and time and size are limited.
+- **A run is tied to the confirmed site** and its subdomains. Shared endings such as `gov.in` or `github.io` can't be confirmed. If a site opens one of its own subdomains, the whole site is kept.
+- **`RESEARCH_MODE`** is off unless set. `pretend` uses sample name suggestions and pretend runs. A pretend run reads nothing, shows no sources and never makes a guide, and every screen says so. Live research will be a third setting.
+
+Before live research is switched on: visitor limits must also cover searches, because each one opens a site and a name will cost a model call. While research is off, "Try it live" needs different wording on the public site.
 
 ## Guide status
 
@@ -104,6 +117,7 @@ a different path from using Composio's managed Slack app, and the guide must say
 Questions to answer during the attempt:
 
 - **Does using a Slack app only in our own workspace need any approval?** The pages we read do not say, so the guide says Unknown. Record whether Slack reviews anything, and whether a workspace admin must approve the install.
+- **What is in the public distribution checklist?** Slack's docs mention it but don't list it. Record each item and add it to the guide as "Tested by us".
 
 ## Research jobs (Phase 4)
 
@@ -125,7 +139,7 @@ Optional, only if time allows:
 ### Open issues for Phase 4
 
 - **False unknowns.** The second look and the Inferred rule address both known causes. How well the model uses them is only known after a paid run.
-- **Pages cut off at 8,000 tokens.** Long pages lose their end, which hid some answers in the first runs. The run now names those pages, but does not read the rest.
+- **Pages cut off at 8,000 tokens.** Long pages lose their end, which hid some answers in the first runs. The run now names those pages. Reading the rest is planned before the Zoho run.
 
 ## Phases
 
@@ -134,15 +148,16 @@ Optional, only if time allows:
 3. Home and guide pages
 4. Live research, in this order. Ask before pushing, deploying or any paid run.
    1. Research rules, without PDF support (done)
-   2. Home page and site confirmation
+   2. Home page and site confirmation (done)
    3. Database
    4. Deploy with saved guides only and live research switched off
    5. Background runs and real progress
    6. Limits, then live research switched on
-   7. Paid test: Zoho
-   8. Real Slack setup attempt
-   9. Paid test: Swiggy
-   10. PDF support, then the DigiLocker paid test, only if time and credit allow
+   7. Read the rest of a cut-off page when an essential item is missing, within the run's spending cap. Tested for free
+   8. Paid test: Zoho. Ask first, because it needs the $2.35 project limit raised
+   9. Real Slack setup attempt
+   10. Paid test: Swiggy
+   11. PDF support, then the DigiLocker paid test, only if time and credit allow
 5. README, mobile checks and submission
 
 There is no contextual assistant and no step completion tracking.

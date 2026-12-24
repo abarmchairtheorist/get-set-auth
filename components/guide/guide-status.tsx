@@ -9,14 +9,18 @@ const labels = {
   not_enough_evidence: { name: "Not enough evidence", color: "text-warning" },
 };
 
+export function StatusLabel({ guide }: { guide: Guide }) {
+  const { name, color } = labels[guideStatus(guide).label];
+  return <span className={`font-semibold ${color}`}>{name}</span>;
+}
+
 export function GuideStatusLine({ guide }: { guide: Guide }) {
-  const { label, reasons } = guideStatus(guide);
-  const { name, color } = labels[label];
+  const { reasons } = guideStatus(guide);
   const tried = guide.steps.filter((s) => s.testingStatus.status === "attempted");
   return (
     <div className="mt-3">
       <p>
-        <span className={`font-semibold ${color}`}>{name}</span>{" "}
+        <StatusLabel guide={guide} />{" "}
         <span className="text-sm text-muted">
           Based on sources.{" "}
           {tried.length === 0

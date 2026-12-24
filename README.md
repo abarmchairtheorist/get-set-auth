@@ -4,10 +4,11 @@ OAuth setup, requirements and approval guidance for developers.
 
 ## Status
 
-Phases 1 to 3. The website shows two saved guides, Slack and Shopify. Research runs
-from the command line. It is not connected to the website yet, and there is no database.
+The website shows two saved guides, Slack and Shopify, and asks people to confirm an
+app's site before research. Real research runs from the command line only. On the website
+it is a clearly labelled pretend run.
 
-- `/` lists the guides, `/search` finds one by name or website, and `/guides/slack` and `/guides/shopify` show them.
+- `/` has the search, `/search` finds a guide or confirms a site, and `/guides/slack` and `/guides/shopify` show guides.
 - `guides/` holds the saved guides. They come from documentation. No setup step has been tried yet.
 - `lib/schemas.ts` checks a guide's structure.
 - `lib/evidence.ts` checks that sources are official and quotes are real.
@@ -20,8 +21,12 @@ Requires Node.js 24.
 
 ```
 npm install
-npm run dev
+npm run build
+npm run local
 ```
+
+Open http://localhost:3100. This uses pretend mode and never calls the API. With
+`npm run dev` or `npm start`, research on the website is off unless `RESEARCH_MODE=pretend`.
 
 ## Research a provider
 
