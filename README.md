@@ -52,7 +52,7 @@ npm run build
 npm run local
 ```
 
-Open http://localhost:3100. This mode shows the flow without calling the AI. `npm run local -- stand-ins` runs the real research code with made-up replies, also free. Real research costs money and is explained in `.env.example`.
+Open http://localhost:3100. This mode shows the flow without calling the AI. `npm run local -- stand-ins` runs the real research code with made-up replies, also free. Real research costs money. [Setup](docs/setup.md) covers that and the database.
 
 ## Key decisions
 
