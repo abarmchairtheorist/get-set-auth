@@ -17,6 +17,7 @@ import {
   findSavedGuide,
   findWork,
   finishRun,
+  saveWork,
   slugOfRun,
   spentOn,
   startRun,
@@ -24,7 +25,7 @@ import {
 } from "../runs.ts";
 import { guideStatus } from "../status.ts";
 import { cleanName, isOurChoice, signChoice, visitorKey } from "../visitor.ts";
-import { runJob } from "./job.ts";
+import { runJob, TYPED_NAME } from "./job.ts";
 
 // The real path from a confirmed site to a saved guide, with the real SDK. Only
 // Claude's replies are made up. Never Supabase, never Anthropic.
@@ -309,4 +310,34 @@ test("live research stays off unless everything it needs is set", () => {
     for (const key of Object.keys(process.env)) if (!(key in saved)) delete process.env[key];
     Object.assign(process.env, saved);
   }
+});
+
+// ---------------------------------------------------------------- names from pages
+
+const listed = (asked: string[]) => async (name: string) => {
+  asked.push(name);
+  return noListing();
+};
+const nameless = async (site: string, typed?: string) => {
+  const started = await startRun(site, site, "v1");
+  assert.ok(started.kind === "started");
+  if (typed) await saveWork(started.run.id, TYPED_NAME, typed);
+  const asked: string[] = [];
+  await runJob(started.run, undefined, listed(asked));
+  const run = (await findRun(started.run.id))!;
+  assert.equal(run.status, "ready");
+  return { run, asked, guide: (await findSavedGuide((await slugOfRun(run.id))!))! };
+};
+
+test("a site with no readable name gets it from its pages, for the guide and for Composio", async () => {
+  behave({ siteName: "Acme" });
+  const { run, asked, guide } = await nameless("mcp.acme.test");
+  assert.deepEqual([run.appName, guide.appName, guide.slug], ["Acme", "Acme", "acme"]);
+  assert.deepEqual(asked, ["Acme"]);
+});
+
+test("a typed name is used only if the site's own pages show it", async () => {
+  behave({ siteName: "Paywise" });
+  assert.equal((await nameless("getpay.test", "paywise")).guide.appName, "Paywise");
+  assert.equal((await nameless("other.test", "Some Bank")).guide.appName, "other.test");
 });

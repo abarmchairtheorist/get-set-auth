@@ -71,12 +71,16 @@ export const ApprovalWaitSchema = z.discriminatedUnion("status", [
       status: z.literal("estimate"),
       /** Null when the provider publishes only a maximum ("up to 10 weeks"). */
       minDays: z.number().nonnegative().nullable(),
-      maxDays: z.number().positive(),
+      /** Null when the provider publishes only a minimum ("typically 4+ weeks"). */
+      maxDays: z.number().positive().nullable(),
       /** The provider's own times, stage by stage. Shown instead of the total in days, which is our arithmetic. */
       stages: z.array(z.object({ name: text, time: text })).min(1).optional(),
       evidence: EvidenceSchema,
     })
-    .refine((w) => w.minDays === null || w.minDays <= w.maxDays, {
+    .refine((w) => w.minDays !== null || w.maxDays !== null, {
+      error: "An estimate needs a minimum or a maximum",
+    })
+    .refine((w) => w.minDays === null || w.maxDays === null || w.minDays <= w.maxDays, {
       error: "minDays cannot be greater than maxDays",
     }),
 ]);

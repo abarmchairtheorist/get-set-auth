@@ -16,7 +16,7 @@ import {
   type Findings,
   type Hooks,
 } from "./stages.ts";
-import type { CheckedClaims, Claim, Page } from "./types.ts";
+import type { CheckedClaims, Claim, Draft, Page } from "./types.ts";
 
 export type Outcome =
   | { status: "written"; guide: Guide }
@@ -89,12 +89,14 @@ export async function writeGuide(
   }
   await save("look-again", { claims: [...second.claims, ...third.claims], open: [...second.open, ...third.open] });
 
+  // With automatic registration there is no client ID or secret to look up.
+  const answered = new Set(clientRegistersItself(draft, all.kept, pages) ? ["credentials"] : []);
   const cutOff = pages.filter(looksCutOff).map((p) => `"${p.title}"`);
   const notFound =
     `We looked again through the ${pages.length} saved pages and found no answer.` +
     (cutOff.length > 0 ? ` Our saved copy was cut off for: ${cutOff.join(", ")}.` : "");
   const open: OpenQuestion[] = [
-    ...second.open.map((q) => ({
+    ...second.open.filter((q) => !answered.has(q.id)).map((q) => ({
       statement: q.text,
       question: q.id,
       reason: notFound,
@@ -135,6 +137,25 @@ export async function writeGuide(
   return structure.success && problems.length === 0
     ? { status: "written", guide: structure.data }
     : { status: "failed", problems, guide };
+}
+
+const AUTOMATIC = /dynamic client registration|\bregist\w+ (?:itself|themselves|automatically)|\bautomatic\w* (?:client )?regist/i;
+const NOTHING_TO_APPLY_FOR = /\b(?:no|not|don't|without)\b[^.]*\bclient (?:id|identity|identifier|credentials?)\b/i;
+
+/**
+ * True when an official page says clients register themselves, so nobody has to
+ * find a client ID or secret. False if the guide also has an app to create, or an
+ * application that might issue them.
+ */
+export function clientRegistersItself(draft: Draft, kept: Claim[], pages: Page[]): boolean {
+  const official = new Map(accessClaims(kept, pages).filter((c) => !c.inferred).map((c) => [c.id, c]));
+  const { steps } = draft;
+  if (steps.some((s) => s.access === "self_serve")) return false;
+  const automatic = steps.some(
+    (s) => s.access === "automatic" && s.claimIds.some((id) => AUTOMATIC.test(official.get(id)?.text ?? "")),
+  );
+  const mayIssue = steps.some((s) => s.access === "application");
+  return automatic && (!mayIssue || [...official.values()].some((c) => NOTHING_TO_APPLY_FOR.test(c.text)));
 }
 
 type Answers = Awaited<ReturnType<typeof answerQuestions>>;

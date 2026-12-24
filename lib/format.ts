@@ -35,6 +35,14 @@ export function stageEffort(
   return total;
 }
 
+/** A published time as days. Either end may be missing, and that is said. */
+export const waitInDays = ({ minDays, maxDays }: { minDays: number | null; maxDays: number | null }) =>
+  maxDays === null
+    ? `At least ${minDays} days`
+    : `${minDays === null ? "Up to" : `${minDays} to`} ${maxDays} days`;
+
+const lowerStart = (text: string) => text[0].toLowerCase() + text.slice(1).replace(/\.$/, "");
+
 /** One line for a card. Never a time the provider did not state, unless labelled. */
 export function approvalWaitSummary(guide: Guide): {
   wait: string;
@@ -57,15 +65,20 @@ export function approvalWaitSummary(guide: Guide): {
   if (wait.status === "estimate") {
     const published = wait.stages
       ? wait.stages.map((s, i) => (i === 0 ? s.time : s.time.toLowerCase())).join(", then ")
-      : (wait.evidence.note ??
-        `${wait.minDays === null ? "Up to" : `${wait.minDays} to`} ${wait.maxDays} days`);
+      : (wait.evidence.note ?? waitInDays(wait));
     return { wait: published, route: condition, advice: null };
   }
+  // A time for another route is shown with its name, never as this route's time.
+  const timed = routes.find((v) => v.required === "yes" && v.wait.status === "estimate");
+  const other =
+    timed?.wait.status === "estimate"
+      ? ` ${timed.condition}: ${lowerStart(timed.wait.evidence.note ?? waitInDays(timed.wait))}.`
+      : "";
   return {
     wait: communityWait
       ? `Unknown. Community estimate: ${communityWait.estimate.toLowerCase()}`
       : "Unknown",
-    route: condition,
+    route: other ? `${condition.replace(/\.$/, "")}.${other}` : condition,
     advice: communityWait?.advice?.replace(/\.$/, "") ?? null,
   };
 }

@@ -18,6 +18,8 @@ export type Behaviour = {
   closed?: boolean;
   /** Nothing on the page is about getting access. */
   silent?: boolean;
+  /** What every page calls its site. */
+  siteName?: string;
   /** Tokens to bill for each call. */
   inputTokens?: number;
 };
@@ -78,7 +80,7 @@ function kindOf({ system, tools }: Body): Kind {
   throw new Error("The stand-in does not know this call");
 }
 
-const fetched = (url: string, text: string) => ({
+const fetched = (url: string, text: string, siteName?: string) => ({
   type: "web_fetch_tool_result",
   tool_use_id: "srvtoolu_1",
   caller: { type: "direct" },
@@ -88,7 +90,7 @@ const fetched = (url: string, text: string) => ({
     retrieved_at: new Date().toISOString(),
     content: {
       type: "document",
-      title: `Stand-in page ${new URL(url).pathname}`,
+      title: `Stand-in page ${new URL(url).pathname}${siteName ? ` | ${siteName}` : ""}`,
       citations: null,
       source: { type: "text", media_type: "text/plain", data: text },
     },
@@ -125,7 +127,7 @@ function reply(kind: Kind, body: Body, b: Behaviour): { blocks: unknown[]; answe
           ? []
           : Object.entries(FACTS);
       return {
-        blocks: [fetched(url, pageText(b, false))],
+        blocks: [fetched(url, pageText(b, false), b.siteName)],
         answer: {
           claims: url.endsWith("/oauth") ? facts.map(([topic, text]) => ({ topic, text, quote: text })) : [],
           links: [],

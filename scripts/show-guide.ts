@@ -1,5 +1,6 @@
 /** Prints a saved guide as text: node scripts/show-guide.ts <run> */
 import { readFileSync } from "node:fs";
+import { waitInDays } from "../lib/format.ts";
 import type { Evidence, Guide } from "../types/guide.ts";
 
 const run = process.argv[2];
@@ -49,7 +50,7 @@ for (const v of guide.verification) {
   show(`${v.condition}: review required = ${v.required}. Submit: ${v.submission.join("; ")}`, v.evidence);
   const { wait } = v;
   show(
-    `Wait: ${wait.status}${wait.status === "estimate" ? ` ${wait.minDays ?? "up to"}${wait.minDays === null ? " " : "-"}${wait.maxDays} days` : ""}`,
+    `Wait: ${wait.status}${wait.status === "estimate" ? ` ${waitInDays(wait)}` : ""}`,
     wait.evidence,
   );
 }

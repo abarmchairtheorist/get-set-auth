@@ -4,19 +4,26 @@ import { CAPS } from "../limits.ts";
 import {
   beginCost,
   earlierWork,
+  findWork,
   finishRun,
   freeSlug,
+  nameRun,
   saveGuide,
   savePages,
   saveWork,
   setStage,
   type Run,
 } from "../runs.ts";
+import { cleanName } from "../visitor.ts";
+import { appNameFrom } from "./app-name.ts";
 import { Budget, BudgetError, TimeLimitError } from "./budget.ts";
 import { Claude } from "./claude.ts";
 import { checkClaims, research, type Findings, type Reading } from "./stages.ts";
 import type { CheckedClaims, Page, Provider } from "./types.ts";
 import { writeGuide } from "./write-guide.ts";
+
+/** Where a name typed by the visitor is kept until the pages can confirm it. */
+export const TYPED_NAME = "typed-name";
 
 /** Works through one real run and always ends it, with a guide or an honest reason. */
 export async function runJob(
@@ -65,18 +72,27 @@ async function work(run: Run, deadline: number, lookUp: typeof lookUpComposio): 
   };
   for (const reading of readings) await keep(reading);
 
-  const name = run.appName;
-  // Free, and never holds up or fails the run.
-  const listing = lookUp(name, run.site);
-  const provider: Provider = {
-    name,
-    slug: await freeSlug(slugify(name) || slugify(run.site), run.site),
+  const given: Provider = {
+    name: run.appName,
+    slug: slugify(run.site),
     website: `https://${run.site}`,
     domains: [run.site],
   };
-  const findings =
+  const typed = (await findWork(run.id)).get(TYPED_NAME) ?? earlier.get(TYPED_NAME);
+  if (typeof typed === "string") await saveWork(run.id, TYPED_NAME, typed);
+  const found =
     (earlier.get("findings") as Findings | undefined) ??
-    (await research(claude, provider, { reading: keep }, readings));
+    (await research(claude, given, { reading: keep }, readings));
+  // The front page gave no name, so take it from the pages we read.
+  const name =
+    (run.appName === run.site &&
+      appNameFrom(run.site, found.pages, typeof typed === "string" ? typed : null)) ||
+    run.appName;
+  if (name !== run.appName) await nameRun(run.id, cleanName(name));
+  const slug = await freeSlug(slugify(name) || given.slug, run.site);
+  const findings: Findings = { ...found, provider: { ...found.provider, name, slug } };
+  // Free, and never holds up or fails the run.
+  const listing = lookUp(name, run.site);
   if (findings.pages.length === 0) {
     await finishRun(run.id, "failed", "unreadable");
     return;

@@ -1,11 +1,14 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { checkEvidence, hasQuote, isOfficialPage } from "../evidence.ts";
+import { waitInDays } from "../format.ts";
 import { GuideSchema } from "../schemas.ts";
+import { appNameFrom } from "./app-name.ts";
 import { Budget, BudgetError, costOf } from "./budget.ts";
 import { buildGuide, draftStatements } from "./build-guide.ts";
 import { accessClaims } from "./stages.ts";
 import type { CheckedClaims, Claim, Draft, Page, Provider, Verdict } from "./types.ts";
+import { clientRegistersItself } from "./write-guide.ts";
 
 // "Example" is an invented provider.
 const provider: Provider = {
@@ -234,4 +237,61 @@ test("refuses a call that could pass the run or total limit", async () => {
 
   const total = new Budget({ runLimit: 0.6, runSpent: 0, totalLimit: 2, totalSpent: 1.95 });
   await assert.rejects(total.reserve(0.1), BudgetError);
+});
+
+test("keeps a published minimum when there is no maximum, and checks who it is for", () => {
+  const d = draft();
+  d.verification[0].condition = "Enterprise partner";
+  d.verification[0].wait = { status: "estimate", minDays: 28, maxDays: null, note: "Typically 4+ weeks", claimIds: ["c4"] };
+  const { wait } = build(d).verification[0];
+  assert.ok(wait.status === "estimate");
+  assert.deepEqual([wait.minDays, wait.maxDays, wait.evidence.note], [28, null, "Typically 4+ weeks"]);
+  const checkedText = draftStatements(d, checked.kept).find((s) => s.id === "wait-0")!.text;
+  assert.equal(checkedText, "Waiting time for Enterprise partner: Typically 4+ weeks");
+  assert.equal(waitInDays(wait), "At least 28 days");
+
+  d.verification[0].wait.minDays = null;
+  assert.equal(build(d).verification[0].wait.status, "unknown");
+});
+
+test("automatic client registration leaves no client ID or secret to find", () => {
+  const says = (text: string, topic: Claim["topic"] = "registration"): Claim => ({
+    id: "c1", topic, text, quote: "Create an app to get a client ID.", pageId: "p1",
+  });
+  const only = (access: Draft["steps"][number]["access"][], claim: Claim, from = pages) => {
+    const d = draft();
+    d.steps = access.map((a) => ({ ...d.steps[0], access: a, claimIds: ["c1"] }));
+    return clientRegistersItself(d, [claim], from);
+  };
+  const automatic = says("The client registers itself via Dynamic Client Registration.");
+  const nothing = says("Your MCP client registers itself via Dynamic Client Registration, so there is no client identifier to apply for.");
+  assert.equal(only(["automatic"], automatic), true);
+  assert.equal(only(["automatic", "application"], nothing), true);
+  assert.equal(only(["automatic", "application"], automatic), false, "the application may issue them");
+  assert.equal(only(["automatic", "self_serve"], nothing), false, "an app you create has its own");
+  assert.equal(only(["automatic"], says("Create an app to get a client ID.")), false, "the page must say so");
+  assert.equal(only(["automatic"], { ...automatic, inferred: "Our reading" }), false);
+  const forum = pages.map((p) => ({ ...p, kind: "community" as const }));
+  assert.equal(only(["automatic"], automatic, forum), false);
+});
+
+test("takes a missing app name from the app's own pages, or says it is unsure", () => {
+  const page = (id: string, title: string, meta: string[] = [], kind: Page["kind"] = "official"): Page => ({
+    id, url: `https://mcp.acme.com/${id}`, title, kind, retrievedAt: "2026-12-24T10:00:00.000Z",
+    text: `---\n${meta.join("\n")}\n---\nText`,
+  });
+  const acme = [
+    page("a", "Quickstart · Acme Builders", ["meta-publisher: Acme", "meta-og:site_name: Acme Builders"]),
+    page("b", "Sign in · Acme Builders"),
+  ];
+  assert.equal(appNameFrom("mcp.acme.com", acme, null), "Acme");
+  // Generic parts of an address never become the name.
+  assert.equal(appNameFrom("developer.x1.com", [page("a", "Developer"), page("b", "Developer")], null), null);
+  // One page out of several is not enough, and other sites do not count.
+  assert.equal(appNameFrom("acme.com", [acme[0], page("b", "Home"), page("c", "Docs")], null), null);
+  assert.equal(appNameFrom("acme.com", acme.map((p) => ({ ...p, kind: "community" as const })), null), null);
+  // A typed name needs the pages to agree.
+  assert.equal(appNameFrom("getpay.io", [page("a", "Docs | Paywise"), page("b", "API | Paywise")], "paywise"), "Paywise");
+  assert.equal(appNameFrom("mcp.acme.com", acme, "Bank of Nowhere"), "Acme");
+  assert.equal(appNameFrom("getpay.io", [page("a", "Docs"), page("b", "API")], "Bank of Nowhere"), null);
 });

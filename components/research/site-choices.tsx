@@ -25,9 +25,11 @@ export function SiteChoices({ sites }: { sites: SiteChoice[] }) {
               {readable
                 ? (description ?? "The site gives no description.")
                 : "We could not read this site. Open it to check before you confirm."}
+              {(cleanName(name) || site) === site &&
+                " We will look for the app’s name on its official pages."}
             </p>
           </div>
-          <ConfirmButton site={site} name={cleanName(name) || site}>
+          <ConfirmButton site={site} name={cleanName(name) || site} askName={(cleanName(name) || site) === site}>
             Yes, this one
           </ConfirmButton>
         </li>

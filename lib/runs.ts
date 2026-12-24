@@ -118,6 +118,11 @@ export async function setStage(id: string, stage: number): Promise<void> {
     where id = ${id} and status = 'researching' and stage < ${stage}`;
 }
 
+/** For a run that started with only an address, once its pages gave the app's name. */
+export async function nameRun(id: string, appName: string): Promise<void> {
+  await db()`update app.runs set app_name = ${appName} where id = ${id} and status = 'researching'`;
+}
+
 /** Ends a run once. False if it was already over, so a late result changes nothing. */
 export async function finishRun(
   id: string,

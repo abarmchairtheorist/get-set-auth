@@ -137,9 +137,13 @@ export async function openSite(site: string, fetchPage = get): Promise<OpenedSit
   return { status: "unreadable", site: current };
 }
 
+/** The parts of a page title, such as "Pricing" and "Example" in "Pricing | Example". */
+export const shortNameParts = (title: string) =>
+  title.split(/\s+[|·•–—-]\s+|:\s+/).filter(Boolean);
+
 /** "Ramp Network | Buy crypto" becomes "Ramp Network". Prefers the part the address repeats. */
 export function shortName(title: string, site: string): string {
-  const parts = title.split(/\s+[|·•–—-]\s+|:\s+/).filter(Boolean);
+  const parts = shortNameParts(title);
   const letters = (text: string) => text.toLowerCase().replace(/[^a-z0-9]/g, "");
   const address = letters(site);
   return (

@@ -8,8 +8,8 @@ const heading = "mb-3 text-lg font-semibold tracking-tight";
 export function NotYet({ names }: { names: string[] }) {
   return (
     <>
-      <h2 className={heading}>Not researched yet</h2>
-      <p>{names.join(", ")}</p>
+      <h2 className={heading}>Try it live</h2>
+      <p>{names.join(" and ")}</p>
       <p className="text-sm text-muted">{RESEARCH_OFF}</p>
     </>
   );

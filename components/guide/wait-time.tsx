@@ -1,3 +1,4 @@
+import { waitInDays } from "@/lib/format";
 import type { ApprovalWait } from "@/types/guide";
 
 /** Gives the provider's own times. A total in days would be our arithmetic. */
@@ -11,10 +12,7 @@ export function WaitTime({ wait }: { wait: ApprovalWait }) {
       return "Unknown. No published time was found.";
     case "estimate":
       if (!wait.stages) {
-        return (
-          wait.evidence.note ??
-          `${wait.minDays === null ? "Up to" : `${wait.minDays} to`} ${wait.maxDays} days`
-        );
+        return wait.evidence.note ?? waitInDays(wait);
       }
       return (
         <ol>

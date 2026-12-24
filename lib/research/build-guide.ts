@@ -68,7 +68,14 @@ export function draftStatements(draft: Draft, claims: Claim[]): Statement[] {
         true,
       );
     }
-    add(`wait-${i}`, describeWait(v.wait), v.wait.claimIds, true);
+    // Says who the time is for, so one group's time cannot pass as another's.
+    const time = describeWait(v.wait);
+    add(
+      `wait-${i}`,
+      time && v.wait.status === "estimate" ? `Waiting time for ${v.condition}: ${time}` : time,
+      v.wait.claimIds,
+      true,
+    );
   });
   return statements;
 }
@@ -205,7 +212,7 @@ export function buildGuide(input: {
         },
       };
     }
-    if (wait.maxDays === null || !wait.note) {
+    if ((wait.minDays === null && wait.maxDays === null) || !wait.note) {
       return unknown("The source gives no usable time.");
     }
     return {
