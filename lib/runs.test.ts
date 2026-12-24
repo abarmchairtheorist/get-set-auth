@@ -1,9 +1,12 @@
 import assert from "node:assert/strict";
+import { once } from "node:events";
 import { mkdtempSync, rmSync } from "node:fs";
+import { createServer, type AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, test } from "node:test";
 import { startLocalDb } from "../scripts/local-db.ts";
+import { checkPublicAccess } from "./db-access.ts";
 import { closeDb, db, describeDbError } from "./db.ts";
 import { guides } from "./guides.ts";
 import {
@@ -115,9 +118,46 @@ test("a guide cannot take another guide's address, and its run is not marked rea
   assert.equal((await findRun(run.id))?.status, "researching");
 });
 
+test("the public roles are kept out, and the check notices when they are not", async () => {
+  const { readFileSync } = await import("node:fs");
+  await db().unsafe("create role anon; create role authenticated; create role service_role").simple();
+  // As if someone had opened everything by hand. Setup must close it again.
+  await db().unsafe("grant all on schema app to anon; grant all on all tables in schema app to anon").simple();
+  assert.ok((await checkPublicAccess()).problems.length > 0);
+  await db().unsafe(readFileSync("db/schema.sql", "utf8")).simple();
+  const closed = await checkPublicAccess();
+  assert.deepEqual(closed.problems, []);
+  assert.equal(closed.tables.length, 4);
+
+  await db().unsafe("alter table app.guides disable row level security").simple();
+  assert.match((await checkPublicAccess()).problems.join(), /app\.guides: row level security is off/);
+  await db().unsafe("alter table app.guides enable row level security").simple();
+  const left = await db()`select 1 from app.runs where site in ('access-check.example', 'x.example')`;
+  assert.equal(left.length, 0);
+});
+
 test("odd run addresses are simply not found", async () => {
   for (const id of ["", "x", "' or 1=1 --", "00000000-0000-0000-0000-000000000000"]) {
     assert.equal(await findRun(id), null, id);
+  }
+});
+
+test("a database that never answers does not hold up search", async () => {
+  const silent = createServer(() => {}).listen(0, "127.0.0.1");
+  await once(silent, "listening");
+  const url = process.env.DATABASE_URL;
+  const log = console.error;
+  console.error = () => {};
+  try {
+    process.env.DATABASE_URL = `postgres://postgres@127.0.0.1:${(silent.address() as AddressInfo).port}/postgres`;
+    const started = Date.now();
+    assert.deepEqual(await savedGuides(), []);
+    assert.ok(Date.now() - started < 4000);
+  } finally {
+    console.error = log;
+    await closeDb();
+    silent.close();
+    process.env.DATABASE_URL = url;
   }
 });
 

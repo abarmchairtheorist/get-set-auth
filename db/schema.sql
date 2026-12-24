@@ -65,3 +65,20 @@ alter table app.runs enable row level security;
 alter table app.pages enable row level security;
 alter table app.costs enable row level security;
 alter table app.guides enable row level security;
+
+-- Third lock: Supabase's public roles get nothing here, now or for later tables.
+-- The roles exist only on Supabase, so this is skipped elsewhere.
+do $$
+declare
+  public_role text;
+begin
+  revoke all on schema app from public;
+  foreach public_role in array array['anon', 'authenticated', 'service_role'] loop
+    if exists (select 1 from pg_roles where rolname = public_role) then
+      execute format('revoke all on schema app from %I', public_role);
+      execute format('revoke all on all tables in schema app from %I', public_role);
+      execute format('revoke all on all sequences in schema app from %I', public_role);
+      execute format('alter default privileges in schema app revoke all on tables from %I', public_role);
+    end if;
+  end loop;
+end $$;

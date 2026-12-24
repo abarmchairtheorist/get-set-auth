@@ -12,7 +12,7 @@ export function SearchForm({ query, error, large }: Props) {
         id="app"
         name="q"
         label="App name or website"
-        placeholder="Spotify or spotify.com"
+        placeholder="Slack or slack.com"
         defaultValue={query}
         error={error}
         maxLength={200}

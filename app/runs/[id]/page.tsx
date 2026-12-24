@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { PretendNote } from "@/components/research/pretend-note";
 import { Refresh } from "@/components/research/refresh";
+import { researchMode } from "@/lib/mode";
 import { pretendStage, STAGES } from "@/lib/pretend";
 import { findRun } from "@/lib/runs";
 
@@ -27,7 +28,10 @@ export default function RunPage({ params }: PageProps<"/runs/[id]">) {
 }
 
 async function PretendRun({ params }: Pick<PageProps<"/runs/[id]">, "params">) {
-  const run = await findRun((await params).id);
+  const { id } = await params;
+  // This computer and the public site can share a database. Practice runs stay here.
+  if (researchMode() !== "pretend") notFound();
+  const run = await findRun(id);
   // Real runs do not exist yet. Showing one here would mislabel it.
   if (run?.status !== "pretend") notFound();
   const stage = pretendStage(run.createdAt, new Date());

@@ -6,7 +6,7 @@ import { PretendNote } from "@/components/research/pretend-note";
 import { SiteChoices } from "@/components/research/site-choices";
 import { guides, searchGuides } from "@/lib/guides";
 import { identify } from "@/lib/identify";
-import { researchMode } from "@/lib/mode";
+import { RESEARCH_OFF, researchMode } from "@/lib/mode";
 import { pretendSuggest, SAMPLE_NAMES } from "@/lib/pretend";
 import { savedGuides } from "@/lib/runs";
 
@@ -36,7 +36,7 @@ async function Search({ searchParams }: Pick<PageProps<"/search">, "searchParams
   return (
     <>
       <SearchForm query={query} error={missing ? "Enter an app name or website." : undefined} />
-      {problem === "start" && (
+      {problem === "start" && researchMode() !== "off" && (
         <p role="alert" className="mt-6 text-danger">
           We couldn’t start the run because it could not be saved. Try again in a minute.
         </p>
@@ -69,7 +69,9 @@ async function Results({ query }: { query: string }) {
       </Section>
     ) : (
       <Section title={`There is no guide for “${query}” yet.`}>
-        <p className="text-muted">Researching new apps is switched off right now.</p>
+        <p className="text-muted">{RESEARCH_OFF}</p>
+        <h3 className="font-semibold">Guides you can read now</h3>
+        <GuideCards guides={guides} />
       </Section>
     );
   }

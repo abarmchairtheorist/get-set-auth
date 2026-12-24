@@ -1,5 +1,7 @@
-import { GuideCards, TryCards } from "@/components/guide/guide-list";
+import { Suspense } from "react";
+import { GuideCards } from "@/components/guide/guide-list";
 import { SearchForm } from "@/components/guide/search-form";
+import { NotYet, TryLive } from "@/components/guide/try-live";
 import { EvidenceKey } from "@/components/ui/evidence-label";
 import { guides } from "@/lib/guides";
 
@@ -30,8 +32,9 @@ export default function Home() {
         </section>
 
         <section className="mt-10">
-          <h2 className={heading}>Try it live</h2>
-          <TryCards names={tryLive} />
+          <Suspense fallback={<NotYet names={tryLive} />}>
+            <TryLive names={tryLive} />
+          </Suspense>
         </section>
 
         <details className="mt-10">

@@ -96,12 +96,20 @@ Before live research is switched on: visitor limits must also cover searches, be
 Tables are in `db/schema.sql`: runs, the pages they read, their costs, and guides. The code that uses them is `lib/runs.ts`.
 
 - **Slack and Shopify stay as files,** so they open even when the database is down. A page that needs the database then shows an error with "Try again".
-- **The server talks to Postgres directly** with one secret, `DATABASE_URL`. The browser never does. Tables sit in a private `app` schema that Supabase's public API does not serve, with row level security on and no policies.
+- **The server talks to Postgres directly** with one secret, `DATABASE_URL`. The browser never does. Tables sit in a private `app` schema that Supabase's public API does not serve, with row level security on, no policies, and no access for Supabase's public roles. `npm run db:setup` tries to read, change, add and delete as those roles, and fails if anything gets through.
 - **The database itself enforces two rules:** a pretend run can't have a guide, a page or a cost, and one site can have only one active run. A second person joins the run already going.
 - **A guide and the end of its run are saved together, or not at all.** A result that arrives after a run has ended is ignored.
 - **`npm run local`** uses a real Postgres engine inside Node (PGlite), kept in `.data/`. The tests use the same engine. It is not Supabase, so `npm run db:setup` checks the real one.
 - **The connection to Supabase is encrypted, but its certificate is not checked** against Supabase's own root. Acceptable for this project.
 - Only pretend runs use the website's database today. The research pipeline still saves to files until background runs are built.
+
+## Deployment
+
+One Railway service in Amsterdam (`europe-west4-drams3a`), near the database in Ireland (`eu-west-1`). Region and health check are set in Railway's dashboard, because its config file format stops working on 1 January 2027.
+
+- **Only `DATABASE_URL` is set on Railway.** The Anthropic key is added only when live research is switched on.
+- **Pretend mode cannot run there.** It must be asked for, and it stays off on any server where Railway's own settings are present. Starting a run and opening a run page are both refused by the server.
+- **The health check uses the home page,** which does not need the database, so a database outage does not take the site down. Search waits at most 3 seconds for the database, then shows the guides in the repo.
 
 ## Guide status
 
@@ -161,10 +169,13 @@ Optional, only if time allows:
 4. Live research, in this order. Ask before pushing, deploying or any paid run.
    1. Research rules, without PDF support (done)
    2. Home page and site confirmation (done)
-   3. Database (done locally. Supabase still to be connected)
+   3. Database (done, on Supabase)
    4. Deploy with saved guides only and live research switched off
    5. Background runs and real progress
+      - Real name suggestions use credit. They go through the same cost record as research, so they count towards the spending limits.
+      - If a confirmed site refuses our request, start from the provider's official developer pages. For Swiggy that is `mcp.swiggy.com`, and only after the user confirms the site. Never bypass a block.
    6. Limits, then live research switched on
+      - The per-visitor and total limits cover name suggestions as well as research runs.
    7. Read the rest of a cut-off page when an essential item is missing, within the run's spending cap. Tested for free
    8. Paid test: Zoho. Ask first, because it needs the $2.35 project limit raised
    9. Real Slack setup attempt

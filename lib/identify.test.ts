@@ -115,6 +115,11 @@ test("research is off unless pretend mode is asked for", () => {
   assert.equal(researchMode(), "off");
   process.env.RESEARCH_MODE = "live";
   assert.equal(researchMode(), "off");
+  process.env.RESEARCH_MODE = "pretend";
+  assert.equal(researchMode(), "pretend");
+  process.env.RAILWAY_ENVIRONMENT_NAME = "production";
+  assert.equal(researchMode(), "off", "must stay off on the public site");
+  delete process.env.RAILWAY_ENVIRONMENT_NAME;
   if (before === undefined) delete process.env.RESEARCH_MODE;
   else process.env.RESEARCH_MODE = before;
 });

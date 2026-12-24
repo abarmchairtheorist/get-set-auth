@@ -101,16 +101,28 @@ export async function findSavedGuide(slug: string): Promise<Guide | null> {
   return row ? readGuide(row.guide) : null;
 }
 
-/** Guides for search. A database problem leaves the guides in the repo working. */
+const PATIENCE_MS = 3000;
+
+/** Guides for search. A slow or broken database leaves the guides in the repo working. */
 export async function savedGuides(): Promise<Guide[]> {
   if (!hasDatabase()) return [];
+  let timer: NodeJS.Timeout | undefined;
   try {
-    const rows = await db()<{ guide: unknown }[]>`
+    const query = db()<{ guide: unknown }[]>`
       select guide from app.guides order by updated_at desc limit 200`;
+    const tooSlow = new Promise<never>((_, reject) => {
+      timer = setTimeout(
+        () => reject(Object.assign(new Error("Too slow"), { code: "TOO_SLOW" })),
+        PATIENCE_MS,
+      );
+    });
+    const rows = await Promise.race([query, tooSlow]);
     return rows.flatMap((row) => readGuide(row.guide) ?? []);
   } catch (error) {
     console.error("Saved guides are unavailable.", describeDbError(error));
     return [];
+  } finally {
+    clearTimeout(timer);
   }
 }
 
