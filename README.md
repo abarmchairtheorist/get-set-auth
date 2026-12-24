@@ -29,6 +29,9 @@ npm run local
 Open http://localhost:3100. This uses pretend mode and never calls the API. To try the
 real research steps with made-up replies, also free, use `npm run local -- stand-ins`.
 
+`npm run local -- live` does real, paid research. Its guides stay in a private database
+on this computer.
+
 With `npm run dev` or `npm start`, research is off unless `RESEARCH_MODE` is set.
 `live` spends money. It also needs `ANTHROPIC_API_KEY`, `DATABASE_URL` and
 `RESEARCH_BUDGET_USD`. The limits are in `lib/limits.ts`.
@@ -54,7 +57,7 @@ npm run replay   # saved Slack and Shopify runs through the current rules, no AP
 ```
 
 The last part of `new` lists the provider's official domains. Results are saved in
-`research-runs/`. All runs together stop at the `TOTAL_LIMIT` set in `scripts/research.ts`.
+`research-runs/`. All runs together stop at the `PROJECT_LIMIT` set in `lib/research/store.ts`.
 
 ## Checks
 

@@ -248,7 +248,9 @@ export async function earlierWork(site: string, notRun: string): Promise<Map<str
     where site = ${site} and id <> ${notRun} and status <> 'pretend'
       and created_at > now() - interval '24 hours'
     order by created_at desc limit 1`;
-  return last?.status === "failed" ? findWork(last.id) : new Map();
+  if (last?.status !== "failed") return new Map();
+  // Raw replies are only kept to explain a result.
+  return new Map([...(await findWork(last.id))].filter(([name]) => !name.startsWith("raw/")));
 }
 
 export async function findPages(runId: string): Promise<Page[]> {

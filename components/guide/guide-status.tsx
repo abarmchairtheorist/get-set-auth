@@ -1,5 +1,5 @@
 import { formatDate } from "@/lib/format";
-import { guideStatus, routesWithoutApprovalTime } from "@/lib/status";
+import { guideStatus, routesWithoutApprovalTime, statusSummary } from "@/lib/status";
 import type { CommunityWait, Guide, Source } from "@/types/guide";
 import { Quotes } from "./evidence-details";
 
@@ -15,7 +15,7 @@ export function StatusLabel({ guide }: { guide: Guide }) {
 }
 
 export function GuideStatusLine({ guide }: { guide: Guide }) {
-  const { reasons } = guideStatus(guide);
+  const { label } = guideStatus(guide);
   const tried = guide.steps.filter((s) => s.testingStatus.status === "attempted");
   return (
     <div className="mt-3">
@@ -28,11 +28,14 @@ export function GuideStatusLine({ guide }: { guide: Guide }) {
             : `We tried ${tried.length} of ${guide.steps.length} steps.`}
         </span>
       </p>
-      <ul className="text-sm text-muted">
-        {reasons.map((reason) => (
-          <li key={reason}>{reason}</li>
-        ))}
-      </ul>
+      <p className="text-sm text-muted">
+        {statusSummary(guide)}{" "}
+        {label !== "ready" && (
+          <a href="#unknowns" className="text-accent underline underline-offset-4">
+            See everything we could not confirm
+          </a>
+        )}
+      </p>
     </div>
   );
 }

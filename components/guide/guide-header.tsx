@@ -1,6 +1,7 @@
 import { EvidenceLabel } from "@/components/ui/evidence-label";
 import { approvalAnswer, formatEffort, stageEffort } from "@/lib/format";
 import { hostOf } from "@/lib/guides";
+import { providerQuestion } from "@/lib/open-items";
 import type { Guide } from "@/types/guide";
 import { CopyLink } from "./copy-link";
 import { Row } from "./guide-section";
@@ -67,6 +68,13 @@ export function GuideHeader({ guide }: { guide: Guide }) {
               </li>
             ))}
           </ul>
+          {providerQuestion(guide) && (
+            <p className="mt-4">
+              <a href="#ask-provider" className={link}>
+                Next step: ask {guide.appName} about approval
+              </a>
+            </p>
+          )}
           <ApprovalTimeWarning guide={guide} />
         </Row>
         <Row term="Main blocker">

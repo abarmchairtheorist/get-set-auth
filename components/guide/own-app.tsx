@@ -1,10 +1,11 @@
 import type { Guide } from "@/types/guide";
 import { EvidenceDetails, SourceLink } from "./evidence-details";
+import { ComposioListing } from "./composio-listing";
 import { GuideSection } from "./guide-section";
 
 const heading = "font-semibold";
 
-export function OwnApp({ guide: { appName, ownApp, sources } }: { guide: Guide }) {
+export function OwnApp({ guide: { appName, ownApp, composioListing, sources } }: { guide: Guide }) {
   const entry = ownApp?.directory;
   const cited = entry?.evidence.support[0]?.sourceId;
   const source = sources.find((s) => s.id === cited);
@@ -25,20 +26,22 @@ export function OwnApp({ guide: { appName, ownApp, sources } }: { guide: Guide }
       intro={
         ownApp
           ? `The setup steps below are for registering your own ${appName} app.`
-          : "Unknown. We have not checked this yet."
+          : `The setup steps below are for registering your own ${appName} app. With a managed app, Composio provides it instead.`
       }
     >
       <ul className="divide-y divide-border border-y border-border">
         <li className="py-5">
           <h3 className={heading}>Composio&apos;s directory says</h3>
-          <p className="mt-1 font-medium">{entry?.text ?? "Unknown"}</p>
-          <div className="text-sm">
-            {source ? (
-              <SourceLink source={source} />
-            ) : (
-              <p className="text-muted">No entry for {appName} was found.</p>
-            )}
-          </div>
+          {entry && source ? (
+            <>
+              <p className="mt-1 font-medium">{entry.text}</p>
+              <div className="text-sm">
+                <SourceLink source={source} />
+              </div>
+            </>
+          ) : (
+            <ComposioListing listing={composioListing} />
+          )}
         </li>
         {paths.map(({ title, claims }) => (
           <li key={title} className="py-5">

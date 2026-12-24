@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { AskProvider } from "@/components/guide/ask-provider";
 import { EvidenceDetails, SourceLink } from "@/components/guide/evidence-details";
 import { GuideHeader } from "@/components/guide/guide-header";
 import { GuideOverview } from "@/components/guide/guide-overview";
@@ -15,6 +16,7 @@ import { CopyValue } from "@/components/ui/copy-value";
 import { EvidenceLabel } from "@/components/ui/evidence-label";
 import { approvalAnswer, failedCheck } from "@/lib/format";
 import { findGuide, guides } from "@/lib/guides";
+import { exampleScopes, isOpen, openItems } from "@/lib/open-items";
 import { findSavedGuide } from "@/lib/runs";
 
 const sections = [
@@ -61,6 +63,8 @@ async function GuideContent({ params }: Pick<PageProps<"/guides/[slug]">, "param
   const guide = await load((await params).slug);
   if (!guide) notFound();
   const { sources, readyToUse, checkRecord } = guide;
+  const open = openItems(guide);
+  const examples = exampleScopes(guide);
 
   return (
     <GuideLayout sections={sections}>
@@ -68,7 +72,15 @@ async function GuideContent({ params }: Pick<PageProps<"/guides/[slug]">, "param
       <GuideOverview guide={guide} />
       <OwnApp guide={guide} />
 
-      <GuideSection id="prerequisites" title="Before you start">
+      <GuideSection
+        id="prerequisites"
+        title="Before you start"
+        intro={
+          guide.prerequisites.length > 0 &&
+          isOpen(guide, "prerequisites") &&
+          "This is what we found. We could not confirm that the list is complete."
+        }
+      >
         {guide.prerequisites.length === 0 ? (
           <p>Unknown. The pages we read did not list any prerequisites.</p>
         ) : (
@@ -132,7 +144,25 @@ async function GuideContent({ params }: Pick<PageProps<"/guides/[slug]">, "param
         intro="Only scopes named in the pages we read. Your app may need others."
       >
         {guide.scopes.length === 0 ? (
-          <p>Unknown. The pages we read did not name any scopes.</p>
+          examples.length > 0 ? (
+            <>
+              <p>
+                The pages we read give examples, but do not say which scopes your app needs.
+              </p>
+              <ul className="mt-2 space-y-1">
+                {examples.map(({ step, value }) => (
+                  <li key={value}>
+                    <code className="font-mono text-[13px] break-all">{value}</code>{" "}
+                    <a href={`#${step.id}`} className="text-sm text-accent underline underline-offset-4">
+                      See the step
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : (
+            <p>Unknown. The pages we read did not say which scopes your app needs.</p>
+          )
         ) : (
           <ul className={list}>
             {guide.scopes.map((scope) => (
@@ -156,6 +186,7 @@ async function GuideContent({ params }: Pick<PageProps<"/guides/[slug]">, "param
         title="Approval and waiting"
         intro="The answer depends on how you use the app."
       >
+        <AskProvider guide={guide} />
         <ul className={list}>
           {guide.verification.map((v) => (
             <li key={v.condition} className="py-5">
@@ -244,11 +275,11 @@ async function GuideContent({ params }: Pick<PageProps<"/guides/[slug]">, "param
         title="Unknown or unverified"
         intro="What the pages we read did not answer, and statements their quotes did not fully support."
       >
-        {checkRecord.unverified.length === 0 ? (
+        {open.length === 0 ? (
           <p>Nothing recorded.</p>
         ) : (
           <ul className={list}>
-            {checkRecord.unverified.map((u) => (
+            {open.map((u) => (
               <li key={u.statement} className="py-4">
                 {u.statement}
                 <p className="text-sm text-muted">{u.reason}</p>
@@ -257,8 +288,10 @@ async function GuideContent({ params }: Pick<PageProps<"/guides/[slug]">, "param
           </ul>
         )}
         {checkRecord.corrected.length > 0 && (
-          <div className="mt-6">
-            <h3 className="font-semibold">Corrections and conflicts</h3>
+          <details className="mt-6">
+            <summary className="w-fit cursor-pointer py-1 font-semibold">
+              Corrections and conflicts ({checkRecord.corrected.length})
+            </summary>
             <ul>
               {checkRecord.corrected.map((c) => (
                 <li key={c.before} className="mt-2">
@@ -266,11 +299,14 @@ async function GuideContent({ params }: Pick<PageProps<"/guides/[slug]">, "param
                     Before: <s>{c.before}</s>
                   </p>
                   <p>Now: {c.after}</p>
-                  <p className="text-sm text-muted">{c.reason}</p>
+                  <p className="text-sm text-muted">
+                    {c.foundBy === "human_review" && "Found in human review. "}
+                    {c.reason}
+                  </p>
                 </li>
               ))}
             </ul>
-          </div>
+          </details>
         )}
       </GuideSection>
 

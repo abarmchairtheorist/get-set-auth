@@ -68,6 +68,7 @@ export async function writeGuide(
     .map((q, i): Question & { step: number } => ({
       id: `n${i}`,
       text: q.text,
+      gap: q.text,
       topic: "configuration",
       terms: [],
       step: q.step,
@@ -93,7 +94,12 @@ export async function writeGuide(
     `We looked again through the ${pages.length} saved pages and found no answer.` +
     (cutOff.length > 0 ? ` Our saved copy was cut off for: ${cutOff.join(", ")}.` : "");
   const open: OpenQuestion[] = [
-    ...second.open.map((q) => ({ statement: q.text, reason: notFound, affects: q.affects })),
+    ...second.open.map((q) => ({
+      statement: q.text,
+      question: q.id,
+      reason: notFound,
+      affects: q.affects,
+    })),
     ...third.open.map((q) => ({
       statement: q.text,
       reason: skipped ? "The spending limit left no room for a second look." : notFound,

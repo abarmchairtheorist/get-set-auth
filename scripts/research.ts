@@ -9,6 +9,7 @@
  * "resume" starts a new run from the saved pages of an earlier one, so it makes no
  * searches or page reads and leaves the earlier results as they were.
  */
+import { lookUpComposio } from "../lib/composio.ts";
 import { guideStatus } from "../lib/status.ts";
 import { Budget } from "../lib/research/budget.ts";
 import { Claude } from "../lib/research/claude.ts";
@@ -19,13 +20,12 @@ import {
   search,
   type Findings,
 } from "../lib/research/stages.ts";
-import { RunStore, spentOn } from "../lib/research/store.ts";
+import { PROJECT_LIMIT, RunStore, spentOn } from "../lib/research/store.ts";
 import type { CheckedClaims, Provider } from "../lib/research/types.ts";
 import { writeGuide } from "../lib/research/write-guide.ts";
 import { looksCutOff } from "../lib/research/look-again.ts";
 
 const RUN_LIMIT = 0.75;
-const TOTAL_LIMIT = 2.35;
 const TIME_LIMIT_MS = 6 * 60 * 1000;
 
 const [command, ...args] = process.argv.slice(2);
@@ -36,7 +36,7 @@ function open(runId: string, runLimit = RUN_LIMIT) {
   const budget = new Budget({
     runLimit,
     runSpent: spentOn(runId),
-    totalLimit: TOTAL_LIMIT,
+    totalLimit: PROJECT_LIMIT,
     totalSpent: spentOn(),
   });
   return { store, claude: new Claude(budget, store, startedAt + TIME_LIMIT_MS) };
@@ -108,7 +108,11 @@ async function run(runId: string, from: string, provider?: Provider, source?: st
       },
     },
   );
-  if (outcome.status === "written") store.save("guide", outcome.guide);
+  if (outcome.status === "written") {
+    const { name, website } = findings.provider;
+    const site = new URL(website).hostname.replace(/^www\./, "");
+    store.save("guide", { ...outcome.guide, composioListing: await lookUpComposio(name, site) });
+  }
   if (outcome.status === "failed") store.save("rejected-guide", outcome.guide);
 
   const report = {
@@ -167,5 +171,5 @@ try {
   console.error(error instanceof Error ? `${error.name}: ${error.message}` : error);
   process.exitCode = 1;
 } finally {
-  console.log(`Total spent in this phase: $${spentOn().toFixed(4)} of $${TOTAL_LIMIT}`);
+  console.log(`Total spent in this phase: $${spentOn().toFixed(4)} of $${PROJECT_LIMIT}`);
 }

@@ -98,7 +98,7 @@ All in `lib/limits.ts`, and all checked on the server.
 |---|---|
 | One run | $0.75 and 6 minutes |
 | The whole website, ever | `RESEARCH_BUDGET_USD`, never above $5.00. Nothing can be spent if it is missing |
-| New runs per visitor | 2 in 24 hours. Failed runs and retries count. Joining a run does not |
+| New runs per visitor | 3 in 24 hours. Failed runs and retries count. Joining a run does not |
 | Name lookups per visitor | 10 in 24 hours. A repeated name is free for 30 days |
 | Runs at a time per app | 1. Others join it |
 
@@ -107,7 +107,7 @@ All in `lib/limits.ts`, and all checked on the server.
 - **A name lookup costs at most $0.024** and counts towards the total.
 - **A visitor is a keyed code made from their network address.** The address is never saved, and the code is removed after two days. People on one network share a count.
 - **At a limit** saved guides keep working and the page says which limit was reached.
-- The $2.35 limit in `scripts/research.ts` is separate. It covers command-line runs only.
+- **Paid research on this computer has its own limit,** $3.00 in all (`PROJECT_LIMIT`). It covers the command line and `npm run local -- live`, and is separate from the public site's budget.
 
 ## Database
 
@@ -189,7 +189,7 @@ Still unknown until a paid run: how well the second look, the Inferred rule and 
    6. Limits (built, tested with stand-ins), then live research switched on
       - The per-visitor and total limits cover name suggestions as well as research runs.
    7. Read the rest of a cut-off page when an essential item is missing, within the run's spending cap (built, tested with stand-ins)
-   8. Paid test: Zoho. Ask first, because it needs the $2.35 project limit raised
+   8. Paid test: Zoho. One run approved, on the local site. Project limit raised from $2.35 to $3.00
    9. Real Slack setup attempt
    10. Paid test: Swiggy
    11. PDF support, then the DigiLocker paid test, only if time and credit allow
@@ -201,10 +201,17 @@ There is no contextual assistant and no step completion tracking.
 
 The header shows, in this order: first step with the developer portal, time to a
 working test app, approval and wait, main blocker, what the agent does, what the
-developer does. It also has "Copy link". Overview holds the summary, launch time,
+developer does. Under the status label, one plain sentence gives the main reason for it.
+It also has "Copy link". Overview holds the summary, launch time,
 difficulty, OAuth docs and research date, and does not repeat the header.
 
+## What is still unknown
+
+`lib/open-items.ts` turns our standard questions into plain statements. If the guide answers one for some routes, only the routes that are left are listed. This is wording only and never changes the status. When approval is unknown for a route, the guide offers a short question to send to the provider.
+
 ## Composio's OAuth directory
+
+`lib/composio.ts` looks every new app up in Composio's public list, without a model or any cost. It reads the whole list or reports a failure, and a failure shows as "We could not check", never as "no entry". Entries that only start with the same name, such as Zoho Mail, are listed separately. It matches by name, so it can miss a company whose products have other names, such as Atlassian's Jira.
 
 Source: https://docs.composio.dev/toolkits/managed-auth
 Checked: 2026-12-23

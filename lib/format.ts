@@ -82,3 +82,18 @@ export const approvalAnswer = (guide: Guide, route: Guide["verification"][number
 export const failedCheck = (guide: Guide, statement: string) =>
   guide.checkRecord.unverified.find((u) => u.statement === statement)?.reason ??
   null;
+
+/** Whether the developer must register an app, going only by what Composio lists. */
+export function ownAppAnswer({ appName, ownApp, composioListing: listing }: Guide): string {
+  if (ownApp) return ownApp.answer;
+  if (!listing || listing.status === "failed") return "Unknown. We could not check Composio's directory.";
+  const direct = `if you connect to ${appName} directly`;
+  if (listing.status === "none") return `Yes ${direct}. We found no Composio entry.`;
+  const exact = listing.entries.filter((e) => e.match === "exact");
+  if (exact.some((e) => e.managed === "yes")) {
+    return `Not if you use Composio's managed app. Yes ${direct}.`;
+  }
+  return exact.length > 0
+    ? `Yes ${direct}. Composio lists no managed OAuth app for it.`
+    : `Yes ${direct}. Through Composio, it depends on the product.`;
+}

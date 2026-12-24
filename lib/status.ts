@@ -1,5 +1,6 @@
 import type { Guide } from "../types/guide.ts";
 import { isSupported } from "./evidence.ts";
+import { questionOf, routeList, routesWithoutAnswer } from "./open-items.ts";
 
 /**
  * How far a guide can be relied on, worked out from its data.
@@ -73,6 +74,42 @@ export function guideStatus(guide: Guide): GuideStatus {
           "How to get access, prerequisites and whether approval is needed all have sources.",
         ],
       };
+}
+
+/** The reason for the label in one plain sentence, starting with what matters most. */
+export function statusSummary(guide: Guide): string {
+  const { label, reasons } = guideStatus(guide);
+  if (label !== "partial") return reasons[0];
+  const { prerequisites, steps, checkRecord } = guide;
+  const missing = (kind: string) => checkRecord.unverified.find((u) => u.affects === kind);
+  const say = (gap: string) => `We could not confirm ${gap}.`;
+
+  const routes = routesWithoutAnswer(guide);
+  if (routes.length > 0) {
+    return say(
+      `whether ${guide.appName}'s approval is needed for ${routes.length === 1 ? "this route" : `these ${routes.length} routes`}: ${routeList(guide, routes)}`,
+    );
+  }
+  if (forOthers(guide).length === 0 || missing("approval")) {
+    return say(`whether every way of sharing your app needs ${guide.appName}'s approval`);
+  }
+  const step = missing("essential_step");
+  if (step) {
+    const gap = questionOf(step)?.gap;
+    return gap ? say(gap) : "Official pages disagree on part of the setup.";
+  }
+  const unclear = steps.find(
+    (s) =>
+      s.claims.length === 0 ||
+      !s.claims.every((c) => isSupported(c.evidence)) ||
+      checkRecord.unverified.some((u) => u.statement === s.description),
+  );
+  if (unclear) return say(`every part of the step "${unclear.title}"`);
+  return say(
+    prerequisites.length > 0
+      ? "whether you need anything else before starting"
+      : "what you need before starting",
+  );
 }
 
 /** Routes for other people that need approval with no time from the provider. */

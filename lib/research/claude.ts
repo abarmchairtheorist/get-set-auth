@@ -7,7 +7,7 @@ import { costOf, TimeLimitError, type Budget, type Usage } from "./budget.ts";
 export type Recorder = {
   /** Called before a call is sent, with the most it could cost. The result corrects that. */
   begin(call: string, worstCase: number): Promise<(usd: number) => Promise<void>>;
-  save?(name: string, data: unknown): void;
+  save?(name: string, data: unknown): void | Promise<void>;
 };
 
 const MODEL = "claude-sonnet-5-6";
@@ -147,6 +147,7 @@ export class Claude {
         continue;
       }
       await settle(this.record(name, worstCase, message));
+      await this.recorder.save?.(`raw/${name}`, message);
       return message;
     }
   }
@@ -164,7 +165,6 @@ export class Claude {
     const cost = costOf(call);
 
     this.budget.settle(worstCase, cost);
-    this.recorder.save?.(`raw/${name}`, message);
     for (const key of Object.keys(call) as (keyof Usage)[]) {
       this.usage[key] += call[key];
     }

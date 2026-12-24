@@ -200,11 +200,21 @@ export const CheckRecordSchema = z.object({
       checkedAt: z.iso.datetime(),
     }),
   ),
-  corrected: z.array(z.object({ before: text, after: text, reason: text })),
+  corrected: z.array(
+    z.object({
+      before: text,
+      after: text,
+      reason: text,
+      /** Set when a person found it, not one of our automatic checks. */
+      foundBy: z.literal("human_review").optional(),
+    }),
+  ),
   unverified: z.array(
     z.object({
       statement: text,
       reason: text,
+      /** Which of our standard questions this is. See lib/open-items.ts. */
+      question: text.optional(),
       /** Set only when the gap leaves out something the guide's status depends on. */
       affects: z.enum(["prerequisite", "essential_step", "approval"]).optional(),
     }),
@@ -241,6 +251,32 @@ const GuideShape = z.object({
       /** When a developer would still register their own app. */
       reasons: z.array(ClaimSchema).optional(),
     })
+    .optional(),
+  /** Looked up in Composio's list by our code. Absent when nobody looked. */
+  composioListing: z
+    .discriminatedUnion("status", [
+      z.object({
+        status: z.literal("found"),
+        checkedAt: z.iso.datetime(),
+        /** The name that matched. */
+        searched: text,
+        entries: z
+          .array(
+            z.object({
+              name: text,
+              url: z.url({ protocol: /^https$/, hostname: /^docs\.composio\.dev$/ }),
+              managed: z.enum(["yes", "no", "not_oauth"]),
+              /** "family" entries only start with the same name, so may be other products. */
+              match: z.enum(["exact", "family"]),
+              /** The line in the list this comes from. */
+              quote: text,
+            }),
+          )
+          .min(1),
+      }),
+      z.object({ status: z.literal("none"), checkedAt: z.iso.datetime(), searched: text }),
+      z.object({ status: z.literal("failed"), checkedAt: z.iso.datetime() }),
+    ])
     .optional(),
   prerequisites: z.array(ClaimSchema),
   readyToUse: ReadyToUseSchema,

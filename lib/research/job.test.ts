@@ -66,9 +66,12 @@ async function begin(site = "example.com", visitor = "v1"): Promise<Run> {
   assert.equal(started.kind, "started", JSON.stringify(started));
   return (started as { run: Run }).run;
 }
+/** The free Composio lookup, without the network. */
+const noListing = async () => ({ status: "failed" as const, checkedAt: "2026-12-24T12:00:00.000Z" });
+
 async function finished(site?: string, visitor?: string): Promise<Run> {
   const run = await begin(site, visitor);
-  await runJob(run);
+  await runJob(run, undefined, noListing);
   return (await findRun(run.id))!;
 }
 const totalSpent = async () =>
@@ -160,7 +163,7 @@ test("a run stops at its own spending limit and says why", async () => {
 test("a run past its time limit stops, and one lost in a restart is ended", async () => {
   const slow = await begin("slow.test");
   // A wrong clock on the database must not matter, only the time the run has had.
-  await runJob({ ...slow, createdAt: new Date(Date.now() + 3_600_000) }, 0);
+  await runJob({ ...slow, createdAt: new Date(Date.now() + 3_600_000) }, 0, noListing);
   assert.equal((await findRun(slow.id))?.problem, "time");
   assert.equal(api.calls.length, 0);
   assert.equal(await totalSpent(), 0);
@@ -191,12 +194,13 @@ test("runs started together cannot pass the total", async () => {
   assert.equal((await startRun("App", "late.test", "v20", 1.71)).kind, "started");
 });
 
-test("a visitor gets two new runs a day, and joining is free", async () => {
+test("a visitor gets three new runs a day, and joining is free", async () => {
   await begin("one.test");
   await begin("two.test");
-  assert.deepEqual(await startRun("Three", "three.test", "v1"), { kind: "limit", limit: "visitor" });
-  await begin("three.test", "v2");
-  assert.equal((await startRun("Three", "three.test", "v1")).kind, "joined");
+  await begin("three.test");
+  assert.deepEqual(await startRun("Four", "four.test", "v1"), { kind: "limit", limit: "visitor" });
+  await begin("other.test", "v2");
+  assert.equal((await startRun("Other", "other.test", "v1")).kind, "joined");
   await db()`update app.runs set created_at = now() - interval '25 hours' where visitor = 'v1'`;
   assert.equal((await startRun("Four", "four.test", "v1")).kind, "started");
 });

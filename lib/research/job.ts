@@ -1,4 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk";
+import { lookUpComposio } from "../composio.ts";
 import { CAPS } from "../limits.ts";
 import {
   beginCost,
@@ -18,10 +19,14 @@ import type { CheckedClaims, Page, Provider } from "./types.ts";
 import { writeGuide } from "./write-guide.ts";
 
 /** Works through one real run and always ends it, with a guide or an honest reason. */
-export async function runJob(run: Run, minutes = CAPS.runMinutes): Promise<void> {
+export async function runJob(
+  run: Run,
+  minutes = CAPS.runMinutes,
+  lookUp = lookUpComposio,
+): Promise<void> {
   try {
     // Timed by this server's clock alone. The database's clock can differ by minutes.
-    await work(run, Date.now() + minutes * 60_000);
+    await work(run, Date.now() + minutes * 60_000, lookUp);
   } catch (error) {
     const problem = reasonFor(error);
     const status = error instanceof Anthropic.APIError ? ` ${error.status ?? "no response"}` : "";
@@ -29,6 +34,8 @@ export async function runJob(run: Run, minutes = CAPS.runMinutes): Promise<void>
     console.error(`Run ${run.id} failed: ${problem} (${(error as Error)?.name ?? "Error"}${status})`);
     // If the database is what failed, the time limit ends the run instead.
     await finishRun(run.id, "failed", problem).catch(() => {});
+    // The details stay in the private database.
+    await saveWork(run.id, "error", { message: String(error) }).catch(() => {});
   }
 }
 
@@ -38,11 +45,14 @@ function reasonFor(error: unknown): string {
   return error instanceof Anthropic.AnthropicError ? "service" : "other";
 }
 
-async function work(run: Run, deadline: number): Promise<void> {
+async function work(run: Run, deadline: number, lookUp: typeof lookUpComposio): Promise<void> {
+  // Kept to explain a result later. Losing a note must not lose a paid run.
+  const keepNote = (name: string, data: unknown) =>
+    saveWork(run.id, name, data).catch(() => console.error(`Could not keep ${name}`));
   // The whole amount was set aside when the run started, so only its own cap matters here.
   const claude = new Claude(
     new Budget({ runLimit: CAPS.runUsd, runSpent: 0, totalLimit: Infinity, totalSpent: 0 }),
-    { begin: (call, worst) => beginCost(run.id, call, worst) },
+    { begin: (call, worst) => beginCost(run.id, call, worst), save: keepNote },
     deadline,
   );
   const earlier = await earlierWork(run.site, run.id);
@@ -56,6 +66,8 @@ async function work(run: Run, deadline: number): Promise<void> {
   for (const reading of readings) await keep(reading);
 
   const name = run.appName;
+  // Free, and never holds up or fails the run.
+  const listing = lookUp(name, run.site);
   const provider: Provider = {
     name,
     slug: await freeSlug(slugify(name) || slugify(run.site), run.site),
@@ -81,11 +93,12 @@ async function work(run: Run, deadline: number): Promise<void> {
     stage: (stage) => setStage(run.id, stage),
     save: async (what, data) => {
       if (what === "pages") await savePages(run.id, data as Page[]);
+      else await keepNote(what, data);
     },
   });
   switch (outcome.status) {
     case "written":
-      await saveGuide(run.id, outcome.guide);
+      await saveGuide(run.id, { ...outcome.guide, composioListing: await listing });
       return;
     case "no_outside_access": {
       const urls = new Map(findings.pages.map((p) => [p.id, p.url]));
@@ -102,6 +115,7 @@ async function work(run: Run, deadline: number): Promise<void> {
       return;
     case "failed":
       console.error(`Run ${run.id}: the guide failed ${outcome.problems.length} checks`);
+      await keepNote("rejected-guide", outcome);
       await finishRun(run.id, "failed", "checks");
   }
 }

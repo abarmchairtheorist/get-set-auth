@@ -1,4 +1,4 @@
-import { formatDate, formatEffort, stageEffort } from "@/lib/format";
+import { formatDate, formatEffort, ownAppAnswer, stageEffort } from "@/lib/format";
 import type { Guide } from "@/types/guide";
 import { GuideSection, Row } from "./guide-section";
 
@@ -22,7 +22,7 @@ export function GuideOverview({ guide }: { guide: Guide }) {
           )}
         </Row>
         <Row term="Own OAuth app?">
-          {guide.ownApp?.answer ?? "Unknown"}{" "}
+          {ownAppAnswer(guide)}{" "}
           <a href="#own-app" className={link}>
             Why
           </a>

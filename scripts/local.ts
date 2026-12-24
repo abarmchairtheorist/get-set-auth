@@ -1,33 +1,43 @@
 /**
- * Runs the built site on this computer. Free: it never calls Claude's API.
+ * Runs the built site on this computer. Free, except for "live".
  *
  *   npm run build
  *   npm run local                  pretend runs. Uses Supabase if .env.local has
  *                                  DATABASE_URL, otherwise a database in .data/db
  *   npm run local -- stand-ins     the real research code with made-up replies, and
  *                                  always its own database in .data/stand-ins
+ *   npm run local -- live          COSTS MONEY. Real research, with what is left of
+ *                                  PROJECT_LIMIT. Always its own database in
+ *                                  .data/live, so nothing reaches the public site
  */
 import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
+import { LOCAL_SITE, PROJECT_LIMIT, spentOn } from "../lib/research/store.ts";
 import { startLocalDb } from "./local-db.ts";
 import { startStandInApi } from "./stand-in-api.ts";
 
 if (existsSync(".env.local")) process.loadEnvFile(".env.local");
 
 const standIns = process.argv.includes("stand-ins");
+const live = !standIns && process.argv.includes("live");
+const folder = standIns ? "stand-ins" : live ? "live" : "db";
+// The live database already counts its own runs, so leave their ledger copies out.
+const left = PROJECT_LIMIT - (spentOn() - spentOn(LOCAL_SITE));
 const port = process.env.PORT ?? "3100";
 const local =
-  process.env.DATABASE_URL && !standIns
+  process.env.DATABASE_URL && !standIns && !live
     ? null
     : await startLocalDb({
-        folder: standIns ? ".data/stand-ins" : ".data/db",
-        port: standIns ? 54330 : 54329,
+        folder: `.data/${folder}`,
+        port: { db: 54329, "stand-ins": 54330, live: 54331 }[folder],
       });
 // STAND_IN is for trying other behaviour, such as {"closed":true}.
 const api = standIns
   ? await startStandInApi({ delayMs: 1500, ...JSON.parse(process.env.STAND_IN ?? "{}") })
   : null;
 console.log(`Database: ${local ? "on this computer" : "from DATABASE_URL in .env.local"}`);
+
+if (live) console.log(`REAL RESEARCH, COSTS MONEY. At most $${left.toFixed(3)} in this database.`);
 
 const site = spawn(
   process.execPath,
@@ -36,11 +46,11 @@ const site = spawn(
     stdio: "inherit",
     env: {
       ...process.env,
-      // Neither mode needs the real key, so the site never gets it.
-      ANTHROPIC_API_KEY: "stand-in",
-      ANTHROPIC_BASE_URL: api?.url ?? "http://127.0.0.1:9",
-      RESEARCH_MODE: api ? "live" : "pretend",
-      RESEARCH_BUDGET_USD: process.env.RESEARCH_BUDGET_USD ?? "5",
+      // Only live mode gets the real key and the real address.
+      ANTHROPIC_API_KEY: live ? process.env.ANTHROPIC_API_KEY : "stand-in",
+      ANTHROPIC_BASE_URL: live ? undefined : (api?.url ?? "http://127.0.0.1:9"),
+      RESEARCH_MODE: api || live ? "live" : "pretend",
+      RESEARCH_BUDGET_USD: live ? String(left) : "5",
       DATABASE_URL: local?.url ?? process.env.DATABASE_URL,
     },
   },
