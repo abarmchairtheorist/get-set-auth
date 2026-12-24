@@ -1,0 +1,157 @@
+import Anthropic from "@anthropic-ai/sdk";
+import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
+import type { z } from "zod";
+import { costOf, type Budget, type Usage } from "./budget.ts";
+import type { RunStore } from "./store.ts";
+
+const MODEL = "claude-sonnet-5-6";
+const REQUEST_TIMEOUT_MS = 4 * 60 * 1000;
+const MAX_CONTINUATIONS = 3;
+
+export type Request<T extends z.ZodType> = {
+  /** Names the saved response and the ledger entry. */
+  call: string;
+  system: string;
+  prompt: string;
+  schema: T;
+  maxTokens: number;
+  effort: "low" | "medium" | "high";
+  /** Most input tokens this call could be billed for, tool results included. */
+  inputCeiling: number;
+  tools?: Anthropic.ToolUnion[];
+  maxSearches?: number;
+  /** Worth it only when later calls repeat the same system text and tools. */
+  cache?: boolean;
+  /** Dollars this call must leave for later stages. */
+  keep?: number;
+};
+
+export type Reply<T> = { data: T; content: Anthropic.ContentBlock[] };
+
+export class Claude {
+  readonly usage: Usage = {
+    inputTokens: 0,
+    cacheWriteTokens: 0,
+    cacheReadTokens: 0,
+    outputTokens: 0,
+    searches: 0,
+    pageReads: 0,
+  };
+  private client = new Anthropic({ maxRetries: 0, timeout: REQUEST_TIMEOUT_MS });
+  private budget: Budget;
+  private store: RunStore;
+  private deadline: number;
+
+  constructor(budget: Budget, store: RunStore, deadline: number) {
+    this.budget = budget;
+    this.store = store;
+    this.deadline = deadline;
+  }
+
+  async ask<T extends z.ZodType>(request: Request<T>): Promise<Reply<z.infer<T>>> {
+    const messages: Anthropic.MessageParam[] = [
+      { role: "user", content: request.prompt },
+    ];
+    const content: Anthropic.ContentBlock[] = [];
+
+    for (let part = 0; part <= MAX_CONTINUATIONS; part++) {
+      const name = part === 0 ? request.call : `${request.call}-${part + 1}`;
+      const message = await this.send(name, request, messages);
+      content.push(...message.content);
+
+      if (message.stop_reason === "pause_turn") {
+        messages.push({ role: "assistant", content: message.content });
+        continue;
+      }
+      if (message.stop_reason !== "end_turn") {
+        throw new Error(`${name} stopped early: ${message.stop_reason}`);
+      }
+
+      // With server tools, only the last text block holds the final JSON.
+      const answer = content.findLast((block) => block.type === "text");
+      if (!answer) throw new Error(`${name} returned no answer`);
+      return { data: request.schema.parse(JSON.parse(answer.text)), content };
+    }
+    throw new Error(`${request.call} did not finish`);
+  }
+
+  get spent(): number {
+    return this.budget.spentSoFar;
+  }
+
+  private async send(
+    name: string,
+    request: Request<z.ZodType>,
+    messages: Anthropic.MessageParam[],
+  ): Promise<Anthropic.Message> {
+    const worstCase = costOf({
+      inputTokens: request.inputCeiling,
+      cacheWriteTokens: 0,
+      cacheReadTokens: 0,
+      outputTokens: request.maxTokens,
+      searches: request.maxSearches ?? 0,
+      pageReads: 0,
+    });
+
+    for (let attempt = 1; ; attempt++) {
+      if (Date.now() > this.deadline) throw new Error("Run time limit reached");
+      await this.budget.reserve(worstCase, request.keep);
+
+      try {
+        const message = await this.client.messages.create({
+          model: MODEL,
+          max_tokens: request.maxTokens,
+          system: [
+            {
+              type: "text",
+              text: request.system,
+              ...(request.cache && { cache_control: { type: "ephemeral" } }),
+            },
+          ],
+          messages,
+          tools: request.tools,
+          output_config: {
+            effort: request.effort,
+            format: zodOutputFormat(request.schema),
+          },
+        });
+        this.record(name, worstCase, message);
+        return message;
+      } catch (error) {
+        const status = error instanceof Anthropic.APIError ? error.status : undefined;
+        // An error response is not billed. With no response we cannot know, so
+        // assume the worst case.
+        const charged = status === undefined ? worstCase : 0;
+        this.budget.settle(worstCase, charged);
+        if (charged > 0) this.store.recordCost(`${name} (no response)`, charged);
+
+        const retryable = status === 429 || (status !== undefined && status >= 500);
+        if (!retryable || attempt === 3) throw error;
+        await new Promise((resolve) => setTimeout(resolve, attempt * 10_000));
+      }
+    }
+  }
+
+  private record(name: string, worstCase: number, message: Anthropic.Message) {
+    const { usage } = message;
+    const call: Usage = {
+      inputTokens: usage.input_tokens,
+      cacheWriteTokens: usage.cache_creation_input_tokens ?? 0,
+      cacheReadTokens: usage.cache_read_input_tokens ?? 0,
+      outputTokens: usage.output_tokens,
+      searches: usage.server_tool_use?.web_search_requests ?? 0,
+      pageReads: usage.server_tool_use?.web_fetch_requests ?? 0,
+    };
+    const cost = costOf(call);
+
+    this.budget.settle(worstCase, cost);
+    this.store.recordCost(name, cost);
+    this.store.save(`raw/${name}`, message);
+    for (const key of Object.keys(call) as (keyof Usage)[]) {
+      this.usage[key] += call[key];
+    }
+    console.log(
+      `  ${name}: ${call.inputTokens} in (+${call.cacheWriteTokens} cache write, ${call.cacheReadTokens} cache read), ${call.outputTokens} out, ${call.searches} searches, ${call.pageReads} reads, $${cost.toFixed(4)}`,
+    );
+  }
+}

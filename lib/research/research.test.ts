@@ -1,0 +1,201 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { checkEvidence, hasQuote, isOfficialPage } from "../evidence.ts";
+import { GuideSchema } from "../schemas.ts";
+import { Budget, BudgetError, costOf } from "./budget.ts";
+import { buildGuide, draftStatements } from "./build-guide.ts";
+import { missingEvidence } from "./stages.ts";
+import type { CheckedClaims, Claim, Draft, Page, Provider, Verdict } from "./types.ts";
+
+// "Example" is an invented provider.
+const provider: Provider = {
+  name: "Example",
+  slug: "example",
+  website: "https://example.com",
+  domains: ["example.com"],
+};
+const page = (id: string, url: string, kind: Page["kind"], text: string): Page => ({
+  id,
+  url,
+  title: id,
+  text,
+  retrievedAt: "2026-12-24T10:00:00.000Z",
+  kind,
+});
+const pages = [
+  page(
+    "p1",
+    "https://docs.example.com/oauth",
+    "official",
+    "Create an app to get a client ID. Redirect URIs must use HTTPS. Request scopes you need. Public apps are reviewed.",
+  ),
+  page("p2", "https://blog.test/review", "community", "Our review took 5 days."),
+];
+const claim = (id: string, topic: Claim["topic"], quote: string, pageId = "p1"): Claim => ({
+  id,
+  topic,
+  text: quote,
+  quote,
+  pageId,
+});
+const checked: CheckedClaims = {
+  kept: [
+    claim("c1", "registration", "Create an app to get a client ID."),
+    claim("c2", "redirect_uri", "Redirect URIs must use HTTPS."),
+    claim("c3", "scopes", "Request scopes you need."),
+    claim("c4", "verification", "Public apps are reviewed."),
+    claim("c5", "approval_time", "Our review took 5 days.", "p2"),
+  ],
+  rejected: [],
+  corrected: [],
+};
+const draft = (): Draft => ({
+  summary: "Create an app, then get it reviewed.",
+  developerPortal: "https://made-up.example.com/portal",
+  oauthDocs: "https://docs.example.com/oauth",
+  difficulty: { level: "medium", reason: "Public apps are reviewed." },
+  agentSummary: "Drafts the listing.",
+  developerSummary: "Creates the app.",
+  prerequisites: [{ text: "An account", claimIds: [] }],
+  readyToUse: [],
+  steps: [
+    {
+      title: "Create the app",
+      description: "Create an app to get a client ID.",
+      minMinutes: 5,
+      maxMinutes: 10,
+      effortAssumption: "You have an account",
+      developer: "Create it",
+      agent: null,
+      values: [],
+      claimIds: ["c1", "c2"],
+    },
+  ],
+  scopes: [],
+  verification: [
+    {
+      condition: "Public app",
+      required: "yes",
+      submission: [],
+      claimIds: ["c4"],
+      wait: { status: "estimate", minDays: 5, maxDays: 5, note: "One report.", claimIds: ["c5"] },
+    },
+  ],
+  blockers: [
+    { title: "Review", detail: "Public apps are reviewed.", resolution: null, claimIds: ["c4"] },
+  ],
+  unknowns: [],
+});
+
+function build(d: Draft, failing: string[] = []) {
+  const verdicts = new Map<string, Verdict>(
+    draftStatements(d, checked.kept).map(({ id }) => [
+      id,
+      {
+        id,
+        verdict: failing.includes(id) ? "unsupported" : "supported",
+        reason: "Not in the quote",
+        corrected: null,
+      },
+    ]),
+  );
+  const guide = GuideSchema.parse(
+    buildGuide({ provider, pages, checked, draft: d, verdicts, researchedAt: "2026-12-24T10:00:00.000Z" }),
+  );
+  const issues = checkEvidence(guide, {
+    recognisedDomains: provider.domains,
+    pages: Object.fromEntries(pages.map((p) => [p.id, p.text])),
+  });
+  assert.deepEqual(issues, []);
+  return guide;
+}
+
+test("builds a guide that passes both validators", () => {
+  const guide = build(draft());
+  assert.equal(guide.blockers[0].evidence.label, "official");
+  assert.equal(guide.verification[0].wait.evidence.label, "community");
+  assert.equal(guide.prerequisites[0].evidence.label, "inferred");
+  assert.equal(guide.oauthDocs, "https://docs.example.com/oauth");
+});
+
+test("drops a portal address that no page contains", () => {
+  assert.equal(build(draft()).developerPortal, null);
+});
+
+test("replaces unsupported answers with unknown", () => {
+  const guide = build(draft(), ["wait-0", "verification-0", "blocker-0"]);
+  assert.equal(guide.verification[0].wait.status, "unknown");
+  assert.equal(guide.verification[0].required, "unknown");
+  assert.equal(guide.blockers[0].evidence.label, "unverified");
+  assert.equal(guide.checkRecord.unverified.length, 3);
+});
+
+test("keeps a published maximum when there is no minimum", () => {
+  const d = draft();
+  d.verification[0].wait.minDays = null;
+  d.verification[0].wait.maxDays = 70;
+  const { wait } = build(d).verification[0];
+  assert.equal(wait.status === "estimate" && wait.maxDays, 70);
+});
+
+test("ignores citations to claims that do not exist", () => {
+  const d = draft();
+  d.blockers[0].claimIds = ["c99"];
+  assert.equal(build(d).blockers[0].evidence.label, "inferred");
+});
+
+test("leaves out a manifest that is not valid JSON", () => {
+  const d = draft();
+  d.readyToUse = [
+    { kind: "app_manifest", title: "Manifest", instructions: "Paste it", value: "{oops", claimIds: ["c1"] },
+  ];
+  assert.equal(build(d).readyToUse.status, "not_confirmed");
+});
+
+test("reports insufficient evidence without official registration facts", () => {
+  assert.deepEqual(missingEvidence(checked.kept, pages), []);
+  assert.equal(missingEvidence(checked.kept.slice(1), pages).length, 1);
+  const forumOnly = pages.map((p) => ({ ...p, kind: "community" as const }));
+  assert.equal(missingEvidence(checked.kept, forumOnly).length, 2);
+});
+
+test("treats forums on a provider's domain as community sources", () => {
+  assert.equal(isOfficialPage("https://docs.example.com/oauth", ["example.com"]), true);
+  assert.equal(isOfficialPage("https://community.example.com/t/1", ["example.com"]), false);
+  assert.equal(isOfficialPage("https://example.com/forum/1", ["example.com"]), false);
+});
+
+test("finds quotes through Markdown marks but not altered words", () => {
+  const text = "You **must** use [HTTPS](https://example.com) for `redirect_uri`.";
+  assert.equal(hasQuote(text, "You must use HTTPS for redirect_uri."), true);
+  assert.equal(hasQuote(text, "You should use HTTPS"), false);
+  assert.equal(hasQuote(text, " "), false);
+  assert.equal(hasQuote("1. Open the app.\n2. Click [Save](#s).", "Open the app. Click [Save]."), true);
+  assert.equal(hasQuote("1. Open the app.\n2. Click Save.", "Open the app. 2. Click Save."), true);
+  assert.equal(hasQuote("It counts if it is:\n- Waiting\n- Paused", "if it is: - Waiting - Paused"), true);
+  assert.equal(hasQuote("Do not use `admin.*` scopes.", "Do not use admin.* scopes."), true);
+});
+
+test("prices a call", () => {
+  const usage = {
+    inputTokens: 1_000_000,
+    cacheWriteTokens: 0,
+    cacheReadTokens: 0,
+    outputTokens: 100_000,
+    searches: 8,
+    pageReads: 12,
+  };
+  assert.equal(costOf(usage).toFixed(2), "3.08");
+});
+
+test("refuses a call that could pass the run or total limit", async () => {
+  const run = new Budget({ runLimit: 0.6, runSpent: 0, totalLimit: 2, totalSpent: 0 });
+  await run.reserve(0.5);
+  run.settle(0.5, 0.45);
+  await assert.rejects(run.reserve(0.2), BudgetError);
+  await assert.rejects(run.reserve(0.1, 0.1), BudgetError);
+  await run.reserve(0.1);
+
+  const total = new Budget({ runLimit: 0.6, runSpent: 0, totalLimit: 2, totalSpent: 1.95 });
+  await assert.rejects(total.reserve(0.1), BudgetError);
+});

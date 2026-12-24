@@ -7,10 +7,9 @@ import type { Evidence, Guide } from "../types/guide.ts";
  *   1. Provenance: labels match the sources they cite, and official sources
  *      are on a recognised provider domain.
  *   2. Quotes: every quote appears in the text of the page it cites.
- *   3. Support (Phase 2, not built): the quote actually supports the claim.
  *
- * Passing 1 and 2 shows a quote is real and where it came from. It does not
- * show that the claim is correct.
+ * Passing both shows a quote is real and where it came from. Whether it
+ * supports the claim is a separate model check in lib/research/stages.ts.
  */
 
 export type EvidenceIssue = { path: string; message: string };
@@ -27,8 +26,47 @@ export function isOnDomain(url: string, domains: string[]): boolean {
   return domains.some((d) => host === d || host.endsWith(`.${d}`));
 }
 
-function normalise(text: string): string {
+/** Forums on a provider's own domain hold users' posts, not the provider's word. */
+const COMMUNITY_URL = /^https?:\/\/(community|forums?|discuss)\.|\/(community|forums?|discuss(ions)?)(\/|$)/i;
+
+export function isOfficialPage(url: string, domains: string[]): boolean {
+  return isOnDomain(url, domains) && !COMMUNITY_URL.test(url);
+}
+
+/** True when the quote is on the page, ignoring spacing and Markdown marks. */
+export function hasQuote(page: string, quote: string): boolean {
+  return quoteContext(page, quote, 0) !== null;
+}
+
+/** The quote with the text around it, or null if it is not on the page. */
+export function quoteContext(
+  page: string,
+  quote: string,
+  characters: number,
+): string | null {
+  const text = normalise(page);
+  const wanted = normalise(quote);
+  const start = wanted.length > 0 ? text.indexOf(wanted) : -1;
+  if (start === -1) return null;
+  return text.slice(
+    Math.max(0, start - characters),
+    start + wanted.length + characters,
+  );
+}
+
+/** Drops Markdown links, emphasis and code marks, keeping the words. */
+export function plainText(text: string): string {
   return text
+    .replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1")
+    .replace(/\*\*|`|\\/g, "");
+}
+
+/** Removes marks that differ between a page and an honest copy of its words. */
+function normalise(text: string): string {
+  return plainText(text)
+    .replace(/(^|\s)[-*+]\s/g, " ")
+    .replace(/(^|\s)\d+\.\s/g, " ")
+    .replace(/[*[\]]/g, "")
     .replace(/[\u2018\u2019]/g, "'")
     .replace(/[\u201c\u201d]/g, '"')
     .replace(/\s+/g, " ")
@@ -68,11 +106,11 @@ export function checkEvidence(
   guide.sources.forEach((source, i) => {
     if (
       source.kind === "official" &&
-      !isOnDomain(source.url, recognisedDomains)
+      !isOfficialPage(source.url, recognisedDomains)
     ) {
       fail(
         `sources.${i}`,
-        "An official source must be on a recognised provider domain",
+        "An official source must be on a recognised provider domain, outside its forums",
       );
     }
   });
@@ -81,14 +119,15 @@ export function checkEvidence(
     const isOfficial = support.some(({ sourceId }) => {
       const source = sources.get(sourceId);
       return (
-        source?.kind === "official" && isOnDomain(source.url, recognisedDomains)
+        source?.kind === "official" &&
+        isOfficialPage(source.url, recognisedDomains)
       );
     });
 
     for (const { sourceId, quote } of support) {
       if (!sources.has(sourceId)) {
         fail(path, "Evidence cites a source that is not in the guide");
-      } else if (!normalise(pages[sourceId] ?? "").includes(normalise(quote))) {
+      } else if (!hasQuote(pages[sourceId] ?? "", quote)) {
         fail(path, "The quote does not appear in the source text");
       }
     }

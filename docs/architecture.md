@@ -3,8 +3,8 @@
 The original briefs are `product-brief.md` and `design-brief.md`. This file records the
 technical decisions and the changes agreed since, and wins where they conflict.
 
-Only the guide structure, two of three evidence checks and the interface
-foundation exist today. Everything else here is a plan.
+The guide structure, the evidence checks, the command-line research pipeline and
+the interface foundation exist today. Everything else here is a plan.
 
 ## Validation is two separate checks
 
@@ -17,7 +17,26 @@ Evidence has three parts:
 
 1. **Provenance** (built): cited sources exist, and official ones are on a recognised provider domain. Our code supplies the recognised domains. A guide cannot declare its own.
 2. **Quote** (built): the quote appears in the text of the page it cites.
-3. **Support** (Phase 2): the quote supports the claim. This is judged by a separate model call, so sample guides are also checked by hand.
+3. **Support** (built): the quote supports the claim. This is judged by a separate model call, so sample guides are also checked by hand.
+
+## Research pipeline
+
+Run from the command line with `npm run research`. Code is in `lib/research/`.
+
+1. **Search** official domains, then **read** the chosen pages, one model call per page. A second, smaller round looks for what is missing.
+2. **Check claims.** Code confirms each quote is on its page. A separate call then judges whether the quote supports the claim.
+3. **Stop** with `insufficient_evidence` if official sources do not explain registration or basic configuration.
+4. **Write.** The model cites claims by id. Code adds the quotes, addresses, dates and labels, so the model cannot invent them.
+5. **Check the guide** against its claims again. Statements that fail are marked unverified or replaced by "unknown".
+6. **Validate** structure and evidence.
+
+Decisions:
+
+- **Separate calls, not one long conversation.** A long conversation is billed again for everything it has read on every turn.
+- **Spending limits:** $0.60 a run. Each call reserves its worst-case cost first and is not sent if it could pass a limit.
+- **3 searches, not 8.** One search costs about $0.05 because its results are long. More would leave too little for reading.
+- **Everything is saved** in `research-runs/`, which is not committed because it holds copies of provider pages. `resume` redoes the later stages from saved pages.
+- **Official domains are typed in by us** when a run starts. Finding them safely for an unfamiliar app is still to be solved, before live research in Phase 4.
 
 ## What every guide includes
 

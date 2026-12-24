@@ -1,0 +1,47 @@
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+
+const ROOT = "research-runs";
+const LEDGER = join(ROOT, "ledger.json");
+
+type LedgerEntry = { at: string; run: string; call: string; usd: number };
+
+/** One folder per run. Not committed: it holds copies of provider pages. */
+export class RunStore {
+  readonly id: string;
+
+  constructor(id: string) {
+    this.id = id;
+    mkdirSync(join(ROOT, id, "raw"), { recursive: true });
+  }
+
+  save(name: string, data: unknown): void {
+    writeFileSync(
+      join(ROOT, this.id, `${name}.json`),
+      JSON.stringify(data, null, 2),
+    );
+  }
+
+  load<T>(name: string): T {
+    return JSON.parse(readFileSync(join(ROOT, this.id, `${name}.json`), "utf8"));
+  }
+
+  has(name: string): boolean {
+    return existsSync(join(ROOT, this.id, `${name}.json`));
+  }
+
+  recordCost(call: string, usd: number): void {
+    const entry = { at: new Date().toISOString(), run: this.id, call, usd };
+    writeFileSync(LEDGER, JSON.stringify([...readLedger(), entry], null, 2));
+  }
+}
+
+function readLedger(): LedgerEntry[] {
+  return existsSync(LEDGER) ? JSON.parse(readFileSync(LEDGER, "utf8")) : [];
+}
+
+export function spentOn(run?: string): number {
+  return readLedger()
+    .filter((entry) => run === undefined || entry.run === run)
+    .reduce((sum, entry) => sum + entry.usd, 0);
+}

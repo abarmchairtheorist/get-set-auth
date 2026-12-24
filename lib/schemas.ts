@@ -57,11 +57,12 @@ export const ApprovalWaitSchema = z.discriminatedUnion("status", [
   z
     .object({
       status: z.literal("estimate"),
-      minDays: z.number().nonnegative(),
+      /** Null when the provider publishes only a maximum ("up to 10 weeks"). */
+      minDays: z.number().nonnegative().nullable(),
       maxDays: z.number().positive(),
       evidence: EvidenceSchema,
     })
-    .refine((w) => w.minDays <= w.maxDays, {
+    .refine((w) => w.minDays === null || w.minDays <= w.maxDays, {
       error: "minDays cannot be greater than maxDays",
     }),
 ]);

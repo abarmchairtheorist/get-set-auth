@@ -4,12 +4,13 @@ OAuth setup, requirements and approval guidance for developers.
 
 ## Status
 
-Phase 1 (foundation) only. Nothing is connected yet: there is no search,
-research, database or provider content.
+Phases 1 and 2. Research runs from the command line. It is not connected to the
+website yet, and there is no database.
 
 - `/` shows the home page with search disabled and three sample guides that are not researched yet.
 - `lib/schemas.ts` checks a guide's structure.
-- `lib/evidence.ts` checks that sources are recognised and quotes are real. It does not yet check that a quote supports its claim.
+- `lib/evidence.ts` checks that sources are official and quotes are real.
+- `lib/research/` researches a provider and writes a guide.
 - [docs/architecture.md](docs/architecture.md) records the approved design and what is not built yet.
 
 ## Run it
@@ -20,6 +21,18 @@ Requires Node.js 24.
 npm install
 npm run dev
 ```
+
+## Research a provider
+
+Put `ANTHROPIC_API_KEY=...` in `.env.local`. A run costs about $0.55 and stops before $0.60.
+
+```
+npm run research -- new "Slack" https://slack.com slack.com,slack.dev
+npm run research -- resume <run> check
+```
+
+The last part of `new` lists the provider's official domains. Results are saved in
+`research-runs/`. All runs together stop at the `TOTAL_LIMIT` set in `scripts/research.ts`.
 
 ## Checks
 
