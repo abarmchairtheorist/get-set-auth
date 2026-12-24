@@ -17,7 +17,7 @@ Evidence has three parts:
 
 1. **Provenance** (built): cited sources exist, and official ones are on a recognised provider domain. Our code supplies the recognised domains. A guide cannot declare its own.
 2. **Quote** (built): the quote appears in the text of the page it cites.
-3. **Support** (built): the quote supports the claim. This is judged by a separate model call, so sample guides are also checked by hand.
+3. **Support** (built): the quote supports the claim. This is judged by a separate model call, so sample guides also get an AI-assisted review. "Checked by Abhinav" is used only for claims Abhinav has personally opened and confirmed. There are none yet.
 
 ## Research pipeline
 
@@ -189,7 +189,7 @@ Still unknown until a paid run: how well the second look, the Inferred rule and 
    6. Limits (built, tested with stand-ins), then live research switched on
       - The per-visitor and total limits cover name suggestions as well as research runs.
    7. Read the rest of a cut-off page when an essential item is missing, within the run's spending cap (built, tested with stand-ins)
-   8. Paid test: Zoho (done, $0.59, on the local site). Partial, corrected in human review and added to `guides/`
+   8. Paid test: Zoho (done, $0.59, on the local site). Partial, corrected in AI-assisted review and added to `guides/`
    9. Real Slack setup attempt
    10. Paid test: Swiggy
    11. PDF support, then the DigiLocker paid test, only if time and credit allow

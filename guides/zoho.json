@@ -1694,67 +1694,67 @@
         "before": "Each data center has its own client secret.",
         "after": "By default, each data center has its own client secret. You can choose to use the same secret for all of them.",
         "reason": "Zoho's data center page also offers a shared secret. Our research had not read that page.",
-        "foundBy": "human_review"
+        "foundBy": "ai_assisted_review"
       },
       {
         "before": "Steps, approval routes, waits and blockers did not say which Zoho product they apply to.",
         "after": "Each one now names the product whose pages it comes from, or says it is not specific to one.",
         "reason": "Zoho has many products, and the run mixed their rules together.",
-        "foundBy": "human_review"
+        "foundBy": "ai_assisted_review"
       },
       {
         "before": "Private extension shared by installation URL",
         "after": "Private Zoho CRM extension shared by installation URL",
         "reason": "Zoho supports these links only in Zoho CRM.",
-        "foundBy": "human_review"
+        "foundBy": "ai_assisted_review"
       },
       {
         "before": "Extension listed publicly in the Zoho Marketplace",
         "after": "Zoho CRM extension listed publicly in the Zoho Marketplace",
         "reason": "The review time comes from Zoho's page about listing Zoho CRM extensions.",
-        "foundBy": "human_review"
+        "foundBy": "ai_assisted_review"
       },
       {
         "before": "Marketplace review usually takes 24-48 hours.",
         "after": "Zoho CRM extensions: usually 24-48 hours.",
         "reason": "The first wording sounded as if it covered extensions for every Zoho product.",
-        "foundBy": "human_review"
+        "foundBy": "ai_assisted_review"
       },
       {
         "before": "Reviewed within a week from the date of submission.",
         "after": "Zoho Commerce extensions: reviewed within a week from the date of submission.",
         "reason": "This time applies only to Zoho Commerce, whose own team does the review.",
-        "foundBy": "human_review"
+        "foundBy": "ai_assisted_review"
       },
       {
         "before": "POST the authorization code to the token endpoint within 2 minutes. Access tokens last 1 hour and are renewed with the refresh token. Only 20 refresh tokens are allowed per user, so store and reuse them. Use the same data center domain for grant, access and refresh tokens unless Multi-DC is enabled.",
         "after": "POST the authorization code to the token endpoint within 2 minutes. Access tokens last 1 hour and are renewed with the refresh token. Zoho People's guide allows only 20 refresh tokens per user, so store and reuse them. Use the same data center domain for grant, access and refresh tokens unless Multi-DC is enabled.",
         "reason": "The limit of 20 is on Zoho People's page. We did not confirm it for other products.",
-        "foundBy": "human_review"
+        "foundBy": "ai_assisted_review"
       },
       {
         "before": "This applies to Zoho extensions. They are private by default and reachable through an installation URL. To list one, select the Marketplace checkbox when publishing. Then complete the emailed submission form with support details, logo, screenshots and documentation. If it is rejected, make the requested changes and resubmit.",
         "after": "This applies only if you ship a Zoho extension. For Zoho CRM, an extension is private at first and reached through an installation URL. To list it, select the Marketplace checkbox when publishing, then complete the emailed form with support details, logo, screenshots and documentation. For Zoho Commerce, its own team reviews the extension first, and you can publish it in the Marketplace once approved. If either is rejected, make the requested changes and submit it again.",
         "reason": "Zoho CRM and Zoho Commerce have different review processes. The first wording merged them.",
-        "foundBy": "human_review"
+        "foundBy": "ai_assisted_review"
       },
       {
         "before": "A public extension is checked for guideline compliance, including that it uses only necessary scopes. Marketplace review also covers installation, documentation and pricing.",
         "after": "Zoho Commerce checks that an extension follows its guidelines and uses only the scopes it needs. Zoho Marketplace checks installation, documentation and pricing.",
         "reason": "The first wording merged two reviews run by different Zoho teams.",
-        "foundBy": "human_review"
+        "foundBy": "ai_assisted_review"
       },
       {
         "before": "You register a client in the Zoho API Console, then use the OAuth authorization code flow, or a Self Client for backend access to your own account. Zoho uses separate data centers, so users outside your app's data center need Multi-DC support. The review steps found here apply to Zoho extensions and Marketplace listings. The claims do not say whether a standalone OAuth app needs approval.",
         "after": "You register a client in the Zoho API Console, then use the OAuth authorization code flow, or a Self Client for backend access to your own account. Zoho uses separate data centers, so users outside your app's data center need Multi-DC support. The review times we found are for Zoho CRM and Zoho Commerce extensions only. The pages we read do not say whether a standalone OAuth app needs approval.",
         "reason": "It now names the products the review times apply to, and avoids our internal wording.",
-        "foundBy": "human_review"
+        "foundBy": "ai_assisted_review"
       },
       {
         "before": "Some waiting notes and reasons began \"The claims do not say\" or \"The evidence does not\".",
         "after": "They now say \"The pages we read\" or \"The quotes we used\".",
         "reason": "The first wording was our internal language.",
-        "foundBy": "human_review"
+        "foundBy": "ai_assisted_review"
       }
     ],
     "unverified": [

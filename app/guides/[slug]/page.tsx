@@ -304,7 +304,7 @@ async function GuideContent({ params }: Pick<PageProps<"/guides/[slug]">, "param
                   </p>
                   <p>Now: {c.after}</p>
                   <p className="text-sm text-muted">
-                    {c.foundBy === "human_review" && "Found in human review. "}
+                    {c.foundBy === "ai_assisted_review" && "Found in AI-assisted review. "}
                     {c.reason}
                   </p>
                 </li>

@@ -215,8 +215,8 @@ export const CheckRecordSchema = z.object({
       before: text,
       after: text,
       reason: text,
-      /** Set when a person found it, not one of our automatic checks. */
-      foundBy: z.literal("human_review").optional(),
+      /** Set when Claude found it while reviewing the guide, not one of our automatic checks. */
+      foundBy: z.literal("ai_assisted_review").optional(),
     }),
   ),
   unverified: z.array(
