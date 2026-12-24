@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { checkEvidence } from "./evidence.ts";
-import { formatEffort } from "./format.ts";
+import { formatEffort, testContext, testCoverage } from "./format.ts";
 import { findGuide, guides, searchGuides } from "./guides.ts";
 
 const domains: Record<string, string[]> = {
@@ -63,4 +63,22 @@ test("formats hands-on time", () => {
   assert.equal(f(10, 60), "10 min to 1 hour");
   assert.equal(f(60, 240), "1 to 4 hours");
   assert.equal(f(0, 30), "0 to 30 min");
+});
+
+test("Slack's page says exactly what we tested", () => {
+  const slack = findGuide("slack")!;
+  assert.equal(testContext(slack), "24 December 2026, one free workspace");
+  assert.equal(testCoverage(slack), "Steps 1 to 4 tested. Step 5: checklist read only. Steps 6 and 7 not tried.");
+  assert.equal(testCoverage(findGuide("shopify")!), "We have not tested this setup.");
+  const own = slack.verification.find((v) => v.audience === "own_use")!;
+  assert.equal(own.required, "unknown");
+  assert.match(own.tested!, /not Slack's rule/);
+});
+
+test("a correction from the setup test matches what the guide now says", () => {
+  const slack = findGuide("slack")!;
+  const fixes = slack.checkRecord.corrected.filter((c) => c.foundBy === "setup_test");
+  assert.equal(fixes.length, 10);
+  const texts = [...slack.prerequisites.map((p) => p.text), ...slack.steps.map((s) => s.description)];
+  for (const { before } of fixes) assert.ok(!texts.includes(before), before);
 });

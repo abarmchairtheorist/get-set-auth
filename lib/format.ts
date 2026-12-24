@@ -75,6 +75,36 @@ export const formatDate = (iso: string) =>
     new Date(iso),
   );
 
+/** When and where we tried the setup, such as "24 December 2026, one free workspace". */
+export const testContext = ({ setupTest }: Guide) =>
+  setupTest ? `${formatDate(setupTest.testedAt)}, ${setupTest.conditions}` : null;
+
+/** "Steps 1 to 4", "Steps 6 and 7" or "Steps 1, 3 and 4". */
+function stepNumbers(numbers: number[]): string {
+  const last = numbers[numbers.length - 1];
+  if (numbers.length === 1) return `Step ${last}`;
+  const inARow = last - numbers[0] === numbers.length - 1;
+  return `Steps ${inARow && numbers.length > 2 ? `${numbers[0]} to ${last}` : listed.format(numbers.map(String))}`;
+}
+
+/** Which steps we tried, only looked at, or did not try. */
+export function testCoverage({ steps }: Guide): string {
+  const numbers = (status: GuideStep["testingStatus"]["status"]) =>
+    steps.flatMap((s, i) => (s.testingStatus.status === status ? [i + 1] : []));
+  const tested = numbers("attempted");
+  const untried = numbers("documentation_only");
+  if (untried.length === steps.length) return "We have not tested this setup.";
+  return [
+    tested.length > 0 && `${stepNumbers(tested)} tested.`,
+    ...steps.map(
+      ({ testingStatus: t }, i) => t.status === "read_only" && `Step ${i + 1}: ${t.read} read only.`,
+    ),
+    untried.length > 0 && `${stepNumbers(untried)} not tried.`,
+  ]
+    .filter(Boolean)
+    .join(" ");
+}
+
 /** Names who decides, so an answer is never a bare "Not required". */
 export const approvalAnswer = (guide: Guide, route: Guide["verification"][number]) =>
   route.answer ??

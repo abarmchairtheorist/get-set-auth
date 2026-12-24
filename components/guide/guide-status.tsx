@@ -1,4 +1,4 @@
-import { formatDate } from "@/lib/format";
+import { formatDate, testContext, testCoverage } from "@/lib/format";
 import { guideStatus, routesWithoutApprovalTime, statusSummary } from "@/lib/status";
 import type { CommunityWait, Guide, Source } from "@/types/guide";
 import { Quotes } from "./evidence-details";
@@ -16,16 +16,14 @@ export function StatusLabel({ guide }: { guide: Guide }) {
 
 export function GuideStatusLine({ guide }: { guide: Guide }) {
   const { label } = guideStatus(guide);
-  const tried = guide.steps.filter((s) => s.testingStatus.status === "attempted");
+  const context = testContext(guide);
   return (
     <div className="mt-3">
       <p>
         <StatusLabel guide={guide} />{" "}
         <span className="text-sm text-muted">
-          Based on sources.{" "}
-          {tried.length === 0
-            ? "We have not tested this setup."
-            : `We tried ${tried.length} of ${guide.steps.length} steps.`}
+          Based on sources. {context && `Tested by us, ${context}. `}
+          {testCoverage(guide)}
         </span>
       </p>
       <p className="text-sm text-muted">

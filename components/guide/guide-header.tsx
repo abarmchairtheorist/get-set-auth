@@ -8,6 +8,7 @@ import { CopyLink } from "./copy-link";
 import { Row } from "./guide-section";
 import { ApprovalTimeWarning, GuideStatusLine } from "./guide-status";
 import { RouteWarning } from "./route-warning";
+import { TestedNote } from "./step-test";
 import { WaitTime } from "./wait-time";
 
 const link = "text-accent underline underline-offset-4";
@@ -58,6 +59,15 @@ export function GuideHeader({ guide }: { guide: Guide }) {
         <Row term="Time to a working test app">
           {testApp ? formatEffort(testApp) : "Unknown"}
           {testApp && <p className="text-sm text-muted">Our estimate</p>}
+          {guide.setupTest && (
+            <div className="mt-2 text-sm">
+              <p>{guide.setupTest.time}</p>
+              {guide.setupTest.note && <p className="text-muted">{guide.setupTest.note}</p>}
+              <a href="#steps" className={link}>
+                See who did each step
+              </a>
+            </div>
+          )}
         </Row>
         <Row term="Approval and wait">
           <ul className="space-y-4">
@@ -69,6 +79,7 @@ export function GuideHeader({ guide }: { guide: Guide }) {
                   <span className="font-medium">{approvalAnswer(guide, v)}</span>
                   <EvidenceLabel label={v.evidence.label} />
                 </div>
+                <TestedNote guide={guide} text={v.tested} />
                 {v.required === "yes" && (
                   <div className="text-sm">
                     <span className="text-muted">Wait: </span>

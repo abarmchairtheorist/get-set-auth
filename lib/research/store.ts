@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 /** The most all paid research on this computer may cost, local website runs included. */
-export const PROJECT_LIMIT = 3;
+export const PROJECT_LIMIT = 3.6;
 /** Marks ledger entries copied from runs made on the local website. */
 export const LOCAL_SITE = "local-site";
 

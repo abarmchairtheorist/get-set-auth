@@ -4,12 +4,12 @@ OAuth setup, requirements and approval guidance for developers.
 
 ## Status
 
-The website shows two saved guides, Slack and Shopify, and asks people to confirm an
+The website shows three saved guides, Slack, Shopify and Zoho, and asks people to confirm an
 app's site before research. Research on the website is built and tested with stand-in
 replies, but is switched off on the public site.
 
-- `/` has the search, `/search` finds a guide or confirms a site, and `/guides/slack` and `/guides/shopify` show guides.
-- `guides/` holds the saved guides. They come from documentation. No setup step has been tried yet.
+- `/` has the search, `/search` finds a guide or confirms a site, and `/guides/slack`, `/guides/shopify` and `/guides/zoho` show guides.
+- `guides/` holds the saved guides. They come from documentation. We tried steps 1 to 4 of Slack's on 24 December 2026, and its page shows the results.
 - `db/schema.sql` and `lib/runs.ts` hold what the website saves.
 - `lib/schemas.ts` checks a guide's structure.
 - `lib/evidence.ts` checks that sources are official and quotes are real.

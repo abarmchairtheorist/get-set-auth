@@ -11,6 +11,7 @@ import { CommunityEstimate } from "@/components/guide/guide-status";
 import { GuideStepItem } from "@/components/guide/guide-step";
 import { OwnApp } from "@/components/guide/own-app";
 import { RouteWarning } from "@/components/guide/route-warning";
+import { TestedNote } from "@/components/guide/step-test";
 import { WaitTime } from "@/components/guide/wait-time";
 import { GuideLayout } from "@/components/layout/guide-layout";
 import { CopyValue } from "@/components/ui/copy-value";
@@ -32,6 +33,11 @@ const sections = [
   { id: "unknowns", title: "Unknown or unverified" },
   { id: "sources", title: "Sources" },
 ];
+
+const foundBy = {
+  ai_assisted_review: "Found in AI-assisted review.",
+  setup_test: "Corrected after setup test.",
+};
 
 const list = "divide-y divide-border border-y border-border";
 
@@ -195,6 +201,7 @@ async function GuideContent({ params }: Pick<PageProps<"/guides/[slug]">, "param
               <AppliesTo guide={guide} products={v.products} />
               <p className="mt-1 font-medium">{approvalAnswer(guide, v)}</p>
               <EvidenceDetails evidence={v.evidence} sources={sources} />
+              <TestedNote guide={guide} text={v.tested} />
               {v.warning && <RouteWarning warning={v.warning} sources={sources} />}
               {v.claims && (
                 <div className="mt-3">
@@ -291,8 +298,12 @@ async function GuideContent({ params }: Pick<PageProps<"/guides/[slug]">, "param
           </ul>
         )}
         {checkRecord.corrected.length > 0 && (
-          // Open on a reviewed guide, so its corrections are in plain sight.
-          <details id="corrections" className="mt-6 scroll-mt-6" open={Boolean(guide.reviewedAt)}>
+          // Open on a reviewed or tested guide, so its corrections are in plain sight.
+          <details
+            id="corrections"
+            className="mt-6 scroll-mt-6"
+            open={Boolean(guide.reviewedAt ?? guide.setupTest)}
+          >
             <summary className="w-fit cursor-pointer py-1 font-semibold">
               Corrections and conflicts ({checkRecord.corrected.length})
             </summary>
@@ -304,7 +315,7 @@ async function GuideContent({ params }: Pick<PageProps<"/guides/[slug]">, "param
                   </p>
                   <p>Now: {c.after}</p>
                   <p className="text-sm text-muted">
-                    {c.foundBy === "ai_assisted_review" && "Found in AI-assisted review. "}
+                    {c.foundBy && `${foundBy[c.foundBy]} `}
                     {c.reason}
                   </p>
                 </li>

@@ -62,14 +62,14 @@ Decisions:
 
 - **Something ready to use**, where official documentation confirms the provider supports it, such as a pre-filled app form link or an app manifest. Otherwise the guide says support was not confirmed.
 - **Who acts**, recorded only in each step's `responsibility`.
-- **What was tested**, recorded only in each step's `testingStatus`.
+- **What was tested**, recorded in each step's `testingStatus`, with who did it and why a person was needed. `setupTest` holds the date and conditions. A result from our test is labelled "Tested by us" and never replaces the provider's answer.
 - **A checked, corrected and unverified record** (`checkRecord`). It will appear in the app and the README. Only its data structure exists.
 
 ## Pages and saved guides
 
 - `/` has the search box, saved guides and apps to try. `/search?q=` finds a guide or asks which site is meant. `/guides/<slug>` shows a guide. `/runs/<id>` shows a run.
 - **An app is listed under "Try it live" only as "Not researched yet".** No other planned app is named until it has a guide.
-- **Guides are JSON files in `guides/`**, copied from `research-runs/`. `lib/guides.ts` checks their structure, so a malformed file fails the build. Guides made on the website are saved in the database and found by search, but join the home page only after a person checks them. A guide there can still be Partial, and its card says so. A live run's guide that was corrected by hand has `reviewedAt`, which adds a note at the top and opens its list of corrections.
+- **Guides are JSON files in `guides/`**, copied from `research-runs/`. `lib/guides.ts` checks their structure, so a malformed file fails the build. Guides made on the website are saved in the database and found by search, but join the home page only after a person checks them. A guide there can still be Partial, and its card says so. A live run's guide that was corrected in AI-assisted review has `reviewedAt`, which adds a note at the top and opens its list of corrections.
 - **Waiting times are shown in the provider's own stages and units.** The total in days is our arithmetic and is never shown. `stages` is filled in by hand for Slack. A guide without it shows the published times from the wait's note.
 - **Approval is answered by route**, and each answer names who decides ("Slack review not required"). A route can carry a warning and its own sourced facts. These fields are filled in by hand for Slack.
 - **"Do you need your own OAuth app?"** is answered for connecting directly and through Composio (`ownApp`). Composio's docs count as official only for what Composio offers, never for a provider's rules. Filled in by hand. A guide without it says Unknown.
@@ -107,7 +107,7 @@ All in `lib/limits.ts`, and all checked on the server.
 - **A name lookup costs at most $0.024** and counts towards the total.
 - **A visitor is a keyed code made from their network address.** The address is never saved, and the code is removed after two days. People on one network share a count.
 - **At a limit** saved guides keep working and the page says which limit was reached.
-- **Paid research on this computer has its own limit,** $3.00 in all (`PROJECT_LIMIT`). It covers the command line and `npm run local -- live`, and is separate from the public site's budget.
+- **Paid research on this computer has its own limit,** $3.60 in all (`PROJECT_LIMIT`). It covers the command line and `npm run local -- live`, and is separate from the public site's budget.
 
 ## Database
 
@@ -152,10 +152,12 @@ At least one real provider registration is required, from either Composio's
 managed or bring-your-own list. Slack is first. Registering our own Slack app is
 a different path from using Composio's managed Slack app, and the guide must say so.
 
-Questions to answer during the attempt:
+Done on 24 December 2026 in one new, free workspace. Steps 1 to 4 worked in about 18 minutes. The results are in `guides/slack.json`.
 
-- **Does using a Slack app only in our own workspace need any approval?** The pages we read do not say, so the guide says Unknown. Record whether Slack reviews anything, and whether a workspace admin must approve the install.
-- **What is in the public distribution checklist?** Slack's docs mention it but don't list it. Record each item and add it to the guide as "Tested by us".
+What we asked, and what we found:
+
+- **Does using a Slack app only in our own workspace need any approval?** Slack did not ask for a review. Its pages still do not say, so the guide's answer stays Unknown with our result beside it. We own the workspace, so admin approval was not tested.
+- **What is in the public distribution checklist?** Four items, listed in the guide's step 5. We read them and activated nothing.
 
 ## Research jobs
 
@@ -167,7 +169,7 @@ Questions to answer during the attempt:
 - **A run that found no guide to write is kept for 30 days.** Asking again shows it instead of paying again.
 - **A late result can't replace a run that has ended.**
 - **Cut-off pages.** We read 8,000 tokens of a page. If an essential answer is missing and an official page was cut off, up to 2 of those pages are read again to 40,000 tokens, leaving $0.25 to write and check the guide.
-- **If a site refuses us,** we start from the provider's official developer pages in `START_PAGES`. If those refuse too, we stop.
+- **Every app starts the same way,** from the site the visitor confirmed. There are no addresses for particular apps. If a site refuses us, we never work around it.
 
 **Tested with stand-ins only.** `scripts/stand-in-api.ts` pretends to be Claude's API on this computer. The tests and `npm run local -- stand-ins` use it with the real SDK, database and pages. It shows our code works, not how well the model researches.
 
@@ -185,12 +187,12 @@ Still unknown until a paid run: how well the second look, the Inferred rule and 
    4. Deploy with saved guides only and live research switched off (done)
    5. Background runs and real progress (built, tested with stand-ins)
       - Real name suggestions use credit. They go through the same cost record as research, so they count towards the spending limits.
-      - If a confirmed site refuses our request, start from the provider's official developer pages. For Swiggy that is `mcp.swiggy.com`, and only after the user confirms the site. Never bypass a block.
+      - A starting address for Swiggy was removed before its paid test, so the test shows what the normal flow finds. Never bypass a block.
    6. Limits (built, tested with stand-ins), then live research switched on
       - The per-visitor and total limits cover name suggestions as well as research runs.
    7. Read the rest of a cut-off page when an essential item is missing, within the run's spending cap (built, tested with stand-ins)
    8. Paid test: Zoho (done, $0.59, on the local site). Partial, corrected in AI-assisted review and added to `guides/`
-   9. Real Slack setup attempt
+   9. Real Slack setup attempt (done)
    10. Paid test: Swiggy
    11. PDF support, then the DigiLocker paid test, only if time and credit allow
 5. README, mobile checks and submission

@@ -255,14 +255,6 @@ export async function trustSites(
 }
 
 /**
- * Official developer pages to start from when a provider's main site refuses us.
- * Used only after somebody confirms the site. If these refuse us too, we stop.
- */
-const START_PAGES: Record<string, string[]> = {
-  "swiggy.com": ["https://mcp.swiggy.com/"],
-};
-
-/**
  * Essential official pages first, then one extra search for what is missing.
  * `earlier` holds pages a failed run already read, so they are not paid for again.
  */
@@ -342,10 +334,8 @@ export async function research(
   }
 
   console.log("Searching official documentation");
-  const start = given.domains.flatMap((domain) => START_PAGES[domain] ?? []);
-  await readAll([
-    ...start.map((url) => ({ url, title: url, why: "Official developer pages" })),
-    ...(await search(claude, provider, {
+  await readAll(
+    await search(claude, provider, {
       call: "search-1",
       task: `Choose one official page for each need, in this order:
 1. How an outside developer gets OAuth access, step by step: creating an app in the developer portal, applying for access, or automatic client registration.
@@ -361,8 +351,8 @@ Do not choose general API reference or rate limit pages.`,
       officialOnly: true,
       known: [provider.website],
       alreadyRead: earlier.map((r) => r.page),
-    })),
-  ]);
+    }),
+  );
   await extendTrust("trust-1");
 
   const found = (topic: Topic) =>

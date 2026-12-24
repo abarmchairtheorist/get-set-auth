@@ -5,7 +5,7 @@
   "website": "https://slack.com",
   "developerPortal": "https://api.slack.com/apps",
   "oauthDocs": "https://docs.slack.dev/authentication/installing-with-oauth/",
-  "summary": "You can create a Slack app and install it in your own workspace, but we found no official answer on whether using it only there needs Slack review. Installing it in other workspaces requires an OAuth 2.0 flow with HTTPS and public distribution turned on. Commercial apps should be listed in the Slack Marketplace, which requires review and at least 10 active workspaces before you can submit.",
+  "summary": "You can create a Slack app and install it in your own workspace, but we found no official answer on whether using it only there needs Slack review. Slack did not ask for one in our test. Installing it in other workspaces requires an OAuth 2.0 flow with HTTPS and public distribution turned on. Commercial apps should be listed in the Slack Marketplace, which requires review and at least 10 active workspaces before you can submit.",
   "mainBlockerId": "10-active-workspaces-needed-before-submission",
   "responsibilitySummary": {
     "agent": "Drafts the manifest, builds and checks the OAuth flow, and prepares scope explanations, test instructions and a demo script.",
@@ -16,6 +16,12 @@
     "reason": "Own-workspace use and unlisted distribution are fairly simple. A Marketplace listing needs 10 active workspaces, a video demo, test accounts and a review whose functional stage alone can take up to 10 weeks."
   },
   "researchedAt": "2026-12-23T20:28:22.611Z",
+  "setupTest": {
+    "testedAt": "2026-12-24T14:19:58.000Z",
+    "conditions": "one free workspace",
+    "time": "Our small test app took about 18 minutes with an agent, about 14 of them waiting on steps that needed a person.",
+    "note": "Some of that waiting was the agent's mistake. Twice, the person could not find the right page because the agent had left another tab in front. We did not measure how much time this added."
+  },
   "ownApp": {
     "answer": "Not if you use Composio's shared Slack app. Yes if you connect to Slack directly.",
     "direct": {
@@ -153,9 +159,9 @@
       }
     },
     {
-      "text": "An HTTPS address for the OAuth redirect URL. If other workspaces can install the app, its other request URLs need HTTPS too.",
+      "text": "HTTPS addresses for the OAuth redirect URL and other request URLs before other workspaces can install the app. A test app in your own workspace can use http://localhost for the redirect URL.",
       "evidence": {
-        "label": "official",
+        "label": "inferred",
         "support": [
           {
             "sourceId": "p3",
@@ -164,9 +170,13 @@
           {
             "sourceId": "p2",
             "quote": "The redirect_uri must use HTTPS. Alternatively, you can configure a Redirect URL in the App Management page under OAuth & Permissions. A Redirect URL must also use HTTPS."
+          },
+          {
+            "sourceId": "pkce",
+            "quote": "Redirects to localhost (e.g. http://localhost:8080/auth) are treated as desktop redirects if the app has opted into PKCE. If the app has never enabled PKCE, they will be treated like a server redirect."
           }
         ],
-        "note": null
+        "note": "Slack's pages differ. Its OAuth page says the redirect URL must use HTTPS, while its PKCE page describes http://localhost redirects. In our test, http://localhost worked with PKCE never turned on."
       }
     },
     {
@@ -209,7 +219,7 @@
     "items": [
       {
         "title": "Manifest fragment for bot scopes",
-        "instructions": "This is only the scopes section, not a complete manifest. Replace the placeholders and merge it into your full manifest. An optional scope must appear in both bot and bot_optional. Remove bot_optional if you have no optional scopes.",
+        "instructions": "This is only the scopes section, not a complete manifest. Replace the placeholders and merge it into your full manifest. An optional scope must appear in both bot and bot_optional. Remove bot_optional if you have no optional scopes. In our test, Slack rejected chat:write.public as optional while chat:write was required.",
         "evidence": {
           "label": "official",
           "support": [
@@ -234,7 +244,7 @@
     {
       "id": "create-the-app",
       "title": "Create the app",
-      "description": "On the apps page, click Create New App. To configure by hand, select Pick features and click Continue. To use a manifest, paste it, pick a development workspace and click Next.",
+      "description": "On the apps page, click Create New App. To configure by hand, select Pick features and click Continue. To use a manifest, paste it, pick a development workspace and click Next. In our test with a pre-filled manifest link, the last button was Create and Install, so the app was installed straight away. Slack also creates an app-level token with the app. Revoke it if you don't need it, under Basic Information > App-Level Tokens.",
       "stage": "test_app",
       "access": "self_serve",
       "effort": {
@@ -351,10 +361,47 @@
             ],
             "note": null
           }
+        },
+        {
+          "text": "An app-level token is created with the app and is listed under Basic Information. It does not expire by default.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "tokens",
+                "quote": "App-level tokens are obtained upon app creation. Find your app-level token in the Basic Information tab of the app settings."
+              },
+              {
+                "sourceId": "tokens",
+                "quote": "App-level tokens do not expire by default."
+              }
+            ],
+            "note": null
+          }
         }
       ],
       "testingStatus": {
-        "status": "documentation_only"
+        "status": "attempted",
+        "result": "Worked with a pre-filled manifest link. Slack created and installed the app without asking for a review.",
+        "findings": [
+          "The last button was Create and Install. No create-only button was shown.",
+          "Slack also created an app-level token with the connections:write scope, which we had not asked for."
+        ],
+        "agent": "Prepared the manifest, opened the pre-filled link and checked the settings.",
+        "person": [
+          {
+            "did": "Signed in and created the workspace.",
+            "minutes": 5.8,
+            "why": "Slack sends a sign-in code by email, so it required a person. Safety rules also stop the agent from signing in, creating accounts or accepting terms.",
+            "mistake": "Part of this wait was the agent's mistake: the right tab was not in front, and its first instructions were unclear."
+          },
+          {
+            "did": "Clicked Create and Install, then Allow.",
+            "minutes": 3.2,
+            "why": "A safety rule: a person gives the final permission. Slack also opened the permission page in a popup, which the agent's browser tool could not use.",
+            "mistake": "Part of this wait was the agent's mistake: it left another tab in front, so the button could not be found."
+          }
+        ]
       }
     },
     {
@@ -440,13 +487,19 @@
         }
       ],
       "testingStatus": {
-        "status": "documentation_only"
+        "status": "attempted",
+        "result": "Worked with chat:write and chat:write.public both required. We set them in the manifest, not on the settings page.",
+        "findings": [
+          "Slack rejected chat:write.public as optional while chat:write was required. The error was \"Missing bot optional extension scopes `chat:write`\". We did not try making both optional."
+        ],
+        "agent": "Chose the two scopes and fixed the manifest error.",
+        "person": []
       }
     },
     {
       "id": "set-the-redirect-url-and-build-oauth",
       "title": "Set the redirect URL and build OAuth",
-      "description": "Add an HTTPS Redirect URL under OAuth & Permissions. The redirect_uri you send must match it or be a subdirectory of it, and it cannot contain #. Send users to the authorize URL. The temporary code you receive expires after ten minutes. Find the client ID and client secret on the app settings page, under Basic Information > App Credentials.",
+      "description": "Add a Redirect URL under OAuth & Permissions. Use HTTPS before other workspaces install the app. For testing in your own workspace, http://localhost worked for us with PKCE never turned on. The redirect_uri you send must match the Redirect URL or be a subdirectory of it, and it cannot contain #. Send users to the authorize URL. The temporary code you receive expires after ten minutes. Find the client ID and client secret on the app settings page, under Basic Information > App Credentials.",
       "stage": "test_app",
       "effort": {
         "minMinutes": 60,
@@ -473,6 +526,10 @@
         {
           "label": "Redirect URL (example, replace the domain and path)",
           "value": "https://YOUR_DOMAIN/YOUR_CALLBACK_PATH"
+        },
+        {
+          "label": "Redirect URL we used for testing",
+          "value": "http://localhost:3456/callback"
         }
       ],
       "claims": [
@@ -490,7 +547,7 @@
           }
         },
         {
-          "text": "The redirect_uri must use HTTPS, and a Redirect URL configured in App Management under OAuth & Permissions must also use HTTPS.",
+          "text": "Slack's OAuth page says the redirect_uri, and a Redirect URL configured under OAuth & Permissions, must use HTTPS.",
           "evidence": {
             "label": "official",
             "support": [
@@ -600,16 +657,46 @@
             ],
             "note": null
           }
+        },
+        {
+          "text": "Slack treats an http://localhost redirect like a server redirect if the app has never enabled PKCE.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "pkce",
+                "quote": "Redirects to localhost (e.g. http://localhost:8080/auth) are treated as desktop redirects if the app has opted into PKCE. If the app has never enabled PKCE, they will be treated like a server redirect."
+              }
+            ],
+            "note": null
+          }
         }
       ],
       "testingStatus": {
-        "status": "documentation_only"
+        "status": "attempted",
+        "result": "Worked. OAuth completed with http://localhost, and Slack returned a bot token with the two scopes we asked for. We cancelled the token after the test.",
+        "findings": [
+          "The client secret was where this step says, hidden behind a Show button."
+        ],
+        "agent": "Wrote and ran the OAuth test, and checked the connection.",
+        "person": [
+          {
+            "did": "Copied the client secret into a private file on their computer.",
+            "minutes": 1.5,
+            "why": "A safety rule: the agent may not read or type secrets. Slack did not require a person."
+          },
+          {
+            "did": "Checked the permissions and clicked Allow.",
+            "minutes": 3.6,
+            "why": "A safety rule: a person gives the final permission."
+          }
+        ]
       }
     },
     {
       "id": "install-and-test-in-your-workspace",
       "title": "Install and test in your workspace",
-      "description": "Install the app. The access token then appears under OAuth Tokens on the OAuth & Permissions page. Reinstall after any scope change.",
+      "description": "Install the app, unless Create and Install already did it in step 1. The access token then appears under OAuth Tokens on the OAuth & Permissions page. Reinstall after any scope change.",
       "stage": "test_app",
       "effort": {
         "minMinutes": 10,
@@ -663,13 +750,16 @@
         }
       ],
       "testingStatus": {
-        "status": "documentation_only"
+        "status": "attempted",
+        "result": "Worked. The app was already installed from step 1, and one test message arrived in a public channel the app had not joined. We did not test reinstalling after a scope change.",
+        "agent": "Sent the test message and checked that it arrived.",
+        "person": []
       }
     },
     {
       "id": "activate-public-distribution",
       "title": "Activate public distribution",
-      "description": "Open Manage Distribution, complete the checklist and click Activate Public Distribution. Users in other workspaces can then complete your OAuth flow. Without this, outside installs fail.",
+      "description": "Open Manage Distribution, complete the checklist and click Activate Public Distribution. The checklist had four items when we read it, listed below. Users in other workspaces can then complete your OAuth flow. Without this, outside installs fail.",
       "stage": "public_launch",
       "effort": {
         "minMinutes": 10,
@@ -741,7 +831,17 @@
         }
       ],
       "testingStatus": {
-        "status": "documentation_only"
+        "status": "read_only",
+        "read": "checklist",
+        "result": "We did not tick anything or activate distribution. The Activate button stayed disabled.",
+        "findings": [
+          "Enable Features & Functionality: lists features such as bots, slash commands and permissions. Already ticked for our app.",
+          "Add OAuth Redirect URLs: already ticked for our app.",
+          "Remove Hard Coded Information: you tick a box to confirm that no tokens or webhook URLs are hard-coded.",
+          "Use HTTPS For Your Features: still open for our app, because its redirect URL was http://localhost."
+        ],
+        "agent": "Read the checklist.",
+        "person": []
       }
     },
     {
@@ -932,7 +1032,7 @@
   "scopes": [
     {
       "name": "chat:write.public",
-      "purpose": "Post in any public channel without joining it. Add it only if your app needs this. Apps cannot post to public channels by default.",
+      "purpose": "Post in any public channel without joining it. Add it only if your app needs this. Apps cannot post to public channels by default. Your app must also request chat:write.",
       "requirement": "optional",
       "sensitivity": "unknown",
       "evidence": {
@@ -941,6 +1041,10 @@
           {
             "sourceId": "p1",
             "quote": "Request the chat:write.public scope to gain the ability to post in all public channels without joining."
+          },
+          {
+            "sourceId": "chat-write-public",
+            "quote": "To use this scope, your app must also request chat:write."
           }
         ],
         "note": null
@@ -966,7 +1070,8 @@
         "support": [],
         "note": "The pages we read do not say."
       },
-      "answer": "Unknown whether Slack review is required"
+      "answer": "Unknown whether Slack review is required",
+      "tested": "Slack did not ask for a review when we created, installed and used our app. This is what happened in our test, not Slack's rule. We own the workspace, so we did not test whether an admin must approve the app."
     },
     {
       "condition": "Unlisted distribution",
@@ -1463,9 +1568,9 @@
         "checkedAt": "2026-12-23T20:28:22.611Z"
       },
       {
-        "statement": "The redirect_uri must use HTTPS, and a Redirect URL configured in App Management under OAuth & Permissions must also use HTTPS.",
+        "statement": "Slack's OAuth page says the redirect_uri, and a Redirect URL configured under OAuth & Permissions, must use HTTPS.",
         "method": "source",
-        "checkedAt": "2026-12-23T20:28:22.611Z"
+        "checkedAt": "2026-12-24T14:29:31.595Z"
       },
       {
         "statement": "The redirect_uri must match or be a subdirectory of a configured Redirect URL, which cannot contain an anchor (#).",
@@ -1703,12 +1808,112 @@
         "checkedAt": "2026-12-24T07:06:01.809Z"
       },
       {
-        "statement": "An HTTPS address for the OAuth redirect URL. If other workspaces can install the app, its other request URLs need HTTPS too.",
+        "statement": "HTTPS addresses for the OAuth redirect URL and other request URLs before other workspaces can install the app. A test app in your own workspace can use http://localhost for the redirect URL.",
         "method": "source",
-        "checkedAt": "2026-12-24T07:06:01.809Z"
+        "checkedAt": "2026-12-24T14:29:31.595Z"
+      },
+      {
+        "statement": "To use chat:write.public, your app must also request chat:write.",
+        "method": "source",
+        "checkedAt": "2026-12-24T14:29:31.595Z"
+      },
+      {
+        "statement": "Slack treats an http://localhost redirect like a server redirect if the app has never enabled PKCE.",
+        "method": "source",
+        "checkedAt": "2026-12-24T14:29:31.595Z"
+      },
+      {
+        "statement": "An app-level token is created with the app and is listed under Basic Information. It does not expire by default.",
+        "method": "source",
+        "checkedAt": "2026-12-24T14:29:31.595Z"
+      },
+      {
+        "statement": "A pre-filled manifest link created and installed an app in one free workspace. Slack did not ask for a review.",
+        "method": "setup_attempt",
+        "checkedAt": "2026-12-24T14:19:58.000Z"
+      },
+      {
+        "statement": "OAuth completed with an http://localhost redirect URL, with PKCE never turned on.",
+        "method": "setup_attempt",
+        "checkedAt": "2026-12-24T14:19:58.000Z"
+      },
+      {
+        "statement": "An app with chat:write.public posted in a public channel it had not joined.",
+        "method": "setup_attempt",
+        "checkedAt": "2026-12-24T14:19:58.000Z"
+      },
+      {
+        "statement": "The client secret is under Basic Information > App Credentials, hidden behind a Show button.",
+        "method": "setup_attempt",
+        "checkedAt": "2026-12-24T14:19:58.000Z"
+      },
+      {
+        "statement": "The public distribution checklist has four items.",
+        "method": "setup_attempt",
+        "checkedAt": "2026-12-24T14:19:58.000Z"
       }
     ],
     "corrected": [
+      {
+        "before": "This is only the scopes section, not a complete manifest. Replace the placeholders and merge it into your full manifest. An optional scope must appear in both bot and bot_optional. Remove bot_optional if you have no optional scopes.",
+        "after": "This is only the scopes section, not a complete manifest. Replace the placeholders and merge it into your full manifest. An optional scope must appear in both bot and bot_optional. Remove bot_optional if you have no optional scopes. In our test, Slack rejected chat:write.public as optional while chat:write was required.",
+        "reason": "Slack's manifest editor showed \"Missing bot optional extension scopes `chat:write`\" and would not continue. Moving chat:write.public to the required scopes fixed it. We did not try making both optional.",
+        "foundBy": "setup_test"
+      },
+      {
+        "before": "Post in any public channel without joining it. Add it only if your app needs this. Apps cannot post to public channels by default.",
+        "after": "Post in any public channel without joining it. Add it only if your app needs this. Apps cannot post to public channels by default. Your app must also request chat:write.",
+        "reason": "The first version did not say that this scope depends on chat:write. The error in our test led us to Slack's page for this scope.",
+        "foundBy": "setup_test"
+      },
+      {
+        "before": "An HTTPS address for the OAuth redirect URL. If other workspaces can install the app, its other request URLs need HTTPS too.",
+        "after": "HTTPS addresses for the OAuth redirect URL and other request URLs before other workspaces can install the app. A test app in your own workspace can use http://localhost for the redirect URL.",
+        "reason": "Slack accepted http://localhost and completed the whole OAuth flow in our test. HTTPS is still on Slack's checklist for public distribution.",
+        "foundBy": "setup_test"
+      },
+      {
+        "before": "Add an HTTPS Redirect URL under OAuth & Permissions.",
+        "after": "Add a Redirect URL under OAuth & Permissions. Use HTTPS before other workspaces install the app. For testing in your own workspace, http://localhost worked for us with PKCE never turned on.",
+        "reason": "The same correction, in step 3.",
+        "foundBy": "setup_test"
+      },
+      {
+        "before": "The redirect_uri must use HTTPS, and a Redirect URL configured in App Management under OAuth & Permissions must also use HTTPS.",
+        "after": "Slack's OAuth page says the redirect_uri, and a Redirect URL configured under OAuth & Permissions, must use HTTPS.",
+        "reason": "This is what one Slack page says. Our test shows it is not enforced for http://localhost.",
+        "foundBy": "setup_test"
+      },
+      {
+        "before": "On the apps page, click Create New App. To configure by hand, select Pick features and click Continue. To use a manifest, paste it, pick a development workspace and click Next.",
+        "after": "With a manifest link, the last button was Create and Install, so creating and installing the app were one action.",
+        "reason": "The guide showed creating and installing as two separate steps. We tested only the manifest link, not configuring by hand.",
+        "foundBy": "setup_test"
+      },
+      {
+        "before": "The guide did not mention an app-level token.",
+        "after": "Slack also creates an app-level token with the app. It does not expire by default. Revoke it under Basic Information > App-Level Tokens if you don't need it.",
+        "reason": "We found one with the connections:write scope that we had not asked for. Cancelling the bot token did not remove it.",
+        "foundBy": "setup_test"
+      },
+      {
+        "before": "Install the app. The access token then appears under OAuth Tokens on the OAuth & Permissions page. Reinstall after any scope change.",
+        "after": "Install the app, unless Create and Install already did it in step 1. The access token then appears under OAuth Tokens on the OAuth & Permissions page. Reinstall after any scope change.",
+        "reason": "In our test the app was already installed at the end of step 1.",
+        "foundBy": "setup_test"
+      },
+      {
+        "before": "What the public distribution checklist contains was unknown.",
+        "after": "It has four items: Enable Features & Functionality, Add OAuth Redirect URLs, Remove Hard Coded Information, and Use HTTPS For Your Features.",
+        "reason": "Slack's docs mention the checklist but do not list its items. We read it in our test app's settings on 24 December 2026.",
+        "foundBy": "setup_test"
+      },
+      {
+        "before": "We found no official answer on whether using the app only in your own workspace needs Slack review.",
+        "after": "We still found no official answer. Slack did not ask for a review in our test.",
+        "reason": "This is one result from one free workspace, so the answer stays Unknown.",
+        "foundBy": "setup_test"
+      },
       {
         "before": "Slack Marketplace approval takes up to 84 days, or 56 days for changes to a published app.",
         "after": "Slack publishes two stages: preliminary feedback in up to 10 business days, then functional review in up to 10 weeks, or 6 weeks for changes to a published app.",
@@ -1747,14 +1952,10 @@
       {
         "before": "HTTPS endpoints for the OAuth redirect URL and other listed request URLs.",
         "after": "An HTTPS address for the OAuth redirect URL. If other workspaces can install the app, its other request URLs need HTTPS too.",
-        "reason": "The redirect URL always needs HTTPS. The other request URLs need it only when other workspaces can install the app. The first version left that condition out."
+        "reason": "The other request URLs need HTTPS only when other workspaces can install the app. The first version left that condition out. The part about the redirect URL was corrected again after our setup test."
       }
     ],
     "unverified": [
-      {
-        "statement": "What the public distribution checklist contains.",
-        "reason": "Slack says to complete the checklist but does not list its items."
-      },
       {
         "statement": "Whether the Marketplace requires a privacy policy, support page, security review or other listing material.",
         "reason": "The pages we read cover only the video, test accounts, scopes and app readiness."
@@ -1868,6 +2069,27 @@
       "title": "Composio: Managed vs custom auth",
       "kind": "official",
       "retrievedAt": "2026-12-24T06:57:17.547Z"
+    },
+    {
+      "id": "pkce",
+      "url": "https://docs.slack.dev/authentication/using-pkce/",
+      "title": "Using PKCE | Slack Developer Docs",
+      "kind": "official",
+      "retrievedAt": "2026-12-24T14:27:02.350Z"
+    },
+    {
+      "id": "tokens",
+      "url": "https://docs.slack.dev/authentication/tokens/",
+      "title": "Tokens | Slack Developer Docs",
+      "kind": "official",
+      "retrievedAt": "2026-12-24T14:27:02.893Z"
+    },
+    {
+      "id": "chat-write-public",
+      "url": "https://docs.slack.dev/reference/scopes/chat.write.public/",
+      "title": "chat:write.public scope | Slack Developer Docs",
+      "kind": "official",
+      "retrievedAt": "2026-12-24T14:27:03.162Z"
     }
   ]
 }

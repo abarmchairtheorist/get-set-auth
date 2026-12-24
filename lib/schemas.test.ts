@@ -120,3 +120,9 @@ rejects(
   (g) => (g.steps = []),
   /Too small/,
 );
+
+rejects(
+  "rejects a tested step without the date and conditions of the test",
+  (g) => Object.assign(g.steps[0].testingStatus, { status: "attempted", result: "Worked.", agent: null, person: [] }),
+  /needs the date and conditions/,
+);

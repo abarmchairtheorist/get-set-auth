@@ -1,9 +1,10 @@
 import { CopyValue } from "@/components/ui/copy-value";
 import { EvidenceLabel } from "@/components/ui/evidence-label";
-import { formatDate, formatEffort } from "@/lib/format";
+import { formatEffort } from "@/lib/format";
 import type { Guide, GuideStep } from "@/types/guide";
 import { AppliesTo } from "./applies-to";
 import { Quotes } from "./evidence-details";
+import { StepTest } from "./step-test";
 
 type Props = {
   step: GuideStep;
@@ -15,7 +16,7 @@ type Props = {
 
 export function GuideStepItem({ step, number, guide, failure }: Props) {
   const { sources } = guide;
-  const { effort, responsibility, testingStatus, claims, values } = step;
+  const { effort, responsibility, claims, values } = step;
   return (
     <li id={step.id} className="scroll-mt-6 py-6">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4">
@@ -59,11 +60,7 @@ export function GuideStepItem({ step, number, guide, failure }: Props) {
         </div>
       </dl>
 
-      <p className="mt-4 text-sm text-muted">
-        {testingStatus.status === "attempted"
-          ? `Tried by us on ${formatDate(testingStatus.attemptedAt)}. ${testingStatus.result}`
-          : "From documentation. We have not tried this step."}
-      </p>
+      <StepTest guide={guide} step={step} />
 
       {claims.length > 0 ? (
         <details className="mt-1 text-sm">

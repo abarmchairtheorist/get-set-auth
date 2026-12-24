@@ -75,6 +75,23 @@ export const ApprovalWaitSchema = z.discriminatedUnion("status", [
     }),
 ]);
 
+/** What happened when we tried a step. When and where is the guide's `setupTest`. */
+const testRecord = {
+  result: text,
+  findings: z.array(text).optional(),
+  agent: text.nullable(),
+  /** Everything a person had to do, and why the agent could not. */
+  person: z.array(
+    z.object({
+      did: text,
+      minutes: z.number().positive(),
+      why: text,
+      /** Set when some of the wait was the agent's own fault. */
+      mistake: text.optional(),
+    }),
+  ),
+};
+
 export const StepSchema = z.object({
   id: slug,
   title: text,
@@ -102,11 +119,9 @@ export const StepSchema = z.object({
   /** What we tested, never who acts. */
   testingStatus: z.discriminatedUnion("status", [
     z.object({ status: z.literal("documentation_only") }),
-    z.object({
-      status: z.literal("attempted"),
-      attemptedAt: z.iso.datetime(),
-      result: text,
-    }),
+    z.object({ status: z.literal("attempted"), ...testRecord }),
+    /** We looked but did nothing, such as reading a checklist without completing it. */
+    z.object({ status: z.literal("read_only"), read: text, ...testRecord }),
   ]),
 });
 
@@ -153,6 +168,8 @@ export const VerificationCaseSchema = z.object({
   required: z.enum(["yes", "no", "unknown"]),
   /** Says what is required and by whom, such as "Slack review required". */
   answer: text.optional(),
+  /** What happened in our own test. Never the provider's rule, and never changes the answer. */
+  tested: text.optional(),
   /** A rule that could make this route the wrong choice. Shown beside the answer. */
   warning: ClaimSchema.optional(),
   /** Other sourced facts about this route. */
@@ -215,8 +232,11 @@ export const CheckRecordSchema = z.object({
       before: text,
       after: text,
       reason: text,
-      /** Set when Claude found it while reviewing the guide, not one of our automatic checks. */
-      foundBy: z.literal("ai_assisted_review").optional(),
+      /**
+       * Absent when one of our automatic checks found it. Otherwise Claude found it
+       * while reviewing the guide, or we found it by trying the setup.
+       */
+      foundBy: z.enum(["ai_assisted_review", "setup_test"]).optional(),
     }),
   ),
   unverified: z.array(
@@ -248,8 +268,18 @@ const GuideShape = z.object({
     reason: text,
   }),
   researchedAt: z.iso.datetime(),
-  /** Set when a live run made the guide and a person then checked and corrected it. */
+  /** Set when a live run made the guide and it was then corrected in AI-assisted review. */
   reviewedAt: z.iso.datetime().optional(),
+  /** When and where we tried the steps. Each step's `testingStatus` says what happened. */
+  setupTest: z
+    .object({
+      testedAt: z.iso.datetime(),
+      conditions: text,
+      /** How long it took us. Shown beside our estimate, never instead of it. */
+      time: text,
+      note: text.optional(),
+    })
+    .optional(),
   /** Whether the developer must register an app. Absent when nobody has checked. */
   ownApp: z
     .object({
@@ -310,6 +340,14 @@ export const GuideSchema = GuideShape.superRefine((guide, ctx) => {
         message: `Ids in ${key} must be unique`,
       });
     }
+  }
+
+  if (!guide.setupTest && guide.steps.some((s) => s.testingStatus.status !== "documentation_only")) {
+    ctx.addIssue({
+      code: "custom",
+      path: ["setupTest"],
+      message: "A tested step needs the date and conditions of the test",
+    });
   }
 
   const { blockers, mainBlockerId } = guide;
