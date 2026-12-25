@@ -119,7 +119,8 @@ const testRecord = {
   person: z.array(
     z.object({
       did: text,
-      minutes: z.number().positive(),
+      /** Absent when we didn't time it. */
+      minutes: z.number().positive().optional(),
       why: text,
       /** Set when some of the wait was the agent's own fault. */
       mistake: text.optional(),
@@ -158,7 +159,8 @@ export const StepSchema = z.object({
   /** What we tested, never who acts. */
   testingStatus: z.discriminatedUnion("status", [
     z.object({ status: z.literal("documentation_only") }),
-    z.object({ status: z.literal("attempted"), ...testRecord }),
+    /** `part` is set when we tried only some of the step, worded to follow "Step 3:", such as "one token refresh". */
+    z.object({ status: z.literal("attempted"), part: text.optional(), ...testRecord }),
     /** We looked but did nothing, such as reading a checklist without completing it. */
     z.object({ status: z.literal("read_only"), read: text, ...testRecord }),
   ]),
@@ -309,6 +311,8 @@ const GuideShape = z.object({
   summary: text,
   /** Set only when we found no sign of scopes missing from the list. Without it, the page says it may be incomplete. */
   scopeListComplete: z.literal(true).optional(),
+  /** The provider's own scope list. Looked up in the saved pages when a guide without scopes is opened, never saved. */
+  scopeListLink: webUrl.optional(),
   /** What the extra time to launch covers, when some developers can skip it. */
   launchNote: text.optional(),
   /** Follows the rule in lib/main-blocker.ts. Null when no listed blocker does. */

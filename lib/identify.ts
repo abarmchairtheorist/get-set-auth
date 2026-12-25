@@ -10,10 +10,11 @@ export type SiteChoice = {
   /** What a run is tied to, such as "spotify.com". */
   site: string;
   name: string;
-  /** Null for an address the visitor typed, unless we found its developer site too. */
-  kind: "main" | "developer" | null;
+  /** Its developer site, which research on this site also covers. */
+  developerSite: string | null;
   /** From the site itself. Null when the site gave none or could not be read. */
   description: string | null;
+  /** False if we could read neither the site nor its developer site. */
   readable: boolean;
   /** The address we started from, when it led to a different site. */
   from: string | null;
@@ -65,37 +66,28 @@ export async function identify(
   }
 
   const opened = await Promise.all(
-    wanted.map(async ({ name, site, developerSite }): Promise<SiteChoice[]> => {
+    wanted.map(async ({ name, site, developerSite }): Promise<SiteChoice | null> => {
       const result = await open(site);
-      if (result.status === "not_found") return [];
+      if (result.status === "not_found") return null;
       // spotify.com opens open.spotify.com. Keep the whole site, or the run
       // could not use developer.spotify.com.
       if (result.site.endsWith(`.${site}`)) result.site = site;
       const readable = result.status === "open";
       const home = readable ? result : { name: null, description: null };
       const found = await developer({ ...home, site: result.site, readable }, developerSite);
-      const main: SiteChoice = {
+      return {
         site: result.site,
-        kind: typedAddress && !found ? null : "main",
+        developerSite: found?.site ?? null,
         name: name ?? (result.status === "open" ? result.name : null) ?? result.site,
-        description: result.status === "open" ? result.description : null,
-        readable: result.status === "open",
+        description: home.description ?? (readable ? null : (found?.description ?? null)),
+        readable: readable || found !== null,
         from: result.site === site ? null : site,
       };
-      if (!found) return [main];
-      const own: SiteChoice = {
-        site: found.site,
-        kind: "developer",
-        name: main.name === main.site ? found.site : main.name,
-        description: found.description,
-        readable: true,
-        from: null,
-      };
-      // Research on a site that refuses us would find nothing, so it goes last.
-      return main.readable ? [main, own] : [own, main];
     }),
   );
-  const sites = [...new Map(opened.flat().map((s) => [s.site, s])).values()];
+  const all = [...new Map(opened.flatMap((s) => (s ? [[s.site, s]] : []))).values()];
+  // Research on a site covers its subdomains, so one inside another adds nothing.
+  const sites = all.filter(({ site }) => !all.some((other) => site.endsWith(`.${other.site}`)));
   if (sites.length === 0) return { kind: typedAddress ? "site_not_found" : "unknown_name" };
 
   // An old address can lead to a site we already have a guide for.

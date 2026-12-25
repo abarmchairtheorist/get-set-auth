@@ -1,5 +1,6 @@
 import { checkEvidence, type EvidenceIssue } from "../evidence.ts";
 import { GuideSchema } from "../schemas.ts";
+import { sourceName } from "../source-name.ts";
 import type { Guide } from "../../types/guide.ts";
 import { BudgetError } from "./budget.ts";
 import { buildGuide, draftStatements, type OpenQuestion } from "./build-guide.ts";
@@ -95,7 +96,7 @@ export async function writeGuide(
 
   // With automatic registration there is no client ID or secret to look up.
   const answered = new Set(clientRegistersItself(draft, all.kept, pages) ? ["credentials"] : []);
-  const cutOff = pages.filter(looksCutOff).map((p) => `"${p.title}"`);
+  const cutOff = pages.filter(looksCutOff).map((p) => `"${sourceName(p)}"`);
   const notFound =
     `We looked again through the ${pages.length} saved ${pages.length === 1 ? "page" : "pages"} and found no answer.` +
     (cutOff.length > 0 ? ` Our saved copy was cut off for: ${cutOff.join(", ")}.` : "");

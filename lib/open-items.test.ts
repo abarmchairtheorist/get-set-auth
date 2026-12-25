@@ -2,8 +2,9 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Guide } from "../types/guide.ts";
 import { lookUpComposio, matchEntries, readList } from "./composio.ts";
-import { approvalNeed, approvalWaitSummary, ownAppAnswer, productAnswer, shortWait } from "./format.ts";
+import { approvalNeed, approvalWaitSummary, ownAppAnswer, productAnswer, shortWait, testCoverage, testedLine, testedShare } from "./format.ts";
 import { guides } from "./guides.ts";
+import { isWayToLaunch } from "./launch.ts";
 import { MAIN_BLOCKER_RULE } from "./main-blocker.ts";
 import { openItems, providerQuestion } from "./open-items.ts";
 import { QUESTIONS } from "./research/look-again.ts";
@@ -102,6 +103,46 @@ test("unknown approval comes with a question to send, and known approval does no
   });
   assert.equal(providerQuestion(ownUse), null, "own use needs no message");
   assert.equal(providerQuestion(changed(() => {})), null);
+});
+
+test("certification for a listed app is not counted as a way to launch", () => {
+  const listed = "You want your listed app to be certified by Example";
+  const g = changed((g) => {
+    addRoute(g);
+    addRoute(g, listed);
+  });
+  assert.match(statusSummary(g), /for 1 of the 2 ways to let other people connect/);
+  assert.doesNotMatch(providerQuestion(g)!, /certified/);
+  assert.equal(isWayToLaunch({ audience: "others", condition: "A badge for an app already published in the store" }), false);
+  for (const condition of [
+    "People install your app once it is listed, which needs certification",
+    "Certified partners install your app",
+    "Changes to an app already published in the Marketplace",
+  ]) assert.ok(isWayToLaunch({ audience: "others", condition }), condition);
+  for (const { slug, verification } of guides) for (const v of verification) assert.equal(isWayToLaunch(v), v.audience !== "own_use", slug);
+});
+
+test("a step tried only in part is never counted as tested", () => {
+  const g = changed((g) => {
+    const step = g.steps[0];
+    const tried = { status: "attempted" as const, result: "Worked.", agent: null, person: [{ did: "Approved.", why: "A person must." }] };
+    g.setupTest = { testedAt: "2026-12-25T00:00:00.000Z", conditions: "one free workspace", time: "Not timed." };
+    g.steps = [
+      { ...step, testingStatus: tried },
+      { ...step, id: "two", testingStatus: { ...tried, part: "one token refresh" } },
+      { ...step, id: "three", testingStatus: { status: "documentation_only" } },
+    ];
+  });
+  assert.equal(testedLine(g), "Step 1 tested by us on December 25, 2026. Step 2 tested in part.");
+  assert.equal(testCoverage(g), "Step 1 tested. Step 2: one token refresh only. Step 3 not tried.");
+  assert.equal(testedShare(g), "1 of 3 steps, 1 in part");
+  g.steps.shift();
+  assert.equal(testedLine(g), "Step 1 partly tested by us on December 25, 2026.");
+});
+
+test("a missing developer portal is listed as unknown", () => {
+  assert.deepEqual(statements(changed((g) => (g.developerPortal = null))), ["The address of the developer portal."]);
+  assert.deepEqual(statements(changed(() => {})), []);
 });
 
 test("products are shown only when a guide covers several", () => {

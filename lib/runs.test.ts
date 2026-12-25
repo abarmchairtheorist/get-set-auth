@@ -63,6 +63,16 @@ const page = {
   kind: "official" as const,
 };
 
+test("an opened guide without scopes shows the scope list its saved pages link to", async () => {
+  const { run } = await startOrJoinRun("Linked", "linked.test");
+  await savePages(run.id, [{ ...page, url: "https://docs.linked.test/oauth", text: "See [scopes](https://docs.linked.test/scopes)." }]);
+  const saved = { ...guide("linked"), scopes: [] };
+  await saveGuide(run.id, saved);
+  assert.deepEqual(await findSavedGuide("linked"), { ...saved, scopeListLink: "https://docs.linked.test/scopes" });
+  const [row] = await db()`select guide from app.guides where slug = 'linked'`;
+  assert.deepEqual(row.guide, saved, "the saved guide is not changed");
+});
+
 test("a guide, its pages and its cost are still there after a restart", async () => {
   const { run } = await startOrJoinRun("Kept", "kept.test");
   await savePages(run.id, [page, { ...page, id: "p10" }, { ...page, id: "p2" }]);

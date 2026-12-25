@@ -63,12 +63,10 @@ export function GuideHeader({ guide }: { guide: Guide }) {
         <Fact
           term="First step"
           note={
-            guide.developerPortal ? (
+            guide.developerPortal && (
               <a href={guide.developerPortal} target="_blank" rel="noreferrer" className={link}>
                 Developer portal
               </a>
-            ) : (
-              "Developer portal: Unknown"
             )
           }
         >

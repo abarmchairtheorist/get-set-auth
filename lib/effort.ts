@@ -98,7 +98,7 @@ export function stageTotal(
     range: add(needed.flatMap((s) => stepRange(s.effort) ?? [])),
     dependsOn: [...new Set(needed.flatMap((s) => s.effort?.dependsOn ?? []))],
     unmatched: needed.filter((s) => !s.effort?.types.length).length,
-    onlyFor: needed.length === 0 ? mine.map((s) => s.effort?.neededFor ?? s.title) : [],
+    onlyFor: needed.length === 0 ? [...new Set(mine.map((s) => s.effort?.neededFor ?? s.title))] : [],
   };
 }
 

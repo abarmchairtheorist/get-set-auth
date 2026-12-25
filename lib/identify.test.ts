@@ -162,22 +162,31 @@ const choose = async (tools: ReturnType<typeof web>, developerSite: string | nul
     guides: [], suggest: async () => [{ name: "Acme", site: "acme.com", developerSite }], ...tools,
   });
   assert.ok(result.kind === "sites", result.kind);
-  return result.sites.map((s) => [s.site, s.kind, s.name, s.readable]);
+  return result.sites.map((s) => [s.site, s.developerSite, s.name, s.readable]);
 };
 
-test("a name offers the main site and the developer site, each labelled", async () => {
+test("a name offers the main site once and says which developer site it includes", async () => {
   const tools = web({ "acme.com": page("acme.com", "Acme"), "developers.acme.com": page("developers.acme.com", "Acme Developers") });
   assert.deepEqual(await choose(tools), [
-    ["acme.com", "main", "Acme", true],
-    ["developers.acme.com", "developer", "Acme", true],
+    ["acme.com", "developers.acme.com", "Acme", true],
   ]);
 });
 
-test("a refusing main site puts the developer site first, and is not asked again", async () => {
+test("one company's sites are offered once, and different companies stay apart", async () => {
+  const offered = async (...names: string[]) => {
+    const result = await identify("Acme", { guides: [], suggest: async () => names.map((site) => ({ name: "Acme", site })), open, developer: none });
+    assert.ok(result.kind === "sites");
+    return result.sites.map((s) => s.site);
+  };
+  assert.deepEqual(await offered("developers.acme.com", "acme.com"), ["acme.com"]);
+  assert.deepEqual(await offered("acme.com", "acmeinsurance.com", "notacme.com"), ["acme.com", "acmeinsurance.com", "notacme.com"]);
+  assert.deepEqual(await offered("mail.acme.com", "docs.acme.com"), ["mail.acme.com", "docs.acme.com"], "no main site among them");
+});
+
+test("a refusing main site is offered when its developer site can be read, and is not asked again", async () => {
   const tools = web({ "acme.com": refused("acme.com", 202), "mcp.acme.com": refused("mcp.acme.com", 401) }, ["mcp.acme.com"]);
   assert.deepEqual(await choose(tools), [
-    ["mcp.acme.com", "developer", "Acme", true],
-    ["acme.com", "main", "Acme", false],
+    ["acme.com", "mcp.acme.com", "Acme", true],
   ]);
   assert.deepEqual(tools.asked, ["mcp.acme.com"]);
 });
@@ -185,7 +194,7 @@ test("a refusing main site puts the developer site first, and is not asked again
 test("a developer address that refuses us is left alone", async () => {
   for (const code of [202, 403, 429, 503]) {
     const tools = web({ "acme.com": refused("acme.com", 403), "api.acme.com": refused("api.acme.com", code) }, ["api.acme.com"]);
-    assert.deepEqual(await choose(tools), [["acme.com", "main", "Acme", false]], String(code));
+    assert.deepEqual(await choose(tools), [["acme.com", null, "Acme", false]], String(code));
     assert.deepEqual(tools.asked, []);
   }
 });
@@ -194,24 +203,24 @@ test("only a site for developers on the company's own domain is offered", async 
   const main = page("acme.com", "Acme");
   // Not about developers, leads back to the main site, leads to another company.
   for (const other of [page("docs.acme.com", "Acme handbook"), main, page("docs.elsewhere.com", "Developer docs")]) {
-    assert.equal((await choose(web({ "acme.com": main, "docs.acme.com": other }))).length, 1);
+    assert.equal((await choose(web({ "acme.com": main, "docs.acme.com": other })))[0][1], null);
   }
   // Its name is enough, unless it only repeats the home page.
   const named = (name: string) => web({ "acme.com": main, "developer.acme.com": page("developer.acme.com", name) });
-  assert.equal((await choose(named("Home")))[1][0], "developer.acme.com");
-  assert.equal((await choose(named("Acme"))).length, 1);
+  assert.equal((await choose(named("Home")))[0][1], "developer.acme.com");
+  assert.equal((await choose(named("Acme")))[0][1], null);
   // Sign-in details alone are not enough when the main site can be read.
   const bare = web({ "acme.com": main, "mcp.acme.com": refused("mcp.acme.com", 404) }, ["mcp.acme.com"]);
-  assert.equal((await choose(bare)).length, 1);
+  assert.equal((await choose(bare))[0][1], null);
   // A suggestion passes the same checks, and cannot name another domain.
   const build = web({ "acme.com": main, "build.acme.com": page("build.acme.com", "Acme API"), "evil.com": page("evil.com", "Acme API") });
-  assert.equal((await choose(build, "build.acme.com"))[1][0], "build.acme.com");
-  assert.equal((await choose(build, "evil.com")).length, 1);
-  assert.equal((await choose(build, "notacme.com")).length, 1);
+  assert.equal((await choose(build, "build.acme.com"))[0][1], "build.acme.com");
+  assert.equal((await choose(build, "evil.com"))[0][1], null);
+  assert.equal((await choose(build, "notacme.com"))[0][1], null);
 });
 
-test("typing the main address finds the developer site too", async () => {
+test("typing the main address finds the developer site too, and a typed subdomain is kept", async () => {
   const tools = web({ "acme.com": refused("acme.com", 403), "docs.acme.com": page("docs.acme.com", "Acme API documentation") });
-  assert.deepEqual((await choose(tools, null, "acme.com")).map((s) => s.slice(0, 2)), [["docs.acme.com", "developer"], ["acme.com", "main"]]);
+  assert.deepEqual((await choose(tools, null, "acme.com")).map((s) => s.slice(0, 2)), [["acme.com", "docs.acme.com"]]);
   assert.deepEqual((await choose(tools, null, "docs.acme.com")).map((s) => s.slice(0, 2)), [["docs.acme.com", null]]);
 });

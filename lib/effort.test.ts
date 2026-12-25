@@ -81,6 +81,7 @@ test("optional steps stay out of the totals", () => {
   const forOther = ["other regions", "a demo", "a listing"].map((neededFor) => effort(["review"], { optional: true, neededFor }));
   assert.equal(total(forOther.slice(0, 1)), "Only if you need: other regions");
   assert.equal(total(forOther), "Only if you need: other regions, a demo or a listing");
+  assert.equal(total([...forOther.slice(1), forOther[2]]), "Only if you need: a demo or a listing", "each reason once");
   assert.equal(total([]), "Unknown");
   assert.equal(stageTotal([step(null), { ...step(null), stage: undefined }], "test_app"), null);
 });

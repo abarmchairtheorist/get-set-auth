@@ -1,16 +1,13 @@
-import { Badge } from "@/components/ui/badge";
 import { LetterTile, link } from "@/components/ui/box";
 import { Icon } from "@/components/ui/icon";
 import type { SiteChoice } from "@/lib/identify";
 import { cleanName } from "@/lib/visitor";
 import { ConfirmButton } from "./confirm-button";
 
-const KIND = { main: "Main site", developer: "Developer site" };
-
 export function SiteChoices({ sites }: { sites: SiteChoice[] }) {
   return (
     <ul className="space-y-3">
-      {sites.map(({ site, name, kind, description, readable, from }) => {
+      {sites.map(({ site, name, developerSite, description, readable, from }) => {
         const askName = (cleanName(name) || site) === site;
         return (
           <li
@@ -21,7 +18,6 @@ export function SiteChoices({ sites }: { sites: SiteChoice[] }) {
               <div className="flex items-center gap-2.5">
                 <LetterTile name={name} />
                 <h3 className="type-name">{name}</h3>
-                {kind && <Badge tone="neutral">{KIND[kind]}</Badge>}
               </div>
               <a
                 href={`https://${site}`}
@@ -31,6 +27,7 @@ export function SiteChoices({ sites }: { sites: SiteChoice[] }) {
               >
                 {site}
               </a>
+              {developerSite && <p className="text-sm text-muted">Includes {developerSite}.</p>}
               {from && <p className="text-sm text-muted">{from} leads here.</p>}
               {readable ? (
                 <p className="mt-0.5 text-sm text-muted">{description ?? "The site gives no description."}</p>

@@ -1,4 +1,5 @@
 import type { Guide } from "../types/guide.ts";
+import { isWayToLaunch } from "./launch.ts";
 import { QUESTIONS } from "./research/look-again.ts";
 
 /**
@@ -34,7 +35,7 @@ function about(guide: Guide, sentence: string, routes: Route[]): Pick<OpenItem, 
     : { statement: `${sentence}:`, list: routes.map((r) => r.condition) };
 }
 
-const forOthers = (guide: Guide) => guide.verification.filter((v) => v.audience !== "own_use");
+const forOthers = (guide: Guide) => guide.verification.filter(isWayToLaunch);
 const unknownRoutes = (routes: Route[]) => routes.filter((r) => r.required === "unknown");
 
 /** Routes for other people where we could not tell whether approval is needed. */
@@ -132,8 +133,12 @@ function remaining(guide: Guide, item: Unverified): OpenItem | null {
   };
 }
 
-export const openItems = (guide: Guide): OpenItem[] =>
-  guide.checkRecord.unverified.flatMap((item) => remaining(guide, item) ?? []);
+export const openItems = (guide: Guide): OpenItem[] => [
+  ...guide.checkRecord.unverified.flatMap((item) => remaining(guide, item) ?? []),
+  ...(guide.developerPortal
+    ? []
+    : [{ statement: "The address of the developer portal.", reason: "We saved no link to it from the pages we read." }]),
+];
 
 /**
  * A short message the developer can send when we could not tell whether approval

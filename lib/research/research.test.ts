@@ -173,6 +173,8 @@ test("the main blocker follows the rule, whatever the writer put first", () => {
   const some = { ...draft().blockers[0], title: "Some workspaces block installs", stopsEveryone: false };
   assert.equal(mainOf((d) => d.blockers.unshift(some)), draft().blockers[0].title, "affects only some users");
   assert.equal(mainOf((d) => (d.blockers = [own, some])), null, "nothing outside your control stops everyone");
+  const wider = { ...draft().blockers[0], title: "You can't pass 25 installs without the provider's review" };
+  assert.equal(mainOf((d) => (d.blockers = [own, some, wider])), wider.title, "a wider launch needs review");
   const unknown = "We couldn't confirm whether Example must approve your app";
   assert.equal(mainOf(() => {}, ["verification-0"]), unknown);
 });

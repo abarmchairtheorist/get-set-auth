@@ -2,6 +2,7 @@ import { link } from "@/components/ui/box";
 import { EvidenceLabel } from "@/components/ui/evidence-label";
 import { plainText } from "@/lib/evidence";
 import { formatDate } from "@/lib/format";
+import { sourceName } from "@/lib/source-name";
 import type { Evidence, Guide, Source } from "@/types/guide";
 
 type Claim = Guide["steps"][number]["claims"][number];
@@ -112,7 +113,7 @@ export function SourceLink({ source }: { source: Source }) {
   return (
     <p className="text-muted">
       <a href={source.url} target="_blank" rel="noreferrer" className={link}>
-        {source.title}
+        {sourceName(source)}
       </a>{" "}
       <span className="break-all">({new URL(source.url).hostname})</span>,{" "}
       {source.savedCopy ? "saved copy from" : "read"} {formatDate(source.retrievedAt)}

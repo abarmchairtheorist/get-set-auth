@@ -10,7 +10,7 @@ export function TestedTag({ step: { testingStatus: test } }: { step: GuideStep }
   if (test.status === "attempted") {
     return (
       <Badge tone="tested" mark="check">
-        Tested by us
+        {test.part ? "Partly tested by us" : "Tested by us"}
       </Badge>
     );
   }
@@ -32,7 +32,7 @@ export function StepTest({ guide, test }: { guide: Guide; test: Test }) {
   return (
     <>
       <p className="font-medium">
-        {test.status === "attempted" ? "Tested by us" : `${upperFirst(test.read)} read only`},{" "}
+        {test.status === "attempted" ? `Tested by us${test.part ? ` (${test.part} only)` : ""}` : `${upperFirst(test.read)} read only`},{" "}
         {testContext(guide)}
       </p>
       <p>{test.result}</p>
@@ -43,12 +43,20 @@ export function StepTest({ guide, test }: { guide: Guide; test: Test }) {
           ))}
         </ul>
       )}
+      {(test.agent || test.person.length > 0) && <WhoDidIt test={test} />}
+    </>
+  );
+}
+
+function WhoDidIt({ test }: { test: Test }) {
+  return (
+    <>
       <p className="mt-2 font-medium">Who did it</p>
       <ul className="space-y-1">
         {test.agent && <li>AI assistant: {test.agent}</li>}
         {test.person.map((p) => (
           <li key={p.did}>
-            Person: {p.did} About {p.minutes}&nbsp;min.
+            Person: {p.did}{p.minutes && <> About {p.minutes}&nbsp;min.</>}
             <p className="text-muted">Why a person: {p.why}</p>
             {p.mistake && <p className="text-muted">{p.mistake}</p>}
           </li>

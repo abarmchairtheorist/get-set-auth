@@ -5,6 +5,7 @@ import { findGuide } from "./guides.ts";
 import type { Suggestion } from "./identify.ts";
 import { CAPS, LimitError, siteBudget, type Limit } from "./limits.ts";
 import { isMadeUp, showsMadeUp, usesStandIns } from "./mode.ts";
+import { scopeListLink } from "./research/scope-link.ts";
 import type { Page } from "./research/types.ts";
 import { GuideSchema } from "./schemas.ts";
 
@@ -173,9 +174,12 @@ export async function slugOfRun(runId: string): Promise<string | null> {
 /** Null when there is none, or no database is set up. */
 export async function findSavedGuide(slug: string): Promise<Guide | null> {
   if (!hasDatabase()) return null;
-  const [row] = await db()<{ guide: unknown }[]>`
-    select guide from app.guides where slug = ${slug}`;
-  return row ? readGuide(row.guide) : null;
+  const [row] = await db()<{ guide: unknown; site: string; runId: string }[]>`
+    select guide, site, run_id as "runId" from app.guides where slug = ${slug}`;
+  const guide = row ? readGuide(row.guide) : null;
+  if (!guide || guide.scopes.length > 0) return guide;
+  const scopeList = scopeListLink(await findPages(row.runId), row.site);
+  return scopeList ? { ...guide, scopeListLink: scopeList } : guide;
 }
 
 const PATIENCE_MS = 3000;

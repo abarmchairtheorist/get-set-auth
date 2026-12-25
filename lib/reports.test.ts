@@ -111,6 +111,8 @@ test("the writer is given each report's dates and state, and the rules for them"
   assert.match(sent.system, /Never add a rating, score or judgment/);
   assert.ok(sent.system.includes(MAIN_BLOCKER_RULE));
   assert.match(sent.system, /stopsEveryone is true only when it stops everyone/);
+  assert.match(sent.system, /if a small launch is open but a wider one needs the provider's review, stopsEveryone is also true/);
+  assert.match(sent.system, /Certification or a badge for an app that is already listed is not a way/);
 });
 
 test("saved guides count only fresh, dated reports, and a stale copy fails the check", () => {

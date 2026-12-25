@@ -160,8 +160,21 @@ function Scopes({ guide }: { guide: Guide }) {
     );
   }
   const examples = exampleScopes(guide);
+  const list = guide.scopeListLink && (
+    <p className="mt-1">
+      We didn’t read {guide.appName}’s scope list, but a page we read links to it:{" "}
+      <a href={guide.scopeListLink} target="_blank" rel="noreferrer" className={`${link} break-all`}>
+        {guide.scopeListLink}
+      </a>
+    </p>
+  );
   if (examples.length === 0) {
-    return <p>Unknown. The pages we read don’t say which scopes your app needs.</p>;
+    return (
+      <>
+        <p>Unknown. The pages we read don’t say which scopes your app needs.</p>
+        {list}
+      </>
+    );
   }
   return (
     <>
@@ -176,6 +189,7 @@ function Scopes({ guide }: { guide: Guide }) {
           </li>
         ))}
       </ul>
+      {list}
     </>
   );
 }

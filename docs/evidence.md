@@ -1,6 +1,6 @@
 # Evidence
 
-The detail behind the [README](../README.md): what was tested, what was corrected, what is still unknown and how agents were used. The four checked-in guides are Slack, Shopify, Zoho and Swiggy. Linear is a separate live guide, made on the public site and never edited. Everything here happened on or before 25 December 2026.
+The detail behind the [README](../README.md): what was tested, what was corrected, what is still unknown and how agents were used. The four checked-in guides are Slack, Shopify, Zoho and Swiggy. Linear and HubSpot are separate live guides, made on the public site. Linear was corrected after scoring. HubSpot is unedited. Everything here happened on or before 25 December 2026.
 
 ## What was tested
 
@@ -9,12 +9,14 @@ The detail behind the [README](../README.md): what was tested, what was correcte
 | Slack, steps 1 to 4 | For real, in one new free workspace | Worked. About 18 minutes for a very small test app, with the test script written beforehand |
 | Slack, step 5 | We read the public launch checklist | Nothing was ticked or activated |
 | Slack, steps 6 and 7 | Not tried | These cover getting 10 active workspaces and submitting to the Marketplace |
-| Shopify, Zoho and Swiggy setup | Not tried | These guides come from documentation |
+| Linear, steps 1 and 2, and part of steps 3 and 6 | For real, in one free workspace | Worked. See [Linear setup](#linear-setup) |
+| Shopify, Zoho, Swiggy and HubSpot setup | Not tried | These guides come from documentation |
 | Research with the real AI | Full runs for Slack, Shopify, Zoho and Swiggy, on our own computer | All four produced a guide, and all four needed corrections |
 | Finding an app by name | Five real searches | See below |
 | Limits and failure messages | Made-up replies, on real pages and in automated tests | Each limit stopped the run with a clear message |
-| Live research on the public site | One real run, for Linear | Finished with a Partial guide. See below |
-| Fixes made after that run | Made-up replies only | Worked. Fresh page reads haven't yet worked in a real run |
+| Live research on the public site | Two real runs, for Linear and HubSpot | Both finished with a Partial guide. See below |
+| Fresh page reads | The HubSpot run | All 6 pages it opened were read fresh. All were official. No developer report has been read fresh, and the fallback to a saved copy hasn't been used in a real run |
+| Other fixes made after those runs | Made-up replies only | Worked |
 | Installing the project | A fresh copy on the same computer, with no keys | Installed, built and opened |
 | Provider approval | Never requested | Unknown |
 
@@ -24,9 +26,29 @@ Our test app asking for permission in Slack:
 
 <img src="images/slack-permission-screen.jpg" alt="Slack's permission screen for the test app, asking to send messages" width="380">
 
-### The first public run
+### Linear setup
 
-Linear, on Dec 25, 2026. It took 2 min 26 s and cost $0.618 with the name lookup. The guide's status is Partial. AI scored it 4.5 of 5 against Linear's live pages, before any edits. No person has checked it, and it still has the problems below, because we haven't edited it.
+On Dec 25, 2026, in one free workspace. It took about 27 minutes from start to a passing result. About 2.5 of them were the assistant working. The rest was Abhinav's steps and time between messages, including about 9 minutes after Claude's browser blocked localhost. It used a throwaway script, so it doesn't prove the 1 to 4 hour estimate and can't be compared with Slack's 18 minutes.
+
+- **Tried, and worked:** a pre-filled link to create the app (step 1), sign-in with the read scope and PKCE and no client secret (step 2), one token refresh (step 3), and the Public setting (step 6). The form says a developer URL is "Required for public applications."
+- **Not tried:** scope changes, steps 4, 5 and 7, a second workspace, and sign-in with the client secret.
+- **Still unknown:** whether Linear reviews public apps. It marked ours Publicly available as soon as we saved the setting, and showed no review step. We didn't try installing it from another workspace, and Linear's pages don't say.
+
+### The two public runs
+
+Both were on Dec 25, 2026, and both guides are Partial. Claude scored each one against the provider's live pages before any edits. No person has checked the scores.
+
+| | Linear | HubSpot |
+|---|---|---|
+| Time | 2 min 26 s | 2 min 36 s |
+| Cost with the name lookup | $0.618 | $0.702 |
+| Score | 4.5 of 5 | 4 of 5 |
+
+The five answers were the first step, whether you need your own app, whether approval is needed, the approval wait and the main blocker. Some correct answers were "unknown".
+
+#### Linear
+
+The half point was lost because the top of the guide showed no developer portal. The incomplete scope list was not part of the score. We have since corrected this guide, and its page lists every change.
 
 | What went wrong | Why | What we changed |
 |---|---|---|
@@ -36,7 +58,23 @@ Linear, on Dec 25, 2026. It took 2 min 26 s and cost $0.618 with the name lookup
 | Some official pages were old copies, one from June 12, 2026 | We accepted saved copies | We ask for fresh pages. If that fails, we use the saved copy and show its date |
 | Two GitHub pages failed with "too many requests" | We were refused, and didn't try again | Nothing. An old copy of a developer report doesn't count |
 
-These fixes are tested only with made-up replies. Fresh reads haven't yet worked in a real run: both pages that were asked for fresh in the Linear run failed.
+Both pages that were asked for fresh in the Linear run failed. The later HubSpot run read all 6 of its pages fresh and kept all 48 facts it found. The other fixes are tested only with made-up replies.
+
+#### HubSpot
+
+Half a point was lost on the first step, because the guide showed no developer portal and left out the `hs project create` command. Half was lost on the main blocker, because none was named. The second is a judgment call: up to 25 installs work without a review, and more need one. "Up to 74 days" for approval is our sum of HubSpot's 10 business days and 60 days.
+
+| What the run did | Result |
+|---|---|
+| Pages | 10 chosen, 6 opened, 0 failed. The spending limit stopped the other 4 |
+| Pages the limit stopped | 2 official pages and 2 developer reports |
+| Reads | All 6 fresh. No saved copy was used |
+| Facts | 48 found and kept, 0 rejected. One was narrowed to match its quote |
+| Second look | The limit left no room to look again for 3 of the writer's own questions |
+
+**No scope list.** The guide says scopes are unknown, although 5 of the 6 pages link to HubSpot's scope list. The run never opened it. The guide's saved text is unedited, but its page now shows that link.
+
+Since this run, a guide also names a main blocker when only the wider launch needs a review, lists the developer portal under Still unknown when we have no link, and doesn't count certification as a way to launch. This is tested only with made-up replies.
 
 ### Name searches
 
@@ -49,6 +87,8 @@ Saved guides were skipped, so Swiggy was really looked up. The five searches cos
 | Razorpay | Main site `razorpay.com` |
 | Linear | Main site `linear.app` |
 | Mercury | `mercury.com` and its developer site `docs.mercury.com`, then `mercuryinsurance.com` and `mercurycards.com` |
+
+Since then, a company's main site and developer site are offered as one choice, because research on the main site covers both. This change was tested only with made-up sites.
 
 ## Do you need your own OAuth app?
 
@@ -169,7 +209,7 @@ This list covers every correction logged in the guides that changed a fact or an
 - **Setup times:** they were separate AI estimates, not all based on the same thing. The AI now picks only the type of work, and code sets the time from one fixed table.
 - **Difficulty rating:** it had no written rule, so it was removed.
 - **Open questions:** they were listed only at the end. Each is now also shown in the step it affects.
-- **Main blocker:** each guide picked its own. One written rule now decides it. The rule was later narrowed to what stops everyone, not only some users.
+- **Main blocker:** each guide picked its own. One written rule now decides it. The rule was later narrowed to what stops everyone, not only some users, and now also covers a wider launch that needs a review.
 - **Old copies of developer reports:** the Swiggy report was resolved after we copied it. Forums and issue trackers are now fetched fresh, and old or undated reports are left out of waiting times.
 - **Composio lookup:** the Zoho page said Composio had no entry for Zoho, but the lookup had never run. Zoho is listed. Now every new app is looked up, and a failed check says "We could not check".
 - **Waits with no upper limit:** "typically 4+ weeks" was dropped. Now it is kept, and shown only for the group the source names.
@@ -181,7 +221,7 @@ This list covers every correction logged in the guides that changed a fact or an
 - **Found in AI-assisted review:** corrections found by Claude after a run. They carry that label on the page.
 - **Checked by Abhinav:** five claims, where Abhinav opened the source personally. Two are about Slack, one about Shopify, and two about Zoho, one of which is its Composio entry.
 
-Everything else was checked by code and by Claude, not by a person. Nobody has confirmed reading a whole guide yet, so all four say so at the top, as the Linear guide does.
+Everything else was checked by code and by Claude, not by a person. Nobody has confirmed reading a whole guide yet, so every guide says so at the top, including Linear and HubSpot.
 
 ## How Swiggy got its name
 
@@ -193,6 +233,8 @@ That run did not test finding Swiggy by name. We fixed name search afterwards fo
 
 - **Slack:** whether using an app only in your own workspace needs a review. Slack did not ask for one in our test.
 - **Shopify:** an official review time. Developers report about 10 days to 3 weeks.
+- **Linear:** whether it reviews public apps.
+- **HubSpot:** whether apps shared only with listed accounts need approval, and which scopes an app needs.
 - **Zoho and Swiggy:** whether every way of sharing an app needs approval.
 - **Swiggy:** whether production access has a fee, which applicants its "couple of weeks" covers, and whether its servers can be called before approval. Its own pages disagree on the last one.
 

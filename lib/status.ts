@@ -1,5 +1,6 @@
 import type { Guide } from "../types/guide.ts";
 import { isSupported } from "./evidence.ts";
+import { isWayToLaunch } from "./launch.ts";
 import { questionOf, routesWithoutAnswer } from "./open-items.ts";
 
 /**
@@ -16,7 +17,7 @@ export type GuideStatus = {
 };
 
 const forOthers = (guide: Guide) =>
-  guide.verification.filter((v) => v.audience !== "own_use");
+  guide.verification.filter(isWayToLaunch);
 
 export function guideStatus(guide: Guide): GuideStatus {
   const { steps, prerequisites, checkRecord } = guide;

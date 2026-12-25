@@ -39,7 +39,7 @@ Rules:
 - **A scope list is called complete only when nothing suggests otherwise** (`scope-list.ts`). The question about the full list must be answered, no official page we read may list a scope the guide lacks, and a page with scope facts may not be cut off. In every other guide, older ones included, the page says the list may be incomplete.
 - **A blank developer portal is filled by code** from the step that creates the app, only with an official link found on a page we read. Otherwise it stays Unknown.
 - **Developer reports must be fresh** (`lib/reports.ts`), so they never use a saved copy. Each report keeps its date, our copy's date and whether the case was open or resolved, and the writer sees all three. Code leaves a report out of any waiting time if a date is missing or our copy is more than 7 days older than the research. The same check runs on estimates added by hand.
-- **One rule picks the main blocker** (`lib/main-blocker.ts`): when you launch to other people, the first thing outside your control that stops everyone from connecting. Limits that affect only some users go under Blockers. If we don't know whether approval is needed, code makes that the main blocker.
+- **One rule picks the main blocker** (`lib/main-blocker.ts`): when you launch to other people, the first thing outside your control that stops everyone from connecting. Limits that affect only some users go under Blockers. If a small launch is open but a wider one needs the provider's review, the main blocker is the first thing outside your control on the way to the wider launch, with the limit stated. If we don't know whether approval is needed, code makes that the main blocker.
 - **No rating or judgment without a written rule.** The writer may not add one of its own.
 
 Trusting another site (`trust.ts`). All of these must hold:
@@ -65,7 +65,7 @@ Decisions:
 
 - **Something ready to use**, where official documentation confirms the provider supports it, such as a pre-filled app form link or an app manifest. Otherwise the guide says support was not confirmed.
 - **Who acts**, recorded only in each step's `responsibility`.
-- **What was tested**, recorded in each step's `testingStatus`, with who did it and why a person was needed. `setupTest` holds the date and conditions. A result from our test is labelled "Tested by us" and never replaces the provider's answer.
+- **What was tested**, recorded in each step's `testingStatus`, with who did it and why a person was needed. `setupTest` holds the date and conditions. A step tried only in part says which part, and isn't counted as tested. A result from our test is labelled "Tested by us" and never replaces the provider's answer.
 - **A checked, corrected and unverified record** (`checkRecord`). The guide page lists the corrections and what is still unknown.
 
 ## Pages and saved guides
@@ -146,7 +146,7 @@ One Railway service in Amsterdam (`europe-west4-drams3a`), near the database in 
 | Partial | A prerequisite or essential step is missing or not confirmed, or we don't know whether approval is needed |
 | Guide ready | How to get access, prerequisites and whether approval is needed all have sources. This covers apps that other people will connect to, not apps only you use |
 
-- **It judges the ways other people connect.** Each approval answer has an `audience`. Those marked `own_use` are ignored. One with no audience is judged.
+- **It judges the ways other people connect.** Each approval answer has an `audience`. Those marked `own_use` are ignored, and so is certification or a badge for an app that is already listed (`lib/launch.ts`). One with no audience is judged.
 - **Supported means Official, or Inferred with a quote.** Community posts alone don't count.
 - **Gaps in `checkRecord.unverified` lower the status only if marked `affects`.** Marking one is a judgement made by a person.
 - **Missing times, fees, listing details and blockers don't change the status.** They are shown as Unknown.
@@ -170,9 +170,10 @@ We registered our own Slack app on 24 December 2026 in one new, free workspace. 
 - **A run that found no guide to write is kept for 30 days.** Asking again shows it instead of paying again.
 - **Waits with no upper limit are kept,** such as "typically 4+ weeks", and are shown only for the group the source names.
 - **Automatic client registration** settles where to find a client ID and secret, but only when an official page says clients register themselves and the guide has no app to create.
-- **Finding a site by name.** `lib/developer-site.ts` looks for a developer site on the company's own domain: the one the AI suggests, then `developers.`, `developer.`, `docs.`, `api.` and `mcp.`. Its page must show it is for developers. If the main site cannot be read, public OAuth details at the standard address also count. A refusal, such as 403, is never followed by another request to that site. The same rules apply to every company.
+- **Finding a site by name.** `lib/developer-site.ts` looks for a developer site on the company's own domain: the one the AI suggests, then `developers.`, `developer.`, `docs.`, `api.` and `mcp.`. Its page must show it is for developers. If the main site cannot be read, public OAuth details at the standard address also count. A refusal, such as 403, is never followed by another request to that site. The visitor sees one choice, the main site, which says what developer site it includes, because a run covers subdomains. Different companies stay separate. The same rules apply to every company.
 - **App names.** If a site's front page gives no name, the name comes from its official pages after they are read, and at least two must agree. A visitor can type a name, but it is used only if those pages show it. Otherwise the address stays. The Composio lookup runs after this.
 - **A late result can't replace a run that has ended.**
+- **Unknown scopes.** When a guide has none, `lib/research/scope-link.ts` looks in its saved official pages for a link to the provider's own scope list, and the page shows it. The saved guide isn't changed.
 - **A cut-off AI answer ends the run** and is never used. The page says so and names the step. The step and the call are saved. There is no automatic retry. If it happens while reading one page, only that page is skipped.
 - **Cut-off pages.** We read 8,000 tokens of a page. If an essential answer is missing and an official page was cut off, up to 2 of those pages are read again to 40,000 tokens, leaving $0.25 to write and check the guide.
 - **Every app starts the same way,** from the site the visitor confirmed. There are no addresses for particular apps. If a site refuses us, we never work around it.

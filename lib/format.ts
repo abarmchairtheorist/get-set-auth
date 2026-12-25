@@ -1,4 +1,5 @@
 import type { Guide, GuideStep } from "../types/guide.ts";
+import { isWayToLaunch } from "./launch.ts";
 import { approvalIsUnknown } from "./main-blocker.ts";
 import { keepUnits } from "./units.ts";
 
@@ -18,7 +19,7 @@ export function approvalWaitSummary(guide: Guide): {
   route: string | null;
   advice: string | null;
 } {
-  const routes = guide.verification.filter((v) => v.audience !== "own_use");
+  const routes = guide.verification.filter(isWayToLaunch);
   const reviewed = routes.find((v) => v.required === "yes");
   if (!reviewed) {
     const clear = routes.length > 0 && routes.every((v) => v.required === "no");
@@ -79,7 +80,7 @@ export function routeWait({ wait }: Guide["verification"][number], appName: stri
  * when a time covers only some routes. A card uses a group's shorter name if it has one.
  */
 export function shortWait(guide: Guide, card = false): string {
-  const routes = guide.verification.filter((v) => v.audience !== "own_use");
+  const routes = guide.verification.filter(isWayToLaunch);
   const needed = routes.filter((v) => v.required === "yes");
   if (approvalIsUnknown(routes)) {
     // A time for something else comes second, so it can't pass as the answer.
@@ -144,17 +145,23 @@ function stepNumbers(numbers: number[]): string {
   return `Steps ${inARow && numbers.length > 2 ? `${numbers[0]} to ${last}` : listed.format(numbers.map(String))}`;
 }
 
+/** Numbers of the steps we tried from start to end, or only in part. */
+const wholeSteps = (steps: GuideStep[], partly = false) =>
+  steps.flatMap(({ testingStatus: t }, i) => (t.status === "attempted" && !t.part !== partly ? [i + 1] : []));
+
 /** Which steps we tried, only looked at, or did not try. */
 export function testCoverage({ steps }: Guide): string {
   const numbers = (status: GuideStep["testingStatus"]["status"]) =>
     steps.flatMap((s, i) => (s.testingStatus.status === status ? [i + 1] : []));
-  const tested = numbers("attempted");
+  const tested = wholeSteps(steps);
   const untried = numbers("documentation_only");
   if (untried.length === steps.length) return "We haven’t tested this setup.";
   return [
     tested.length > 0 && `${stepNumbers(tested)} tested.`,
     ...steps.map(
-      ({ testingStatus: t }, i) => t.status === "read_only" && `Step ${i + 1}: ${t.read} read only.`,
+      ({ testingStatus: t }, i) =>
+        (t.status === "read_only" && `Step ${i + 1}: ${t.read} read only.`) ||
+        (t.status === "attempted" && t.part && `Step ${i + 1}: ${t.part} only.`),
     ),
     untried.length > 0 && `${stepNumbers(untried)} not tried.`,
   ]
@@ -164,14 +171,16 @@ export function testCoverage({ steps }: Guide): string {
 
 /** How much of the setup we tried, for a table. */
 export function testedShare({ steps }: Guide): string {
-  const tested = steps.filter((s) => s.testingStatus.status === "attempted").length;
-  return tested === 0 ? "Not tested" : `${tested} of ${steps.length} steps`;
+  const tested = wholeSteps(steps).length;
+  const partly = wholeSteps(steps, true).length;
+  if (tested + partly === 0) return "Not tested";
+  return `${tested} of ${steps.length} steps${partly ? `, ${partly} in part` : ""}`;
 }
 
 /** Whether other people can connect without the provider's approval, in a few words. */
 export function approvalNeed({ verification }: Guide): string {
   const answers = new Set(
-    verification.filter((v) => v.audience !== "own_use").map((v) => v.required),
+    verification.filter(isWayToLaunch).map((v) => v.required),
   );
   if (answers.size === 0) return "Unknown";
   if (answers.has("unknown")) return answers.size === 1 ? "Unknown" : "Unknown for some ways to launch";
@@ -181,9 +190,12 @@ export function approvalNeed({ verification }: Guide): string {
 
 /** The steps we tried and when, in one sentence. Each step says the rest. */
 export function testedLine({ steps, setupTest }: Guide): string {
-  const tested = steps.flatMap((s, i) => (s.testingStatus.status === "attempted" ? [i + 1] : []));
-  if (!setupTest || tested.length === 0) return "We haven’t tested this setup.";
-  return `${stepNumbers(tested)} tested by us on ${formatDate(setupTest.testedAt)}.`;
+  const tested = wholeSteps(steps);
+  const partly = wholeSteps(steps, true);
+  if (!setupTest || tested.length + partly.length === 0) return "We haven’t tested this setup.";
+  const on = `tested by us on ${formatDate(setupTest.testedAt)}`;
+  if (tested.length === 0) return `${stepNumbers(partly)} partly ${on}.`;
+  return `${stepNumbers(tested)} ${on}.${partly.length ? ` ${stepNumbers(partly)} tested in part.` : ""}`;
 }
 
 /** Names who decides, so an answer is never a bare "Not required". */

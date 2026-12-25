@@ -5,6 +5,7 @@ import { box, link } from "@/components/ui/box";
 import { EvidenceLabel } from "@/components/ui/evidence-label";
 import { Icon } from "@/components/ui/icon";
 import type { RunSource } from "@/lib/runs";
+import { sourceName } from "@/lib/source-name";
 import { RUN_STEPS } from "@/lib/steps";
 import { Elapsed } from "./elapsed";
 
@@ -106,7 +107,7 @@ export function RunSources({ sources, going }: { sources: RunSource[]; going: bo
         {sources.map((s) => (
           <li key={s.id} className="flex items-center justify-between gap-2.5 px-3.5 py-[9px]">
             <a href={s.url} target="_blank" rel="noreferrer" className="min-w-0 hover:text-accent hover:underline">
-              {s.title}
+              {sourceName(s)}
             </a>
             <EvidenceLabel label={s.kind} />
           </li>
