@@ -114,8 +114,8 @@ export function SourceLink({ source }: { source: Source }) {
       <a href={source.url} target="_blank" rel="noreferrer" className={link}>
         {source.title}
       </a>{" "}
-      <span className="break-all">({new URL(source.url).hostname})</span>, read{" "}
-      {formatDate(source.retrievedAt)}
+      <span className="break-all">({new URL(source.url).hostname})</span>,{" "}
+      {source.savedCopy ? "saved copy from" : "read"} {formatDate(source.retrievedAt)}
     </p>
   );
 }

@@ -1,6 +1,6 @@
 # Architecture
 
-How the project works today, and why. Live research is built, and switched off on the public site.
+How the project works today, and why. Live research is on.
 
 ## Validation is two separate checks
 
@@ -19,10 +19,10 @@ Evidence has three parts:
 
 It runs from the website after a site is confirmed, or from the command line with `npm run research`. Code is in `lib/research/`.
 
-1. **Search and read.** Essential official pages first, then one extra search for whatever essential is still missing. The AI sees our 15 questions (`look-again.ts`) before it reads, and saves up to 8 facts a page, those that answer a question first.
+1. **Search and read.** Essential official pages first, then one extra search for whatever essential is still missing. The AI sees our 16 questions (`look-again.ts`) before it reads, and saves up to 8 facts a page, those that answer a question first.
 2. **Trust other sites** the provider links to (rules below).
 3. **Check claims.** Code confirms each quote is on its page. A separate call then judges whether the quote supports the claim.
-4. **Look again.** The same 15 questions are checked against the claims, then against passages that code picks from the saved pages. Only what is still open may be called unknown.
+4. **Look again.** The same 16 questions are checked against the claims, then against passages that code picks from the saved pages. Only what is still open may be called unknown.
 5. **Decide.** With no official way to get access, stop with `no_outside_access` if the provider says so outright, or `not_enough_evidence`.
 6. **Write.** The model cites claims by id. Code adds the quotes, addresses, dates and labels, so the model cannot invent them. Questions the writer raises get the same second look.
 7. **Check the guide** against its claims, then validate structure and evidence.
@@ -35,8 +35,11 @@ Rules:
 - **Which open questions lower the status is fixed in code** (`affects`), never chosen by the model.
 - **If official pages disagree on whether access is open,** the guide is Partial and says so.
 - **Times from developers' posts are never shown as the provider's waiting time.** A community estimate is added by hand.
-- **Developer reports must be fresh** (`lib/reports.ts`). Forums and issue trackers are fetched with `use_cache: false`. Each report keeps its date, our copy's date and whether the case was open or resolved, and the writer sees all three. Code leaves a report out of any waiting time if a date is missing or our copy is more than 7 days older than the research. The same check runs on estimates added by hand.
-- **One rule picks the main blocker** (`lib/main-blocker.ts`): on the route for launching to other people, the first thing outside your control that stops everyone from connecting. Limits that affect only some users go under Blockers. If we don't know whether approval is needed, code makes that the main blocker.
+- **Every page is asked for fresh,** with `use_cache: false`. If that fails on an official page, we read the page service's saved copy, mark it `savedCopy` and show its date. The second try reserves its own money and time, and the page still counts once. We don't try again when a page may not be read.
+- **A scope list is called complete only when nothing suggests otherwise** (`scope-list.ts`). The question about the full list must be answered, no official page we read may list a scope the guide lacks, and a page with scope facts may not be cut off. In every other guide, older ones included, the page says the list may be incomplete.
+- **A blank developer portal is filled by code** from the step that creates the app, only with an official link found on a page we read. Otherwise it stays Unknown.
+- **Developer reports must be fresh** (`lib/reports.ts`), so they never use a saved copy. Each report keeps its date, our copy's date and whether the case was open or resolved, and the writer sees all three. Code leaves a report out of any waiting time if a date is missing or our copy is more than 7 days older than the research. The same check runs on estimates added by hand.
+- **One rule picks the main blocker** (`lib/main-blocker.ts`): when you launch to other people, the first thing outside your control that stops everyone from connecting. Limits that affect only some users go under Blockers. If we don't know whether approval is needed, code makes that the main blocker.
 - **No rating or judgment without a written rule.** The writer may not add one of its own.
 
 Trusting another site (`trust.ts`). All of these must hold:
@@ -50,7 +53,7 @@ Only that exact host is trusted, never its parent domain. On shared hosts such a
 Decisions:
 
 - **Separate calls, not one long conversation.** A long conversation is billed again for everything it has read on every turn.
-- **Spending limits:** $0.75 and 6 minutes a run. Each call reserves its worst-case cost first and is not sent if it could pass a limit.
+- **Spending limits:** $0.75 and 6 minutes a run. Each call reserves its worst-case cost first and is not sent if it could pass a limit. A prompt longer than expected reserves more. Page and search sizes are the API's to keep, so those calls also leave $0.25 to $0.35 unspent. Tests bill every call at its maximum, and searches and pages at double, with a second try for every page.
 - **3 searches a run:** 2 at the start and 1 for gaps. One search costs about $0.05 because its results are long. More would leave too little for reading.
 - **Our limits are our own choices,** not proven best values: 3 companies offered for a name, $0.75, 6 minutes and 10 pages a run.
 - **Everything is saved** in `research-runs/`, which is not committed because it holds copies of provider pages. `resume` redoes the later stages from saved pages.
@@ -73,7 +76,7 @@ Decisions:
 - **Before a guide joins the repo it goes through the [publishing checklist](publishing-checklist.md).** Guides made by visitors don't, so they keep their notice.
 - **Every guide says "Generated with AI. Not read in full by a person yet." at the top,** however it was made. Only `personReviewedAt` removes the notice. It is added by hand after Abhinav confirms reading that whole guide. AI-assisted review, "Tested by us" and "Checked by Abhinav" do not remove it, because they cover less than the whole guide.
 - **Waiting times are shown in the provider's own stages and units.** The total in days is our arithmetic and is never shown. `stages` is filled in by hand for Slack. A guide without it shows the published times from the wait's note.
-- **Approval is answered by route**, and each answer names who decides ("Slack review not required"). A route can carry a warning and its own sourced facts. These fields are filled in by hand for Slack.
+- **Approval is answered for each way to launch**, and each answer names who decides ("Slack review not required"). An answer can carry a warning and its own sourced facts. These fields are filled in by hand for Slack.
 - **"Do you need your own OAuth app?"** is answered for connecting directly and through Composio (`ownApp`). Composio's docs count as official only for what Composio offers, never for a provider's rules. Filled in by hand. A guide without it says Unknown. If Composio has a managed app, the section also says that existing users must reconnect if you switch to your own app later.
   - `directory` is the entry in Composio's directory, with the date we read it. Without one the page says Unknown.
 - **Setup times come from one table in `lib/effort.ts`.** A step saves its types of work, a reason, what must already exist and, for business work, what it depends on. It never saves a time. New guides get the types from the AI, and any time it writes for a step is dropped. The ranges are our starting judgment, not measurements.
@@ -102,14 +105,14 @@ All in `lib/limits.ts`, and all checked on the server.
 |---|---|
 | One run | $0.75 and 6 minutes |
 | The whole website, ever | `RESEARCH_BUDGET_USD`, never above $5.00. Nothing can be spent if it is missing |
-| New runs per visitor | 3 in 24 hours. Failed runs and retries count. Joining a run does not |
+| New runs per visitor | 5 in 24 hours. Failed runs and retries count. Joining a run does not |
 | Name lookups per visitor | 10 in 24 hours. A repeated name is free for 30 days |
 | Runs at a time per app | 1. Others join it |
 
 - **Money is set aside before it is spent.** A run holds its full $0.75 from the start and frees what is left when it ends. Runs take turns to start, so two can't both take the last of the budget.
 - **Each call is recorded before it is sent,** at the most it could cost, then corrected. If the server stops halfway, the higher amount stays.
 - **A name lookup costs at most $0.024** and counts towards the total.
-- **A visitor is a keyed code made from their network address.** The address is never saved. A code older than two days is cleared when the next run starts. People on one network share a count.
+- **A visitor is an internet connection, not a device:** a keyed code made from the network address. The address is never saved. A code older than two days is cleared when the next run starts. People on one network share a count.
 - **At a limit** saved guides keep working and the page says which limit was reached.
 - **Paid research on this computer has its own limit,** $3.60 in all (`PROJECT_LIMIT`). It covers the command line and `npm run local -- live`, and is separate from the public site's budget.
 
@@ -129,7 +132,7 @@ Tables are in `db/schema.sql`: runs, the pages they read, their costs, and guide
 
 One Railway service in Amsterdam (`europe-west4-drams3a`), near the database in Ireland (`eu-west-1`). Region and health check are set in Railway's dashboard, because its config file format stops working on 1 January 2027.
 
-- **Only `DATABASE_URL` is set on Railway.** There is no Anthropic key there, because live research is off.
+- **Railway holds the database address, the Anthropic key, `RESEARCH_MODE` and `RESEARCH_BUDGET_USD`.** Live research needs all four. Without any one of them it is off.
 - **Pretend mode cannot run there.** It must be asked for, and it stays off on any server where Railway's own settings are present. Starting a run and opening a run page are both refused by the server.
 - **The health check uses the home page,** which does not need the database, so a database outage does not take the site down. Search waits at most 3 seconds for the database, then shows the guides in the repo.
 
@@ -143,7 +146,7 @@ One Railway service in Amsterdam (`europe-west4-drams3a`), near the database in 
 | Partial | A prerequisite or essential step is missing or not confirmed, or we don't know whether approval is needed |
 | Guide ready | How to get access, prerequisites and whether approval is needed all have sources. This covers apps that other people will connect to, not apps only you use |
 
-- **It judges the route where other people connect.** Each approval route has an `audience`. Routes marked `own_use` are ignored. A route with no audience is judged.
+- **It judges the ways other people connect.** Each approval answer has an `audience`. Those marked `own_use` are ignored. One with no audience is judged.
 - **Supported means Official, or Inferred with a quote.** Community posts alone don't count.
 - **Gaps in `checkRecord.unverified` lower the status only if marked `affects`.** Marking one is a judgement made by a person.
 - **Missing times, fees, listing details and blockers don't change the status.** They are shown as Unknown.
@@ -189,7 +192,7 @@ that has nothing specific to say. Only the first step starts open. Quotes, test 
 folded, each with a count. Warnings are never inside a fold. `open-linked.tsx` opens whatever hides
 the part of the page an address points to.
 
-Cards on the home page use `shortWait()`. It names the route or says how many routes have no time,
+Cards on the home page use `shortWait()`. If we don't know whether approval is needed, it says that first. It names the way to launch or says how many have no time,
 so a short value never passes for a general answer. If another group's published time is longer, it gives that too. Cards use a group's `shortGroup` name if it has one.
 
 If the provider doesn't say who a time is for, the wait's `covers` says so beside it and at the top of the guide.
@@ -204,7 +207,7 @@ and its unit on one line. Changes to a guide's claims are listed in its correcti
 
 ## What is still unknown
 
-`lib/open-items.ts` turns our standard questions into plain statements. If the guide answers one for some routes, only the routes that are left are listed. This is wording only and never changes the status. When approval is unknown for a route where other people connect, the guide offers a short question to send to the provider.
+`lib/open-items.ts` turns our standard questions into plain statements. If the guide answers one for some ways to launch, only those that are left are listed. This is wording only and never changes the status. When approval is unknown for a way other people connect, the guide offers a short question to send to the provider.
 
 ## Made-up guides
 
@@ -218,7 +221,7 @@ There are no accounts. The theme follows the device until someone uses the switc
 
 ## Several products
 
-A provider such as Zoho has many products, and one product's rule or review time may not hold for another. Each step, approval route (with its wait) and blocker lists its `products`. The writer names them, and code keeps the names only if a cited page contains them. An empty list means the provider as a whole. If we can't tell, the guide says so. Nothing is shown when a guide covers one product.
+A provider such as Zoho has many products, and one product's rule or review time may not hold for another. Each step, approval answer (with its wait) and blocker lists its `products`. The writer names them, and code keeps the names only if a cited page contains them. An empty list means the provider as a whole. If we can't tell, the guide says so. Nothing is shown when a guide covers one product.
 
 ## Composio's OAuth directory
 

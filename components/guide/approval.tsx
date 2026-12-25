@@ -15,6 +15,9 @@ import { WaitTime } from "./wait-time";
 export function Approval({ guide }: { guide: Guide }) {
   return (
     <GuideSection id="approval" title="Approval">
+      <p className="mb-2 text-muted">
+        Approval can depend on who will use your app. Find the case that matches your plan.
+      </p>
       <ul className={box}>
         {guide.verification.map((route) => (
           <Route key={route.condition} guide={guide} route={route} />

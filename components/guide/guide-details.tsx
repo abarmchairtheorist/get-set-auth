@@ -142,7 +142,9 @@ function Scopes({ guide }: { guide: Guide }) {
     return (
       <>
         <p className="mb-2 text-muted">
-          These are the scopes named in the pages we read. Your app may need others.
+          {guide.scopeListComplete
+            ? "These are the scopes the pages we read list. Your app may not need all of them."
+            : "This list may be incomplete. It has only the scopes we saved from the pages we read, so check the provider’s own list."}
         </p>
         <ul className={rows}>
           {scopes.map((scope) => (

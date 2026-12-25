@@ -1156,7 +1156,7 @@
       },
       "answer": "Slack review not required",
       "warning": {
-        "text": "Do not use this route to sell an app. Slack says the Marketplace is the only appropriate channel for commercial distribution.",
+        "text": "Don't use unlisted distribution to sell an app. Slack says the Marketplace is the only appropriate channel for commercial distribution.",
         "evidence": {
           "label": "official",
           "support": [
@@ -1810,7 +1810,7 @@
         "checkedAt": "2026-12-24T06:35:03.530Z"
       },
       {
-        "statement": "Do not use this route to sell an app. Slack says the Marketplace is the only appropriate channel for commercial distribution.",
+        "statement": "Don't use unlisted distribution to sell an app. Slack says the Marketplace is the only appropriate channel for commercial distribution.",
         "method": "source",
         "checkedAt": "2026-12-24T06:45:57.912Z"
       },
@@ -2100,7 +2100,13 @@
       {
         "before": "Main blocker: Some workspaces limit which apps people can install",
         "after": "Main blocker: You need 10 active workspaces for a Marketplace listing",
-        "reason": "The rule now names what stops everyone on the route for launching to other people. An install limit affects only the workspaces that set one, so it is now listed under Blockers. No source or quote changed."
+        "reason": "The rule now names what stops everyone when you launch to other people. An install limit affects only the workspaces that set one, so it is now listed under Blockers. No source or quote changed."
+      },
+      {
+        "before": "Do not use this route to sell an app.",
+        "after": "Don't use unlisted distribution to sell an app.",
+        "reason": "Wording only. \"This route\" did not say which way of sharing it meant.",
+        "foundBy": "ai_assisted_review"
       }
     ],
     "unverified": [

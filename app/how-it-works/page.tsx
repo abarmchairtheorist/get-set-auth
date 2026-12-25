@@ -64,6 +64,8 @@ const next = [
   },
   { title: "Recheck old guides regularly", text: "before growing to 100." },
   { title: "Community reports.", text: "A developer’s report would make us read the official pages again." },
+  { title: "Choose pages by unanswered question,", text: "with a cheaper reread." },
+  { title: "Use a cheaper model for simple steps", text: "to lower cost." },
 ];
 
 /** Reads the setting from the running site, so it never promises research that is off. */

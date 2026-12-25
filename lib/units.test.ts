@@ -21,9 +21,9 @@ test("the Guides table does not turn a mixed answer into a plain one", () => {
   assert.deepEqual(
     guides.map((g) => [g.slug, approvalNeed(g), testedShare(g)]),
     [
-      ["slack", "Required for some routes", "4 of 7 steps"],
-      ["shopify", "Required for some routes", "Not tested"],
-      ["zoho", "Unknown for some routes", "Not tested"],
+      ["slack", "Required for some ways to launch", "4 of 7 steps"],
+      ["shopify", "Required for some ways to launch", "Not tested"],
+      ["zoho", "Unknown for some ways to launch", "Not tested"],
       ["swiggy", "Required", "Not tested"],
     ],
   );

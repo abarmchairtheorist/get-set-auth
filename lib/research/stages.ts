@@ -135,6 +135,31 @@ const ReadingSchema = z.object({
   ownSites: z.array(z.string()),
 });
 
+/** Reasons a saved copy might still work. A page we are not allowed to read stays unread. */
+const TRY_SAVED_COPY = new Set(["url_not_accessible", "too_many_requests", "unavailable", "not_fetched"]);
+
+const fetchTool = (tokens: number, fresh: boolean) => ({
+  type: "web_fetch_20260318" as const,
+  name: "web_fetch" as const,
+  max_uses: 1,
+  max_content_tokens: tokens,
+  allowed_callers: ["direct" as const],
+  // Needs web_fetch_20260309 or later. Without it we may get a copy that is months old.
+  ...(fresh && { use_cache: false }),
+});
+
+/** The page in a reply, or why there is none. */
+function fetchedPage(
+  content: Reply<unknown>["content"],
+): { url: string; copiedAt: string | null; title: string | null; text: string } | { error: string } {
+  const result = content.find((block) => block.type === "web_fetch_tool_result");
+  if (!result) return { error: "not_fetched" };
+  if (result.content.type !== "web_fetch_result") return { error: result.content.error_code };
+  const { url, retrieved_at, content: document } = result.content;
+  if (document.source.type !== "text") return { error: "Not a text page" };
+  return { url, copiedAt: retrieved_at ?? null, title: document.title, text: document.source.data };
+}
+
 export type Reading = {
   page: Page;
   claims: Omit<Claim, "id">[];
@@ -144,6 +169,10 @@ export type Reading = {
   ownSites: string[];
 };
 
+/**
+ * Reads a page fresh. If that fails on an official page, reads the saved copy instead,
+ * and marks it. The second try reserves its own money and time like any other call.
+ */
 export async function readPage(
   claude: Asker,
   provider: Provider,
@@ -151,10 +180,23 @@ export async function readPage(
   id: string,
   keep = LIMITS.keepForWriting,
 ): Promise<Reading | { url: string; error: string }> {
+  const fresh = await readCopy(claude, provider, url, id, keep, true);
   // Forums and issue trackers change, so an old copy won't do.
-  const report = !isOfficialPage(url, provider.domains);
+  if (!("error" in fresh) || !isOfficialPage(url, provider.domains) || !TRY_SAVED_COPY.has(fresh.error)) return fresh;
+  console.log(`  Could not read ${url} fresh (${fresh.error}). Trying the saved copy`);
+  return readCopy(claude, provider, url, id, keep, false);
+}
+
+async function readCopy(
+  claude: Asker,
+  provider: Provider,
+  url: string,
+  id: string,
+  keep: number,
+  fresh: boolean,
+): Promise<Reading | { url: string; error: string }> {
   const { data, content } = await claude.ask({
-    call: `read-${id}`,
+    call: fresh ? `read-${id}` : `read-${id}-saved`,
     system: `You extract facts from one web page. ${SUBJECT} ${UNTRUSTED}
 Fetch the page once, then answer.
 
@@ -165,7 +207,8 @@ Use topic registration only for how an outside developer gets OAuth access: crea
 "postedAt" and "state" are for posts on forums, issue trackers and blogs. "postedAt" is the date shown on the post the quote comes from, as YYYY-MM-DD, or null if the page shows none. Never work it out. "state" is "resolved" if the page shows how the developer's case ended, "open" if it had not ended by the last post, otherwise "unknown". Read to the last post first: a later reply can change an earlier one. Use null for both on the provider's own pages.
 Look for answers to these questions first:
 ${QUESTIONS.map((q) => `- ${q.text}`).join("\n")}
-Return at most ${LIMITS.factsPerPage} claims: first the ones that answer a question above, then anything else important. Skip questions the page does not answer. Never stretch a quote to fit one. Return none if the page is irrelevant or did not load.
+Return at most ${LIMITS.factsPerPage} claims: first the ones that answer a question above, then anything else important. Skip questions the page does not answer. Never stretch a quote to fit one.
+If the page lists the scopes an app can request, save the whole list as one claim with topic scopes. "text" names every scope in it and what each allows. "quote" is the whole list, up to 200 words. If the list is longer, use one more claim for the next part. Return none if the page is irrelevant or did not load.
 "links" lists up to 5 full URLs on the page that likely cover registration, review, distribution or limits in more depth.
 "ownSites" lists up to 3 full URLs on the page that lead to this provider's own developer site or documentation on a different domain. Leave out partners, customers, tools, libraries, social media and blogs. It is usually empty.`,
     prompt: `Provider: ${provider.name}\nPage: ${url}`,
@@ -175,38 +218,22 @@ Return at most ${LIMITS.factsPerPage} claims: first the ones that answer a quest
     inputCeiling: 20_000,
     cache: true,
     keep,
-    tools: [
-      {
-        type: "web_fetch_20260318",
-        name: "web_fetch",
-        max_uses: 1,
-        max_content_tokens: LIMITS.pageTokens,
-        allowed_callers: ["direct"],
-        // Needs web_fetch_20260309 or later.
-        ...(report && { use_cache: false }),
-      },
-    ],
+    tools: [fetchTool(LIMITS.pageTokens, fresh)],
   });
 
-  const result = content.find((block) => block.type === "web_fetch_tool_result");
-  if (!result) return { url, error: "The page was not fetched" };
-  if (result.content.type !== "web_fetch_result") {
-    return { url, error: result.content.error_code };
-  }
-  const { source, title } = result.content.content;
-  if (source.type !== "text") return { url, error: "Not a text page" };
-
-  const finalUrl = result.content.url;
+  const result = fetchedPage(content);
+  if ("error" in result) return { url, error: result.error };
+  const { url: finalUrl, title, text: pageText, copiedAt } = result;
   const kind = isOfficialPage(finalUrl, provider.domains) ? "official" : "community";
-  const copiedAt = result.content.retrieved_at ?? null;
   return {
     page: {
       id,
       url: finalUrl,
       title: title || finalUrl,
-      text: source.data,
+      text: pageText,
       retrievedAt: new Date(copiedAt ?? Date.now()).toISOString(),
       kind,
+      ...(!fresh && { savedCopy: true as const }),
     },
     claims: data.claims.slice(0, LIMITS.factsPerPage).map(({ topic, text, quote, postedAt, state }) => ({
       topic,
@@ -460,42 +487,43 @@ export async function readRest(
     .sort((a, b) => relevance(b) - relevance(a))
     .slice(0, REST.pages);
 
+  const fetchWhole = async (page: Page, fresh: boolean) => {
+    const { content } = await claude.ask({
+      call: `read-rest-${page.id}${fresh ? "" : "-saved"}`,
+      system: `You fetch one web page so that its text can be saved. ${UNTRUSTED}
+Fetch the page once, then answer with fetched set to true or false. Do nothing else.`,
+      prompt: `Page: ${page.url}`,
+      schema: z.object({ fetched: z.boolean() }),
+      maxTokens: 1500,
+      effort: "low",
+      inputCeiling: REST.tokens + 4_000,
+      keep: KEEP_FOR_GUIDE,
+      tools: [fetchTool(REST.tokens, fresh)],
+    });
+    return fetchedPage(content);
+  };
+
   const longer: Page[] = [];
   for (const page of cutOff) {
     try {
-      const { content } = await claude.ask({
-        call: `read-rest-${page.id}`,
-        system: `You fetch one web page so that its text can be saved. ${UNTRUSTED}
-Fetch the page once, then answer with fetched set to true or false. Do nothing else.`,
-        prompt: `Page: ${page.url}`,
-        schema: z.object({ fetched: z.boolean() }),
-        maxTokens: 1500,
-        effort: "low",
-        inputCeiling: REST.tokens + 4_000,
-        keep: KEEP_FOR_GUIDE,
-        tools: [
-          {
-            type: "web_fetch_20260318",
-            name: "web_fetch",
-            max_uses: 1,
-            max_content_tokens: REST.tokens,
-            allowed_callers: ["direct"],
-          },
-        ],
-      });
-      const result = content.find((block) => block.type === "web_fetch_tool_result");
-      if (result?.content.type !== "web_fetch_result") continue;
-      const { source } = result.content.content;
-      if (source.type !== "text" || source.data.length <= page.text.length) continue;
+      // A page that could not be read fresh a moment ago is not tried fresh again.
+      let fresh = !page.savedCopy;
+      let result = await fetchWhole(page, fresh);
+      if (fresh && "error" in result && TRY_SAVED_COPY.has(result.error)) {
+        fresh = false;
+        result = await fetchWhole(page, fresh);
+      }
+      if ("error" in result || result.text.length <= page.text.length) continue;
       // Quotes we already use must still be on the page.
       const quotes = kept.filter((c) => c.pageId === page.id).flatMap(quotesOf);
-      const text = quotes.every((quote) => hasQuote(source.data, quote))
-        ? source.data
-        : `${page.text}\n\n${source.data}`;
+      const text = quotes.every((quote) => hasQuote(result.text, quote))
+        ? result.text
+        : `${page.text}\n\n${result.text}`;
       longer.push({
         ...page,
         text,
-        retrievedAt: new Date(result.content.retrieved_at ?? Date.now()).toISOString(),
+        retrievedAt: new Date(result.copiedAt ?? Date.now()).toISOString(),
+        savedCopy: fresh ? undefined : true,
       });
     } catch (error) {
       if (!(error instanceof BudgetError)) throw error;
@@ -729,9 +757,10 @@ export async function answerQuestions(
   const { data } = await claude.ask({
     call,
     system: `You look for answers to open questions in passages from web pages a researcher saved. ${SUBJECT} ${UNTRUSTED}
-Give one answer for every question. If the answer differs by situation, such as own use, unlisted and public distribution, give one for each.
+Give one answer for every question. If the answer differs by situation, such as own use, unlisted and public distribution, give one for each. If a list runs over several passages, give one for each passage.
+- For the question on which scopes an app can request, "claims" is right only if the claims name every scope the passages list. Otherwise answer with the passages, naming each scope and what it allows.
 - "claims": the listed claims already answer it. Put their ids in claimIds.
-- "passage": a passage answers it. "text" is the answer in one sentence, saying only what the passage says or directly implies. "quotes" holds one or two passages copied word for word, 5 to 50 words each. For a table, quote its header row and the row that answers.
+- "passage": a passage answers it. "text" is the answer in one sentence, saying only what the passage says or directly implies. "quotes" holds one or two passages copied word for word, 5 to 50 words each, or up to 200 words for a list of scopes. For a table, quote its header row and the row that answers.
 - "not_found": neither answers it. Prefer this to a guess. A page that does not mention something has not answered.
 Leave unused fields empty, or null for passageId.`,
     prompt: JSON.stringify(
@@ -745,7 +774,8 @@ Leave unused fields empty, or null for passageId.`,
     ),
     schema: AnswersSchema,
     keep,
-    maxTokens: 4000,
+    // Room for every answer. A few questions reserve less.
+    maxTokens: Math.min(4500, 1500 + 250 * questions.length),
     effort: "low",
     inputCeiling: 28_000,
   });
@@ -915,15 +945,15 @@ Content
 - "developer" is what the person must do themselves: sign in, accept terms, make decisions, submit. "agent" is what the reader's own AI assistant, such as a coding assistant, can do from outside the portal: draft text, prepare a manifest, check a configuration. Be specific to this app and step. Use null instead of a line that would fit any app, such as "Fix bugs found in testing". One of the two must have an answer.
 - Automatic client registration: say in that step that the client registers itself, the address it registers at, and whether a secret is issued, as far as the claims say. Never tell the developer to look up a client ID or secret that is not issued to them.
 - values: exact strings from the claims that are worth copying. Mark parts to replace like YOUR_DOMAIN.
-- verification: list the way most developers let other people connect first. One entry for each situation that changes the answer, such as own use compared with public distribution. audience is "own_use" only when the app is used solely on the developer's own account or organization, otherwise "others". In wait, use "estimate" only if a claim gives a time: maxDays is the total of the published maximums converted to calendar days, or null if none is published. minDays is null unless a minimum is published. A time with no upper limit, such as "4+ weeks", is an estimate with minDays 28 and maxDays null. note gives the published times in the provider's own words and units, stage by stage, and nothing else. A time belongs only to the group its claim names, such as enterprise partners: give that group its own entry and name it in condition, and use "not_published" for the others. Use "not_published" if review exists but no claim gives a time; "not_required" if a claim says there is no review; otherwise "unknown", with the reason in note.
+- verification: list the way most developers let other people connect first. One entry for each situation that changes the answer, such as own use compared with public distribution. condition: say who will use the app, in plain words a first-time reader understands, such as "People at other companies can install your app". If the provider has its own name for this, put it in brackets after the plain words. Never use a setting's name on its own. audience is "own_use" only when the app is used solely on the developer's own account or organization, otherwise "others". In wait, use "estimate" only if a claim gives a time: maxDays is the total of the published maximums converted to calendar days, or null if none is published. minDays is null unless a minimum is published. A time with no upper limit, such as "4+ weeks", is an estimate with minDays 28 and maxDays null. note gives the published times in the provider's own words and units, stage by stage, and nothing else. A time belongs only to the group its claim names, such as enterprise partners: give that group its own entry and name it in condition, and use "not_published" for the others. Use "not_published" if review exists but no claim gives a time; "not_required" if a claim says there is no review; otherwise "unknown", with the reason in note.
 - products, on steps, verification and blockers: if the pages cover several of the provider's products, list the ones the item applies to, named exactly as its cited pages name them. Use [] if the cited pages are about the provider as a whole, or if it has only one product. A rule, limit or waiting time from one product's page applies to that product only: name the product in the text as well, and give products with different reviews separate verification entries.
-- blockers: what can stop or delay the developer, in the order they would meet them. someoneElse is true only when it is outside the reader's control, such as a decision by the provider or needing a number of customers first. stopsEveryone is true only when it stops everyone from connecting on the route for launching to other people. It is false when it affects only some users, such as one region, plan or workspace, and when it applies only to the reader's own use. Our code picks the main blocker by this rule: "${MAIN_BLOCKER_RULE}" If the claims don't settle whether approval is needed, our code says so, so leave that out.
-- scopes: requirement is "required" only if a claim says every app needs the scope, otherwise "optional". sensitivity uses the provider's own label for the scope, otherwise "unknown".
+- blockers: what can stop or delay the developer, in the order they would meet them. someoneElse is true only when it is outside the reader's control, such as a decision by the provider or needing a number of customers first. stopsEveryone is true only when it stops everyone from connecting when you launch to other people. It is false when it affects only some users, such as one region, plan or workspace, and when it applies only to the reader's own use. Our code picks the main blocker by this rule: "${MAIN_BLOCKER_RULE}" If the claims don't settle whether approval is needed, our code says so, so leave that out.
+- scopes: list every scope the claims name, each once, with a purpose of at most 12 words. requirement is "required" only if a claim says every app needs the scope, otherwise "optional". sensitivity uses the provider's own label for the scope, otherwise "unknown".
 - readyToUse: only if a claim confirms the provider supports an app manifest or pre-filled link. For a manifest, value is valid JSON using only fields that claims confirm. Otherwise leave it empty.
 - agentSummary and developerSummary: one sentence each, starting with a verb such as "Draft" or "Sign in". The page shows them under "What your AI assistant can do" and "What you need to do yourself". Where the text needs a name for it, write "your AI assistant", never "agent".
 
 Style: plain, direct and specific. Short sentences. No marketing language.
-- Speak to the reader as "you". Never write "the developer" for the reader. Do not write "we", except in "the pages we read".
+- Speak to the reader as "you". Never write "the developer" for the reader. Do not write "we", except in "the pages we read". Say "way to launch", never "route", for how the app reaches other people.
 - US spelling. Never change the spelling or wording of a quote, a name or a page title.
 - Numerals for times and counts. Write ranges with "to", such as "24 to 48 hours", and open-ended times as "4 weeks or more", never "4+ weeks". A provider's time keeps its numbers and units.
 - Sentence case for titles. Full sentences end with a period, titles and labels do not. Never join a list with semicolons.

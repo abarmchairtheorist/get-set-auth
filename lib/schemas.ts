@@ -28,6 +28,8 @@ export const SourceSchema = z.object({
   /** Not trusted as written. lib/evidence.ts checks it against recognised domains. */
   kind: z.enum(["official", "community"]),
   retrievedAt: z.iso.datetime(),
+  /** We could not read the page fresh, so `retrievedAt` is the date of a saved copy. */
+  savedCopy: z.literal(true).optional(),
 });
 
 /**
@@ -305,6 +307,8 @@ const GuideShape = z.object({
   developerPortal: webUrl.nullable(),
   oauthDocs: webUrl.nullable(),
   summary: text,
+  /** Set only when we found no sign of scopes missing from the list. Without it, the page says it may be incomplete. */
+  scopeListComplete: z.literal(true).optional(),
   /** What the extra time to launch covers, when some developers can skip it. */
   launchNote: text.optional(),
   /** Follows the rule in lib/main-blocker.ts. Null when no listed blocker does. */

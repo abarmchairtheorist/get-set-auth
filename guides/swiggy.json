@@ -1117,7 +1117,7 @@
         "status": "estimate",
         "minDays": 14,
         "maxDays": 14,
-        "covers": "Swiggy doesn't say who this covers.",
+        "covers": "Swiggy doesn't say who “a couple of weeks” covers.",
         "evidence": {
           "label": "official",
           "support": [
@@ -1961,6 +1961,12 @@
         "before": "In the Approval list, \"Typically a couple of weeks\" stood beside individual developers with no caveat.",
         "after": "The list now also says: \"Swiggy doesn't say who this covers.\"",
         "reason": "The caveat showed only at the top and after opening the row, so the time looked confirmed for individual developers."
+      },
+      {
+        "before": "Swiggy doesn't say who this covers.",
+        "after": "Swiggy doesn't say who “a couple of weeks” covers.",
+        "reason": "Wording only. \"This\" did not say which time it meant.",
+        "foundBy": "ai_assisted_review"
       }
     ],
     "unverified": [

@@ -104,7 +104,7 @@ const Blocker = ({ row }: { row: GuideRow }) =>
 function Table({ rows }: { rows: GuideRow[] }) {
   return (
     <div className="hidden overflow-hidden rounded-lg border border-border bg-raised md:block">
-      <table className="w-full text-left text-sm/[18px]">
+      <table className="w-full text-left text-sm/[18px] [overflow-wrap:break-word]">
         <caption className="sr-only">Guides</caption>
         <thead className="bg-surface text-xs text-muted">
           <tr>
@@ -119,7 +119,7 @@ function Table({ rows }: { rows: GuideRow[] }) {
           {rows.map((r) => (
             <tr key={r.slug} className="align-top *:px-2.5 *:py-3 *:first:pl-3.5 *:last:pr-3.5">
               <th scope="row" className="font-normal">
-                <Link href={`/guides/${r.slug}`} className="type-name flex items-center gap-2 [overflow-wrap:break-word] hover:text-accent">
+                <Link href={`/guides/${r.slug}`} className="type-name flex items-center gap-2 hover:text-accent">
                   <LetterTile name={r.name} />
                   {r.name}
                 </Link>

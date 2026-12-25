@@ -1,7 +1,8 @@
 import { withoutStepTime, withoutTimes, WORK } from "../effort.ts";
-import { isOnDomain } from "../evidence.ts";
+import { isOnDomain, plainText } from "../evidence.ts";
 import { approvalIsUnknown, approvalUnknownTitle } from "../main-blocker.ts";
 import type { Evidence, Guide } from "../../types/guide.ts";
+import { missesScopes } from "./scope-list.ts";
 import type { Statement } from "./stages.ts";
 import {
   quotesOf,
@@ -34,6 +35,17 @@ const describeWait = (wait: Wait) =>
       ? "No provider review is needed"
       : null;
 
+const LONG_QUOTE = 700;
+
+/** The part of a long passage around a name, or all of it if it is short or lacks the name. */
+function aroundName(passage: string, name: string): string {
+  if (passage.length <= LONG_QUOTE) return passage;
+  // Whole names only, in the quote itself: "read" is also inside "issues:read".
+  const quote = plainText(passage.slice(passage.indexOf("\nQuote: ") + 1));
+  const at = quote.search(new RegExp(`(?<![\\w:./-])${name.replace(/[^\w]/g, "\\$&")}(?![\\w:/-])`));
+  return at === -1 ? passage : `Quote: ... ${quote.slice(Math.max(0, at - 200), at + name.length + 300)} ...`;
+}
+
 /** Every sentence in the draft that cites a claim, ready for the support check. */
 export function draftStatements(draft: Draft, claims: Claim[]): Statement[] {
   const quotes = new Map(
@@ -52,7 +64,11 @@ export function draftStatements(draft: Draft, claims: Claim[]): Statement[] {
     add(`step-${i}`, s.description, s.claimIds);
     if (s.waiting) add(`step-wait-${i}`, s.waiting.text, s.waiting.claimIds, true);
   });
-  draft.scopes.forEach((s, i) => add(`scope-${i}`, `${s.name}: ${s.purpose}`, s.claimIds));
+  // One long quote can back many scopes. Each check gets only the part around its own.
+  draft.scopes.forEach((s, i) => {
+    const evidence = s.claimIds.flatMap((id) => quotes.get(id) ?? []).map((q) => aroundName(q, s.name));
+    if (evidence.length > 0) statements.push({ id: `scope-${i}`, text: `${s.name}: ${s.purpose}`, evidence: evidence.join("\n"), exact: false });
+  });
   draft.blockers.forEach((b, i) =>
     add(`blocker-${i}`, `${b.title}. ${b.detail}`, b.claimIds),
   );
@@ -262,6 +278,23 @@ export function buildGuide(input: {
       ? url
       : null;
 
+  /** A blank portal is filled from the step that creates the app, by the same rule as any other address. */
+  const portalFromSteps = () => {
+    const isPage = new Set(pages.map((page) => page.url.replace(/[#?].*$/, "").replace(/\/$/, "")));
+    for (const [i, step] of draft.steps.entries()) {
+      if (steps[i].access !== "self_serve") continue;
+      const cited = step.claimIds.flatMap((id) => claims.get(id) ?? []);
+      const texts = [...step.values.map((v) => v.value), step.description, ...cited.map((c) => c.text)];
+      const urls = texts.flatMap((text) => text.match(/https:\/\/[^\s)\]>"'`]+/g) ?? []).map((url) => url.replace(/[.,;:]+$/, ""));
+      // A page we read is documentation. A token or authorization address is for code, not people.
+      const portal = urls.find(
+        (url) => officialUrl(url) && !isPage.has(url.replace(/[#?].*$/, "").replace(/\/$/, "")) && !/\/(authorize|token|access_token|callback)\b/i.test(url),
+      );
+      if (portal) return portal;
+    }
+    return null;
+  };
+
   /** A wait is kept only if the provider's own page states it. */
   const waitingIn = ({ waiting }: Draft["steps"][number], i: number) => {
     if (!waiting?.text) return {};
@@ -394,9 +427,12 @@ export function buildGuide(input: {
     slug: provider.slug,
     appName: provider.name,
     website: provider.website,
-    developerPortal: officialUrl(draft.developerPortal),
+    developerPortal: officialUrl(draft.developerPortal) ?? portalFromSteps(),
     oauthDocs: officialUrl(draft.oauthDocs),
     summary: draft.summary,
+    ...(draft.scopes.length > 0 &&
+      !(input.open ?? []).some((q) => q.question === "scope_list") &&
+      !missesScopes(draft.scopes.map((s) => s.name), checked.kept, pages) && { scopeListComplete: true as const }),
     mainBlockerId,
     responsibilitySummary: {
       agent: draft.agentSummary,
@@ -442,12 +478,13 @@ export function buildGuide(input: {
     ...guide,
     sources: pages
       .filter((page) => cited.has(page.id))
-      .map(({ id, url, title, kind, retrievedAt }) => ({
+      .map(({ id, url, title, kind, retrievedAt, savedCopy }) => ({
         id,
         url,
         title,
         kind,
         retrievedAt,
+        ...(savedCopy && { savedCopy }),
       })),
   });
 }

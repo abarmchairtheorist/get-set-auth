@@ -34,6 +34,8 @@ export type Page = {
   text: string;
   retrievedAt: string;
   kind: "official" | "community";
+  /** Set when a fresh read failed, so this is the page service's saved copy from `retrievedAt`. */
+  savedCopy?: true;
 };
 
 export type Claim = {
@@ -137,7 +139,7 @@ export const DraftSchema = z.object({
       resolution: z.string().nullable(),
       /** True when it is outside the reader's control. */
       someoneElse: z.boolean(),
-      /** False when it affects only some users, or a route that isn't for other people. */
+      /** False when it affects only some users, or a way to launch that isn't for other people. */
       stopsEveryone: z.boolean(),
       claimIds,
     }),

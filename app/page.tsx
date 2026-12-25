@@ -11,7 +11,7 @@ export default function Home() {
     <Page>
       <h1 className="type-hero max-w-[14em]">Understand OAuth setup before you start.</h1>
       <p className="mt-2 mb-[22px] text-[16px]/[24px] text-muted">
-        See what an app’s OAuth setup and approval take, with sources.
+        See what an app’s OAuth setup and approval take. Provider rules and approval times have sources.
       </p>
       <HomeSearch />
 

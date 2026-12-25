@@ -102,7 +102,7 @@ async function Search({ searchParams }: Pick<PageProps<"/search">, "searchParams
 
 const GUIDE_HAS = [
   "Your first step",
-  "Time to a test app",
+  "Time to build a working test app",
   "Approval and how long it may take",
   "What your AI assistant can do, and what you need to do yourself",
 ];

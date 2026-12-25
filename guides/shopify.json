@@ -1254,7 +1254,7 @@
                 "quote": "It’s about 9-10 business days - I’ve had 3 rejected reviews and it was 10, 9 and 9 business days each time."
               }
             ],
-            "state": "resolved"
+            "state": "unknown"
           },
           {
             "waited": "12 days until the first review, which found an issue",
@@ -1942,6 +1942,12 @@
         "before": "Plan for about 30 days.",
         "after": "Plan for about 30 days for App Store apps.",
         "reason": "The reports behind this advice are about App Store review. Custom apps for a single merchant don't need it."
+      },
+      {
+        "before": "Forum report from November 30, 2026: resolved.",
+        "after": "Forum report from November 30, 2026: outcome unknown.",
+        "reason": "All 3 reviews were rejected, and the post doesn't say how it ended. The estimate counts how long finished reviews took, so it doesn't change.",
+        "foundBy": "ai_assisted_review"
       }
     ],
     "unverified": [

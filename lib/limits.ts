@@ -5,8 +5,8 @@ export const CAPS = {
   runMinutes: 6,
   /** The most the whole website can ever be allowed to spend. */
   totalUsd: 5,
-  /** In any 24 hours. Joining a run or reading a guide is not counted. */
-  runsPerVisitor: 3,
+  /** Per internet connection, in any 24 hours. Joining a run or reading a guide is not counted. */
+  runsPerVisitor: 5,
   lookupsPerVisitor: 10,
 };
 

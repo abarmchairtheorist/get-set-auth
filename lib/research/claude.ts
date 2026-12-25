@@ -32,6 +32,13 @@ export type Request<T extends z.ZodType> = {
   keep?: number;
 };
 
+/**
+ * A high guess at the tokens in our own text, at 2 bytes each. Real calls came to about 4.
+ * So a prompt longer than expected reserves more, and never costs more than it reserved.
+ */
+const mostTokens = ({ system, schema }: Request<z.ZodType>, messages: Anthropic.MessageParam[]) =>
+  Math.ceil(Buffer.byteLength(system + JSON.stringify(messages) + JSON.stringify(zodOutputFormat(schema).schema)) / 2);
+
 /** The model stopped before finishing its answer, so there is nothing safe to use. */
 export class StoppedEarlyError extends Error {
   readonly call: string;
@@ -102,9 +109,11 @@ export class Claude {
     request: Request<z.ZodType>,
     messages: Anthropic.MessageParam[],
   ): Promise<Anthropic.Message> {
+    const input = Math.max(request.inputCeiling, request.tools ? 0 : mostTokens(request, messages));
     const worstCase = costOf({
-      inputTokens: request.inputCeiling,
-      cacheWriteTokens: 0,
+      inputTokens: request.cache ? 0 : input,
+      // Storing the instructions for later calls costs a little more than sending them.
+      cacheWriteTokens: request.cache ? input : 0,
       cacheReadTokens: 0,
       outputTokens: request.maxTokens,
       searches: request.maxSearches ?? 0,

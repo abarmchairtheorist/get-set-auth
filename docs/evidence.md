@@ -1,6 +1,6 @@
 # Evidence
 
-The detail behind the [README](../README.md): what was tested, what was corrected, what is still unknown and how agents were used. Everything here happened on or before 25 December 2026.
+The detail behind the [README](../README.md): what was tested, what was corrected, what is still unknown and how agents were used. The four checked-in guides are Slack, Shopify, Zoho and Swiggy. Linear is a separate live guide, made on the public site and never edited. Everything here happened on or before 25 December 2026.
 
 ## What was tested
 
@@ -13,7 +13,8 @@ The detail behind the [README](../README.md): what was tested, what was correcte
 | Research with the real AI | Full runs for Slack, Shopify, Zoho and Swiggy, on our own computer | All four produced a guide, and all four needed corrections |
 | Finding an app by name | Five real searches | See below |
 | Limits and failure messages | Made-up replies, on real pages and in automated tests | Each limit stopped the run with a clear message |
-| Live research on the public site | Not tried | Switched off |
+| Live research on the public site | One real run, for Linear | Finished with a Partial guide. See below |
+| Fixes made after that run | Made-up replies only | Worked. Fresh page reads haven't yet worked in a real run |
 | Installing the project | A fresh copy on the same computer, with no keys | Installed, built and opened |
 | Provider approval | Never requested | Unknown |
 
@@ -22,6 +23,20 @@ About 14 of the 18 minutes in the Slack test were spent waiting on steps that ne
 Our test app asking for permission in Slack:
 
 <img src="images/slack-permission-screen.jpg" alt="Slack's permission screen for the test app, asking to send messages" width="380">
+
+### The first public run
+
+Linear, on Dec 25, 2026. It took 2 min 26 s and cost $0.618 with the name lookup. The guide's status is Partial. AI scored it 4.5 of 5 against Linear's live pages, before any edits. No person has checked it, and it still has the problems below, because we haven't edited it.
+
+| What went wrong | Why | What we changed |
+|---|---|---|
+| The scope list was incomplete. It lacked `write`, `issues:create` and `comments:create` | The AI saved only the start of the list | The AI is now asked which scopes an app can request, as a 16th question. A guide says its list may be incomplete unless nothing seems to be missing |
+| The developer portal was blank | The AI left it out, though step 1 had the link | Code now uses the official link from the step that creates the app |
+| 6 real facts were rejected | Our quote check didn't recognize the "•" bullet | It does now. All 6 quotes pass |
+| Some official pages were old copies, one from June 12, 2026 | We accepted saved copies | We ask for fresh pages. If that fails, we use the saved copy and show its date |
+| Two GitHub pages failed with "too many requests" | We were refused, and didn't try again | Nothing. An old copy of a developer report doesn't count |
+
+These fixes are tested only with made-up replies. Fresh reads haven't yet worked in a real run: both pages that were asked for fresh in the Linear run failed.
 
 ### Name searches
 
@@ -52,7 +67,7 @@ A form with one app to create, one client secret, one approval answer and one wa
 
 ## Corrections
 
-This list covers every correction logged in the guides that changed a fact or an instruction, in short form. Three changes are logged in all four guides and listed once, under The product itself: setup times, the difficulty rating and open questions. Wording-only edits are left out: 6 for Slack, 5 for Shopify, 4 for Zoho and 5 for Swiggy. Each guide page shows every change, with the full before and after wording.
+This list covers every correction logged in the guides that changed a fact or an instruction, in short form. Three changes are logged in all four guides and listed once, under The product itself: setup times, the difficulty rating and open questions. Wording-only edits are left out: 7 for Slack, 5 for Shopify, 4 for Zoho and 6 for Swiggy. Each guide page shows every change, with the full before and after wording.
 
 ### Slack (23)
 
@@ -80,7 +95,7 @@ This list covers every correction logged in the guides that changed a fact or an
 22. The landing page, support page and privacy policy needed for a listing were missing.
 23. The main blocker is 10 active workspaces again, now labelled "for a Marketplace listing". An install limit affects only some workspaces, so it is listed under Blockers.
 
-### Shopify (11)
+### Shopify (12)
 
 1. Whether custom distribution needs approval was unknown. Shopify does not require it, but some data and permissions still need approval.
 2. The authorization and token addresses were missing.
@@ -93,6 +108,7 @@ This list covers every correction logged in the guides that changed a fact or an
 9. The registration fee was unknown. It is a one-time $19 per Partner account, and isn't needed for custom apps for a single merchant.
 10. Submitting for review counted as two types of work. It is now review material only.
 11. "Plan for about 30 days" did not say it is only for App Store apps.
+12. A forum report from November 30, 2026 was marked resolved. All 3 reviews were rejected and the post gives no ending, so its outcome is now unknown. The estimate did not change.
 
 ### Zoho (22)
 
@@ -101,9 +117,9 @@ This list covers every correction logged in the guides that changed a fact or an
 3. The same address was removed from the Zoho People step.
 4. Advice to request only the permissions you need was removed because the quotes did not say it.
 5. "By default" was lost from the rule on client secrets, so an option looked fixed.
-6. Steps, approval routes, waits and blockers did not say which Zoho product they apply to.
+6. Steps, approval answers, waits and blockers did not say which Zoho product they apply to.
 7. Private installation links apply only to Zoho CRM.
-8. The public listing route is for Zoho CRM extensions.
+8. The public listing option is for Zoho CRM extensions.
 9. The 24 to 48 hour review time applies only to Zoho CRM extensions.
 10. The one-week review time applies only to Zoho Commerce.
 11. The limit of 20 refresh tokens comes from Zoho People and was not confirmed for other products.
@@ -165,7 +181,7 @@ This list covers every correction logged in the guides that changed a fact or an
 - **Found in AI-assisted review:** corrections found by Claude after a run. They carry that label on the page.
 - **Checked by Abhinav:** five claims, where Abhinav opened the source personally. Two are about Slack, one about Shopify, and two about Zoho, one of which is its Composio entry.
 
-Everything else was checked by code and by Claude, not by a person. Nobody has confirmed reading a whole guide yet, so all four say so at the top.
+Everything else was checked by code and by Claude, not by a person. Nobody has confirmed reading a whole guide yet, so all four say so at the top, as the Linear guide does.
 
 ## How Swiggy got its name
 

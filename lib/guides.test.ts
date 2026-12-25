@@ -46,7 +46,7 @@ test("the warning about switching apps shows only where Composio has a managed a
 test("Swiggy's own time says that it doesn't name who it covers", () => {
   const [, individual, enterprise] = findGuide("swiggy")!.verification;
   assert.ok(individual.wait.status === "estimate" && enterprise.wait.status === "estimate");
-  assert.match(individual.wait.covers!, /doesn't say who this covers/);
+  assert.match(individual.wait.covers!, /doesn't say who “a couple of weeks” covers/);
   assert.equal(individual.wait.evidence.label, "official");
   assert.equal(individual.communityWait?.reports.length, 1);
   assert.equal(enterprise.wait.evidence.note, "Typically 4 weeks or more");

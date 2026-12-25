@@ -121,7 +121,7 @@ export function ApprovalTimeWarning({ guide }: { guide: Guide }) {
 }
 
 const stateNames: Record<ReportState, string> = {
-  open: "not resolved in our copy",
+  open: "still open when we read it",
   resolved: "resolved",
   unknown: "outcome unknown",
 };

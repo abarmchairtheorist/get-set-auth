@@ -1,6 +1,6 @@
 import type { Guide } from "../types/guide.ts";
 import { isSupported } from "./evidence.ts";
-import { questionOf, routeName, routesWithoutAnswer } from "./open-items.ts";
+import { questionOf, routesWithoutAnswer } from "./open-items.ts";
 
 /**
  * How far a guide can be relied on, worked out from its data.
@@ -84,15 +84,11 @@ export function statusSummary(guide: Guide): string {
   const missing = (kind: string) => checkRecord.unverified.find((u) => u.affects === kind);
   const say = (gap: string) => `We couldn’t confirm ${gap}.`;
 
-  const routes = routesWithoutAnswer(guide);
-  if (routes.length > 0) {
-    return say(
-      `whether ${guide.appName}'s approval is needed for ${
-        routes.length === 1
-          ? `this route: ${routeName(guide, routes[0])}`
-          : `${routes.length} of the ${forOthers(guide).length} ways to let other people connect`
-      }`,
-    );
+  const unanswered = routesWithoutAnswer(guide).length;
+  const ways = forOthers(guide).length;
+  if (unanswered > 0) {
+    const which = ways === 1 ? "to let other people connect" : `for ${unanswered} of the ${ways} ways to let other people connect`;
+    return say(`whether ${guide.appName}'s approval is needed ${which}`);
   }
   if (forOthers(guide).length === 0 || missing("approval")) {
     return say(`whether every way of sharing your app needs ${guide.appName}'s approval`);

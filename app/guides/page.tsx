@@ -25,7 +25,7 @@ export default function GuidesPage() {
         <Link href={TIMES_LINK} className={link}>
           starting estimates, not measured
         </Link>
-        . Open a guide for the steps and sources.
+        . A test app is a working version that only you use. Open a guide for the steps and sources.
         {sameTestTime(guides) &&
           " By our estimate, hands-on work is similar across these apps. Approval is where they differ most."}
       </p>

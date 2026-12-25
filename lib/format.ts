@@ -1,4 +1,5 @@
 import type { Guide, GuideStep } from "../types/guide.ts";
+import { approvalIsUnknown } from "./main-blocker.ts";
 import { keepUnits } from "./units.ts";
 
 /** A published time as days. Either end may be missing, and that is said. */
@@ -29,7 +30,7 @@ export function approvalWaitSummary(guide: Guide): {
   const condition =
     open === 0
       ? reviewed.condition
-      : `${reviewed.condition}. Unknown for ${open} other ${open === 1 ? "route" : "routes"}.`;
+      : `${reviewed.condition}. Unknown for ${open} other ${open === 1 ? "way" : "ways"} to launch.`;
   if (wait.status === "estimate") {
     const published = wait.stages
       ? wait.stages.map((s, i) => (i === 0 ? s.time : s.time.toLowerCase())).join(", then ")
@@ -80,6 +81,14 @@ export function routeWait({ wait }: Guide["verification"][number], appName: stri
 export function shortWait(guide: Guide, card = false): string {
   const routes = guide.verification.filter((v) => v.audience !== "own_use");
   const needed = routes.filter((v) => v.required === "yes");
+  if (approvalIsUnknown(routes)) {
+    // A time for something else comes second, so it can't pass as the answer.
+    const timed = needed.find((v) => v.wait.status === "estimate");
+    const time = timed && routeWait(timed, guide.appName);
+    return ["Unknown if approval is needed", time && (time.includes(":") ? time : `${time}, for one way to launch`)]
+      .filter(Boolean)
+      .join(". ");
+  }
   if (needed.length === 0) return approvalWaitSummary(guide).wait;
   const timed = needed.filter((v) => v.wait.status === "estimate");
   if (timed.length === 0) {
@@ -89,7 +98,7 @@ export function shortWait(guide: Guide, card = false): string {
   const [first] = needed;
   if (first.wait.status !== "estimate") {
     if (first.group) return `Not published for ${first.group}`;
-    return `Not published for ${needed.length - timed.length} of ${needed.length} routes`;
+    return `Not published for ${needed.length - timed.length} of ${needed.length} ways to launch`;
   }
   const time = routeWait(first, guide.appName);
   const { maxDays } = first.wait;
@@ -104,7 +113,7 @@ export function shortWait(guide: Guide, card = false): string {
   }
   const open = routes.some((v) => v.required === "unknown") || timed.length < needed.length;
   // The provider's note names what it covers. A bare time does not.
-  if (open) return time.includes(":") ? time : `${time}, one route`;
+  if (open) return time.includes(":") ? time : `${time}, for one way to launch`;
   // A card has no room to name the route elsewhere, so it says when another needs no approval.
   const skippable = routes.some((v) => v.required === "no");
   return card && skippable && first.group ? `${time}, for ${first.group}` : time;
@@ -165,8 +174,8 @@ export function approvalNeed({ verification }: Guide): string {
     verification.filter((v) => v.audience !== "own_use").map((v) => v.required),
   );
   if (answers.size === 0) return "Unknown";
-  if (answers.has("unknown")) return answers.size === 1 ? "Unknown" : "Unknown for some routes";
-  if (answers.size > 1) return "Required for some routes";
+  if (answers.has("unknown")) return answers.size === 1 ? "Unknown" : "Unknown for some ways to launch";
+  if (answers.size > 1) return "Required for some ways to launch";
   return answers.has("yes") ? "Required" : "Not required";
 }
 

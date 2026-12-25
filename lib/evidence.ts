@@ -86,7 +86,7 @@ export function plainText(text: string): string {
 /** Removes marks that differ between a page and an honest copy of its words. */
 function normalise(text: string): string {
   return plainText(text)
-    .replace(/(^|\s)[-*+]\s/g, " ")
+    .replace(/(^|\s)[-*+•]\s/g, " ")
     .replace(/(^|\s)\d+\.\s/g, " ")
     .replace(/[*[\]]/g, "")
     .replace(/[\u2018\u2019]/g, "'")

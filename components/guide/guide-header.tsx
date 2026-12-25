@@ -121,7 +121,7 @@ export function GuideHeader({ guide }: { guide: Guide }) {
               `For: ${route}`
             ) : (
               <a href="#approval" className={link}>
-                {caution || "See each route"}
+                {caution || "See when approval is needed"}
               </a>
             )
           }
@@ -131,9 +131,9 @@ export function GuideHeader({ guide }: { guide: Guide }) {
       </dl>
       {(testApp || launch) && (
         <p className="mt-1.5 text-xs text-muted">
-          Time to a test app and extra time to launch: Adds up the step times. Doesn’t include waiting
-          for approval.
-          {hasOptionalSteps(guide) && " Doesn’t include steps marked “if needed”."}
+          A test app is a working version that only you use, to try the connection. Extra time to launch is
+          the added work before other people can connect. Both add up the step times, without waiting for
+          approval{hasOptionalSteps(guide) && " or steps marked “if needed”"}.
         </p>
       )}
       <MainBlocker guide={guide} />

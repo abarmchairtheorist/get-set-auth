@@ -3,8 +3,9 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, beforeEach, test } from "node:test";
+import { z } from "zod";
 import { startLocalDb } from "../../scripts/local-db.ts";
-import { startStandInApi, unanswered, type Behaviour } from "../../scripts/stand-in-api.ts";
+import { SAVED_ON, startStandInApi, unanswered, type Behaviour } from "../../scripts/stand-in-api.ts";
 import { closeDb, db } from "../db.ts";
 import { CAPS, LimitError, siteBudget } from "../limits.ts";
 import { LOOKUP_USD, suggestSites } from "../lookup.ts";
@@ -25,6 +26,8 @@ import {
 } from "../runs.ts";
 import { guideStatus } from "../status.ts";
 import { cleanName, isOurChoice, signChoice, visitorKey } from "../visitor.ts";
+import { Budget, BudgetError } from "./budget.ts";
+import { Claude } from "./claude.ts";
 import { runJob, TYPED_NAME } from "./job.ts";
 
 // The real path from a confirmed site to a saved guide, with the real SDK. Only
@@ -61,6 +64,7 @@ function behave(behaviour: Behaviour) {
   for (const key of Object.keys(api.behaviour)) delete api.behaviour[key as keyof Behaviour];
   Object.assign(api.behaviour, behaviour);
   api.calls.length = 0;
+  api.reads.length = 0;
 }
 async function begin(site = "example.com", visitor = "v1"): Promise<Run> {
   const started = await startRun("Example", site, visitor);
@@ -203,6 +207,119 @@ test("a run past its time limit stops, and one lost in a restart is ended", asyn
   assert.equal((await startRun("Lost", "lost.test", "v2")).kind, "started");
 });
 
+// ---------------------------------------------------------------- fresh pages
+
+test("a page that can't be read fresh is read from the saved copy, with its date", async () => {
+  behave({ freshFails: "too_many_requests", pages: 10 });
+  const run = await finished();
+  assert.equal(run.status, "ready");
+  // Each page is tried fresh once and saved once, and still counts as one page of 10.
+  assert.equal(api.reads.length, 20);
+  assert.equal(new Set(api.reads.map((r) => r.url)).size, 10);
+  assert.equal(api.reads.filter((r) => r.fresh).length, 10);
+  const pages = await findPages(run.id);
+  assert.equal(pages.length, 10);
+  assert.ok(pages.every((p) => p.retrievedAt === SAVED_ON));
+  const guide = await findSavedGuide((await slugOfRun(run.id))!);
+  assert.ok(guide!.sources.length > 0);
+  assert.ok(guide!.sources.every((s) => s.savedCopy && s.retrievedAt === SAVED_ON));
+});
+
+test("a page read fresh is not marked as a saved copy, and is asked for once", async () => {
+  const run = await finished();
+  assert.ok(api.reads.length === 2 && api.reads.every((r) => r.fresh));
+  const guide = await findSavedGuide((await slugOfRun(run.id))!);
+  assert.ok(guide!.sources.every((s) => s.savedCopy === undefined));
+});
+
+test("a page we may not read is not tried another way, and a page that fails twice is left out", async () => {
+  behave({ freshFails: "url_not_allowed" });
+  assert.equal((await finished("blocked.test", "v1")).problem, "unreadable");
+  assert.ok(api.reads.every((r) => r.fresh));
+
+  behave({ freshFails: "url_not_accessible", savedFails: "url_not_accessible" });
+  assert.equal((await finished("gone.test", "v2")).problem, "unreadable");
+  assert.equal(api.reads.length, 4);
+});
+
+test("the rest of a cut-off page also comes from the saved copy when that is all we have", async () => {
+  behave({ cutOff: true, freshFails: "unavailable" });
+  const run = await finished();
+  assert.equal(api.calls.filter((c) => c === "rest").length, 2, "once for each of the 2 pages, never fresh again");
+  const guide = await findSavedGuide((await slugOfRun(run.id))!);
+  assert.match(JSON.stringify(guide), /shown on the Credentials page/);
+  assert.ok(guide!.sources.every((s) => s.savedCopy));
+});
+
+test("second tries stop at the time limit", async () => {
+  behave({ freshFails: "unavailable", pages: 10, delayMs: 60 });
+  const run = await begin();
+  const started = Date.now();
+  await runJob(run, 0.4 / 60, noListing);
+  assert.equal((await findRun(run.id))?.problem, "time");
+  assert.ok(Date.now() - started < 2_000);
+  assert.ok(api.reads.length < 20);
+});
+
+// ---------------------------------------------------------------- money
+
+test("no run passes $0.75, whatever its calls cost, with a second try for every page", async () => {
+  const results: { share: number; oversize: number; status: string; pages: number; spent: number }[] = [];
+  for (const share of [0.1, 0.7, 0.9, 1]) {
+    // Page and search sizes are Anthropic's to keep, so also try calls that go well over them.
+    for (const oversize of [1, 2]) {
+      for (const cutOff of [false, true]) {
+        await db()`truncate app.costs, app.work, app.pages, app.guides, app.runs`;
+        behave({ freshFails: "unavailable", pages: 10, billShare: share, oversize, cutOff });
+        const run = await finished();
+        const spent = await spentOn(run.id);
+        const where = `share ${share}, oversize ${oversize}: ${run.status} ${run.problem} $${spent}`;
+        assert.ok(spent <= CAPS.runUsd + 1e-9, where);
+        assert.ok(["ready", "failed"].includes(run.status), where);
+        results.push({ share, oversize, status: run.status, pages: new Set(api.reads.map((r) => r.url)).size, spent });
+      }
+    }
+  }
+  // The test means nothing unless the limit really stopped some of them.
+  assert.ok(results.some((r) => r.status === "ready" && r.pages === 10));
+  assert.ok(results.some((r) => r.pages < 10));
+  assert.ok(results.some((r) => r.status === "failed"));
+});
+
+test("runs at full cost cannot pass the site's total", async () => {
+  behave({ freshFails: "unavailable", pages: 10, billShare: 1 });
+  const budget = 1.6;
+  let runs = 0;
+  for (let i = 0; i < 6; i++) {
+    const started = await startRun("App", `full${i}.test`, `v${i}`, budget);
+    if (started.kind !== "started") {
+      assert.deepEqual(started, { kind: "limit", limit: "total" });
+      break;
+    }
+    runs++;
+    await runJob(started.run, undefined, noListing);
+    assert.ok((await totalSpent()) <= budget);
+  }
+  assert.ok(runs >= 2 && runs < 6, String(runs));
+});
+
+test("a prompt longer than expected reserves more before it is sent", async () => {
+  const reserved: number[] = [];
+  const recorder = { begin: async (_: string, worst: number) => (reserved.push(worst), async () => {}) };
+  const budget = () => new Budget({ runLimit: CAPS.runUsd, runSpent: 0, totalLimit: Infinity, totalSpent: 0 });
+  const ask = (prompt: string) =>
+    new Claude(budget(), recorder, Date.now() + 10_000).ask({
+      call: "check", system: "You check statements", prompt, schema: z.object({ verdicts: z.array(z.object({ id: z.string() })) }),
+      maxTokens: 1000, effort: "low", inputCeiling: 5_000,
+    });
+  await ask("[]");
+  await ask(JSON.stringify([{ id: "x".repeat(100_000) }]));
+  assert.ok(Math.abs(reserved[0] - 0.02) < 1e-9);
+  assert.ok(reserved[1] > 0.11, String(reserved[1]));
+  await assert.rejects(ask(JSON.stringify([{ id: "x".repeat(800_000) }])), BudgetError);
+  assert.equal(reserved.length, 2, "nothing was sent");
+});
+
 // The local database takes one request at a time. The lock itself was checked on Supabase.
 test("runs started together cannot pass the total", async () => {
   const started = await Promise.all(
@@ -219,15 +336,18 @@ test("runs started together cannot pass the total", async () => {
   assert.equal((await startRun("App", "late.test", "v20", 1.71)).kind, "started");
 });
 
-test("a visitor gets three new runs a day, and joining is free", async () => {
+test(`a visitor gets ${CAPS.runsPerVisitor} new runs a day, and joining is free`, async () => {
   await begin("one.test");
   await begin("two.test");
   await begin("three.test");
-  assert.deepEqual(await startRun("Four", "four.test", "v1"), { kind: "limit", limit: "visitor" });
+  await begin("four.test");
+  await begin("five.test");
+  assert.equal(CAPS.runsPerVisitor, 5);
+  assert.deepEqual(await startRun("Six", "six.test", "v1"), { kind: "limit", limit: "visitor" });
   await begin("other.test", "v2");
   assert.equal((await startRun("Other", "other.test", "v1")).kind, "joined");
   await db()`update app.runs set created_at = now() - interval '25 hours' where visitor = 'v1'`;
-  assert.equal((await startRun("Four", "four.test", "v1")).kind, "started");
+  assert.equal((await startRun("Six", "six.test", "v1")).kind, "started");
 });
 
 test("a call that never reports back stays on record at its highest cost", async () => {

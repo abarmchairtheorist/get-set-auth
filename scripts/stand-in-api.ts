@@ -24,6 +24,16 @@ export type Behaviour = {
   siteName?: string;
   /** Tokens to bill for each call. */
   inputTokens?: number;
+  /** Bills each call at the most it could cost, or at this share of it. */
+  billShare?: number;
+  /** Bills searches and pages at this many times the tokens we expect at most. */
+  oversize?: number;
+  /** How many pages the two searches find together, up to 10. */
+  pages?: number;
+  /** Every fresh read of a page fails with this error. The saved copy still works. */
+  freshFails?: string;
+  /** Saved copies fail too. */
+  savedFails?: string;
 };
 
 export type Kind =
@@ -33,7 +43,7 @@ type Body = {
   system: { text: string }[];
   messages: { content: string }[];
   max_tokens: number;
-  tools?: { type: string; allowed_domains?: string[]; max_content_tokens?: number }[];
+  tools?: { type: string; allowed_domains?: string[]; max_content_tokens?: number; use_cache?: boolean; max_uses?: number }[];
 };
 
 const FACTS = {
@@ -82,14 +92,24 @@ function kindOf({ system, tools }: Body): Kind {
   throw new Error("The stand-in does not know this call");
 }
 
-const fetched = (url: string, text: string, siteName?: string) => ({
+/** When the made-up saved copies were taken. */
+export const SAVED_ON = "2026-06-12T08:00:00.000Z";
+
+const notFetched = (error_code: string) => ({
+  type: "web_fetch_tool_result",
+  tool_use_id: "srvtoolu_1",
+  caller: { type: "direct" },
+  content: { type: "web_fetch_tool_result_error", error_code },
+});
+
+const fetched = (url: string, text: string, siteName?: string, fresh = true) => ({
   type: "web_fetch_tool_result",
   tool_use_id: "srvtoolu_1",
   caller: { type: "direct" },
   content: {
     type: "web_fetch_result",
     url,
-    retrieved_at: new Date().toISOString(),
+    retrieved_at: fresh ? new Date().toISOString() : SAVED_ON,
     content: {
       type: "document",
       title: `Stand-in page ${new URL(url).pathname}${siteName ? ` | ${siteName}` : ""}`,
@@ -102,6 +122,7 @@ const fetched = (url: string, text: string, siteName?: string) => ({
 /** Content blocks before the answer, then the answer. */
 function reply(kind: Kind, body: Body, b: Behaviour): { blocks: unknown[]; answer: unknown } {
   const prompt = body.messages[0].content;
+  const fresh = body.tools?.[0].use_cache === false;
   switch (kind) {
     case "lookup": {
       const { name } = JSON.parse(prompt);
@@ -111,10 +132,11 @@ function reply(kind: Kind, body: Body, b: Behaviour): { blocks: unknown[]; answe
       };
     }
     case "search": {
-      const site = body.tools?.[0].allowed_domains?.[0];
-      // The second search finds nothing new.
-      if (!site) return { blocks: [], answer: { pages: [] } };
-      const pages = ["oauth", "review"].map((p) => ({ url: `https://${site}/${p}`, title: p, why: "" }));
+      const first = body.tools?.[0].allowed_domains?.[0];
+      const site = first ?? prompt.match(/\(([^,)]+)/)![1];
+      const paths = ["oauth", "review", ...Array.from({ length: 8 }, (_, i) => `page-${i + 3}`)].slice(0, b.pages ?? 2);
+      // The second search finds only what the first had no room for.
+      const pages = (first ? paths.slice(0, 6) : paths.slice(6)).map((p) => ({ url: `https://${site}/${p}`, title: p, why: "" }));
       const content = pages.map((p) => ({ type: "web_search_result", ...p, encrypted_content: "", page_age: null }));
       return {
         blocks: [{ type: "web_search_tool_result", tool_use_id: "srvtoolu_1", caller: { type: "direct" }, content }],
@@ -123,13 +145,15 @@ function reply(kind: Kind, body: Body, b: Behaviour): { blocks: unknown[]; answe
     }
     case "read": {
       const url = prompt.match(/Page: (\S+)/)![1];
+      const error = fresh ? b.freshFails : b.savedFails;
+      if (error) return { blocks: [notFetched(error)], answer: { claims: [], links: [], ownSites: [] } };
       const facts = b.closed
         ? [["no_outside_access", CLOSED]]
         : b.silent
           ? []
           : Object.entries(FACTS);
       return {
-        blocks: [fetched(url, pageText(b, false), b.siteName)],
+        blocks: [fetched(url, pageText(b, false), b.siteName, fresh)],
         answer: {
           claims: url.endsWith("/oauth") ? facts.map(([topic, text]) => ({ topic, text, quote: text, postedAt: null, state: null })) : [],
           links: [],
@@ -139,7 +163,11 @@ function reply(kind: Kind, body: Body, b: Behaviour): { blocks: unknown[]; answe
     }
     case "rest":
       return {
-        blocks: [fetched(prompt.match(/Page: (\S+)/)![1], pageText(b, true))],
+        blocks: [
+          fresh && b.freshFails
+            ? notFetched(b.freshFails)
+            : fetched(prompt.match(/Page: (\S+)/)![1], pageText(b, true), undefined, fresh),
+        ],
         answer: { fetched: true },
       };
     case "check":
@@ -235,6 +263,16 @@ function reply(kind: Kind, body: Body, b: Behaviour): { blocks: unknown[]; answe
   }
 }
 
+/** The input each kind of call reserves money for. See inputCeiling in lib/research/stages.ts. */
+const CEILING: Record<Kind, number> = {
+  lookup: 2_000, search: 26_000, read: 20_000, rest: 44_000, check: 18_000, answer: 28_000, write: 16_000,
+};
+
+function mostInput(kind: Kind, { tools }: Body, oversize = 1): number {
+  const searches = kind === "search" ? (tools?.[0].max_uses ?? 1) : 1;
+  return (CEILING[kind] + (searches - 1) * 18_000) * (tools ? oversize : 1);
+}
+
 async function read(request: IncomingMessage): Promise<Body> {
   let text = "";
   for await (const part of request) text += part;
@@ -243,6 +281,7 @@ async function read(request: IncomingMessage): Promise<Body> {
 
 export async function startStandInApi(behaviour: Behaviour = {}) {
   const calls: Kind[] = [];
+  const reads: { url: string; fresh: boolean }[] = [];
   const server = createServer(async (request, response) => {
     const send = (status: number, data: unknown) => {
       response.writeHead(status, { "content-type": "application/json" });
@@ -252,6 +291,9 @@ export async function startStandInApi(behaviour: Behaviour = {}) {
       const body = await read(request);
       const kind = kindOf(body);
       calls.push(kind);
+      if (kind === "read") {
+        reads.push({ url: body.messages[0].content.match(/Page: (\S+)/)![1], fresh: body.tools?.[0].use_cache === false });
+      }
       if (behaviour.delayMs) await new Promise((r) => setTimeout(r, behaviour.delayMs));
       if (behaviour.failOn?.kind === kind) {
         return send(behaviour.failOn.status, {
@@ -260,6 +302,8 @@ export async function startStandInApi(behaviour: Behaviour = {}) {
         });
       }
       const { blocks, answer } = reply(kind, body, behaviour);
+      const share = behaviour.billShare;
+      const input = share ? Math.floor(mostInput(kind, body, behaviour.oversize) * share) : (behaviour.inputTokens ?? 1000);
       const halfway = behaviour.stopsHalfway === kind;
       const text = JSON.stringify(answer);
       send(200, {
@@ -271,11 +315,11 @@ export async function startStandInApi(behaviour: Behaviour = {}) {
         stop_reason: halfway ? "max_tokens" : "end_turn",
         stop_sequence: null,
         usage: {
-          input_tokens: behaviour.inputTokens ?? 1000,
-          output_tokens: 100,
-          cache_creation_input_tokens: 0,
+          input_tokens: share && kind === "read" ? 0 : input,
+          output_tokens: share ? Math.floor(body.max_tokens * share) : 100,
+          cache_creation_input_tokens: share && kind === "read" ? input : 0,
           cache_read_input_tokens: 0,
-          server_tool_use: { web_search_requests: kind === "search" ? 1 : 0, web_fetch_requests: 0 },
+          server_tool_use: { web_search_requests: kind === "search" ? (share ? (body.tools?.[0].max_uses ?? 1) : 1) : 0, web_fetch_requests: 0 },
         },
       });
     } catch (error) {
@@ -287,6 +331,8 @@ export async function startStandInApi(behaviour: Behaviour = {}) {
   return {
     url: `http://127.0.0.1:${(server.address() as AddressInfo).port}`,
     calls,
+    /** Every page asked for, in order. */
+    reads,
     /** Change it while it runs. */
     behaviour,
     stop: () => {

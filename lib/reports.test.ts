@@ -55,13 +55,26 @@ async function read(url: string, copied: string | undefined, dates: object = { p
   return { tool, page: reading.page, claim: { id: "c1", ...reading.claims[0] } as Claim };
 }
 
-test("forums and issue trackers are fetched without the cache, other pages as before", async () => {
-  for (const url of [ISSUE, FORUM]) {
+test("every page is asked for fresh, and only official pages may fall back to a saved copy", async () => {
+  for (const url of [ISSUE, FORUM, DOCS]) {
     const { tool } = await read(url, NOW);
     assert.equal(tool?.type, "web_fetch_20260318");
     assert.equal(tool?.use_cache, false, url);
   }
-  assert.equal("use_cache" in (await read(DOCS, NOW)).tool!, false);
+  const triesFor = async (url: string) => {
+    const tries: (boolean | undefined)[] = [];
+    const claude = {
+      ask: async ({ tools }: { tools: Tool[] }) => {
+        tries.push(tools[0].use_cache);
+        const content = { type: "web_fetch_tool_result_error", error_code: "too_many_requests" };
+        return { data: { claims: [], links: [], ownSites: [] }, content: [{ type: "web_fetch_tool_result", content }] };
+      },
+    } as unknown as Asker;
+    assert.deepEqual(await readPage(claude, provider, url, "p1"), { url, error: "too_many_requests" });
+    return tries;
+  };
+  assert.deepEqual(await triesFor(DOCS), [false, undefined]);
+  for (const url of [ISSUE, FORUM]) assert.deepEqual(await triesFor(url), [false], url);
 });
 
 test("a report keeps its date, our copy's date and its state", async () => {

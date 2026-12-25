@@ -6,7 +6,7 @@ import { waitInDays } from "../format.ts";
 import { GuideSchema } from "../schemas.ts";
 import { appNameFrom } from "./app-name.ts";
 import { Budget, BudgetError, costOf } from "./budget.ts";
-import { buildGuide, draftStatements } from "./build-guide.ts";
+import { buildGuide, draftStatements, type OpenQuestion } from "./build-guide.ts";
 import { QUESTIONS } from "./look-again.ts";
 import { accessClaims, LIMITS, readPage, writeDraft, type Asker } from "./stages.ts";
 import { DraftSchema, type CheckedClaims, type Claim, type Draft, type Page, type Provider, type Verdict } from "./types.ts";
@@ -100,7 +100,7 @@ const draft = (): Draft => ({
   newQuestions: [],
 });
 
-function build(d: Draft, failing: string[] = []) {
+function build(d: Draft, failing: string[] = [], from = pages, open: OpenQuestion[] = []) {
   const verdicts = new Map<string, Verdict>(
     draftStatements(d, checked.kept).map(({ id }) => [
       id,
@@ -113,11 +113,11 @@ function build(d: Draft, failing: string[] = []) {
     ]),
   );
   const guide = GuideSchema.parse(
-    buildGuide({ provider, pages, checked, draft: d, verdicts, researchedAt: "2026-12-24T10:00:00.000Z" }),
+    buildGuide({ provider, pages: from, open, checked, draft: d, verdicts, researchedAt: "2026-12-24T10:00:00.000Z" }),
   );
   const issues = checkEvidence(guide, {
     recognisedDomains: provider.domains,
-    pages: Object.fromEntries(pages.map((p) => [p.id, p.text])),
+    pages: Object.fromEntries(from.map((p) => [p.id, p.text])),
   });
   assert.deepEqual(issues, []);
   return guide;
@@ -254,7 +254,7 @@ test("shows the AI our questions before it reads a page, and keeps at most 8 fac
     },
   } as unknown as Asker;
   const reading = await readPage(asker, provider, url, "p1");
-  assert.equal(QUESTIONS.length, 15);
+  assert.equal(QUESTIONS.length, 16);
   const places = QUESTIONS.map((q) => system.indexOf(q.text));
   assert.ok(places.every((at) => at > 0), "every question, from the one shared list");
   assert.ok(Math.max(...places) < system.indexOf("then anything else important"));
@@ -320,6 +320,81 @@ test("finds quotes through Markdown marks but not altered words", () => {
   assert.equal(hasQuote("1. Open the app.\n2. Click Save.", "Open the app. 2. Click Save."), true);
   assert.equal(hasQuote("It counts if it is:\n- Waiting\n- Paused", "if it is: - Waiting - Paused"), true);
   assert.equal(hasQuote("Do not use `admin.*` scopes.", "Do not use admin.* scopes."), true);
+});
+
+test("quotes match text with round bullets", () => {
+  // Linear's app manifest page. Its 6 facts were real, but were dropped in the live run on Dec 25, 2026.
+  const text = [
+    "distribution\n\nWhether the app should be available only in the current workspace or installable by other workspaces.\n\n  • Allowed values: private, public\n  • Default: private",
+    "oauth.client_name\n\n  • Required for a complete setup\n  • Min length: 2\n  • Max length: 80\n  • Must not contain Linear\n  • Must not contain http:// or https://",
+    "oauth.client_uri\n\nThe homepage or documentation URL for the application.\n\n  • Format: absolute HTTP or HTTPS URL\n  • Required for a complete setup",
+    "oauth.redirect_uris\n\n  • Format: absolute HTTP or HTTPS URL\n  • Required for a complete setup\n  • Repeatable: yes\n  • Minimum items: 1\n  • Maximum items: 32\n  • Values must be unique",
+    "oauth.grant_types\n\n  • Allowed values: authorization_code, client_credentials\n  • Repeatable: yes\n  • authorization_code is always required",
+    "webhook.url\n\n  • Format: absolute HTTPS URL\n  • Must use https://\n  • The host must not be a loopback host, private-network host, or linear.app",
+  ].join("\n\n");
+  for (const quote of [
+    "Whether the app should be available only in the current workspace or installable by other workspaces. Allowed values: private, public Default: private",
+    "Format: absolute HTTP or HTTPS URL Required for a complete setup Repeatable: yes Minimum items: 1 Maximum items: 32 Values must be unique",
+    "Allowed values: authorization_code, client_credentials Repeatable: yes authorization_code is always required",
+    "Required for a complete setup Min length: 2 Max length: 80 Must not contain Linear Must not contain http:// or https://",
+    "The homepage or documentation URL for the application. Format: absolute HTTP or HTTPS URL Required for a complete setup",
+    "Must use https:// The host must not be a loopback host, private-network host, or linear.app",
+  ]) {
+    assert.equal(hasQuote(text, quote), true, quote);
+  }
+  assert.equal(hasQuote(text, "Allowed values: private Default: private"), false, "a changed quote still fails");
+});
+
+test("fills a blank portal from the step that creates the app, and only with an official link", () => {
+  const portal = "https://example.com/settings/api/applications/new";
+  const from = (change: (d: Draft) => void, text = `Create an [app](${portal}).`) => {
+    const d = draft();
+    d.developerPortal = null;
+    d.steps[0].values = [{ label: "Create app page", value: portal }];
+    change(d);
+    return build(d, [], [...pages, page("p3", "https://docs.example.com/start", "official", text)]).developerPortal;
+  };
+  assert.equal(from(() => {}), portal);
+  assert.equal(from((d) => (d.steps[0].access = null)), null, "not the step that creates the app");
+  assert.equal(from(() => {}, "No link here."), null, "no page shows it");
+  const value = (url: string) => from((d) => (d.steps[0].values[0].value = url), url);
+  assert.equal(value("https://portal.other.test/apps"), null, "another site");
+  assert.equal(value("https://example.com/oauth/authorize"), null, "an address for code");
+  assert.equal(value("https://docs.example.com/oauth"), null, "a page we read is documentation");
+  assert.equal(from((d) => (d.steps[0].values = [])), null);
+});
+
+test("says a scope list may be incomplete unless nothing seems to be missing", () => {
+  const listed = "| Name | Description |\n| --- | --- |\n| `scope` | (required) List of scopes:<br>`read` - Read access.<br>`write` - Write access.<br>`issues:create` - Creates issues. |\n| `state` | (optional) |";
+  const complete = (names: string[], text = listed, open: OpenQuestion[] = []) => {
+    const d = draft();
+    d.scopes = names.map((name) => ({ name, purpose: "Access.", requirement: "optional", sensitivity: "unknown", claimIds: ["c3"] }));
+    return build(d, [], [...pages, page("p3", "https://docs.example.com/scopes", "official", text)], open).scopeListComplete;
+  };
+  const all = ["read", "write", "issues:create"];
+  assert.equal(complete(all), true);
+  assert.equal(complete(["read"]), undefined, "the page lists 2 more, as Linear's did");
+  assert.equal(complete(all, listed, [{ statement: "Scopes", reason: "Not found", question: "scope_list" }]), undefined, "still an open question");
+  assert.equal(complete([]), undefined);
+  assert.equal(complete(all, "- `read`: reads\n- `write`: writes\n- `issues:create`: creates\n- `admin`: everything"), undefined);
+  const cutOff = pages[0].text;
+  pages[0].text = `${cutOff} ${"More words ".repeat(2000)}and`;
+  try {
+    assert.equal(complete(all), undefined, "the page was cut off");
+  } finally {
+    pages[0].text = cutOff;
+  }
+});
+
+test("each scope is checked against its own part of a long list", () => {
+  const list = Array.from({ length: 60 }, (_, i) => `thing${i}:read - Reads thing ${i}.`).join(" ") + " read - Reads everything.";
+  const kept = [{ ...claim("c1", "scopes", list), text: "The scopes." }];
+  const d = draft();
+  d.scopes = ["thing30:read", "read"].map((name) => ({ name, purpose: "Reads.", requirement: "optional", sensitivity: "unknown", claimIds: ["c1"] }));
+  const [one, two] = draftStatements(d, kept).filter((s) => s.id.startsWith("scope-"));
+  assert.match(one.evidence, /thing30:read - Reads thing 30/);
+  assert.match(two.evidence, / read - Reads everything/);
+  assert.ok(one.evidence.length < 600 && two.evidence.length < 600);
 });
 
 test("prices a call", () => {

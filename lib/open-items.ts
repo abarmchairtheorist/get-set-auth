@@ -34,8 +34,6 @@ function about(guide: Guide, sentence: string, routes: Route[]): Pick<OpenItem, 
     : { statement: `${sentence}:`, list: routes.map((r) => r.condition) };
 }
 
-export const routeName = (guide: Guide, route: Route) => lowerFirst(route.condition, guide.appName);
-
 const forOthers = (guide: Guide) => guide.verification.filter((v) => v.audience !== "own_use");
 const unknownRoutes = (routes: Route[]) => routes.filter((r) => r.required === "unknown");
 
@@ -77,7 +75,7 @@ function remaining(guide: Guide, item: Unverified): OpenItem | null {
         ...(open.length > 0
           ? about(guide, `Whether ${appName}'s approval is needed for`, open)
           : { statement: `Whether any other way of sharing your app needs ${appName}'s approval.` }),
-        reason: `The guide answers this for ${known === 1 ? "1 other route" : `${known} other routes`}. ${REST}`,
+        reason: `The guide answers this for ${known === 1 ? "1 other way to launch" : `${known} other ways to launch`}. ${REST}`,
       };
     }
     case "own_use": {
@@ -93,7 +91,7 @@ function remaining(guide: Guide, item: Unverified): OpenItem | null {
       if (open.length === 0) return null;
       return {
         ...about(guide, "How long approval takes, if it is needed, for", open),
-        reason: `The guide gives a time for ${needed.length - without.length} of the ${needed.length - without.length + open.length} routes that need or may need approval. ${REST}`,
+        reason: `The guide gives a time for ${needed.length - without.length} of the ${needed.length - without.length + open.length} cases that need or may need approval. ${REST}`,
       };
     }
     case "launch_material": {
@@ -118,6 +116,9 @@ function remaining(guide: Guide, item: Unverified): OpenItem | null {
         statement: "Whether your app needs scopes other than the ones listed.",
         reason: item.reason,
       };
+    case "scope_list":
+      if (guide.scopes.length === 0) break;
+      return { statement: "Whether the list of scopes is complete.", reason: item.reason };
     case "prefilled":
       if (guide.readyToUse.status === "available") return null;
   }
