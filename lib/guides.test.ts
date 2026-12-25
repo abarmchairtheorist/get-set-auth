@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { checkEvidence } from "./evidence.ts";
-import { effortNote, formatEffort, hasManagedApp, needsPersonReview, shortAnswer, testContext, testCoverage, testedLine } from "./format.ts";
+import { hasManagedApp, needsPersonReview, shortAnswer, testContext, testCoverage, testedLine } from "./format.ts";
 import { findGuide, guides, searchGuides } from "./guides.ts";
 
 const domains: Record<string, string[]> = {
@@ -75,26 +75,6 @@ test("search finds a guide by address", () => {
 
 test("search does not match other apps or lookalike addresses", () => {
   for (const q of ["", "  ", "Notion", "notslack.com", "slack.com.evil.test", "https://", "."]) assert.deepEqual(found(q), [], q);
-});
-
-test("formats hands-on time", () => {
-  const f = (minMinutes: number, maxMinutes: number) =>
-    formatEffort({ minMinutes, maxMinutes }).replaceAll("\u00a0", " ");
-  assert.equal(f(5, 15), "5 to 15 min");
-  assert.equal(f(10, 60), "10 min to 1 hour");
-  assert.equal(f(60, 240), "1 to 4 hours");
-  assert.equal(f(0, 30), "Up to 30 min, if needed");
-});
-
-test("every step says what its time assumes", () => {
-  assert.equal(effortNote({ assumption: "HTTPS already works." }), "Our estimate. Assumes: HTTPS already works.");
-  assert.equal(effortNote({ assumption: "Assumes hosting exists." }), "Our estimate. Assumes: Hosting exists.");
-  assert.equal(effortNote({ assumption: " " }), "Our estimate.");
-  for (const g of guides) {
-    for (const s of g.steps) {
-      assert.match(effortNote(s.effort!), /^Our estimate\. Assumes: (?!Assumes)[A-Z]/, `${g.slug}: ${s.title}`);
-    }
-  }
 });
 
 test("Slack's page says exactly what we tested", () => {

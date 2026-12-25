@@ -267,9 +267,11 @@
       ],
       "stage": "test_app",
       "effort": {
-        "minMinutes": 5,
-        "maxMinutes": 15,
-        "assumption": "You already know who will use the app."
+        "types": [
+          "setting"
+        ],
+        "reason": "You choose a client type from a list.",
+        "needs": "You already know who will use the app."
       },
       "responsibility": {
         "developer": "Decide who will use the app and pick the client type.",
@@ -359,9 +361,11 @@
       "stage": "test_app",
       "access": "self_serve",
       "effort": {
-        "minMinutes": 5,
-        "maxMinutes": 15,
-        "assumption": "You have a Zoho account and your URLs are decided."
+        "types": [
+          "setting"
+        ],
+        "reason": "You fill in the client form in the API Console.",
+        "needs": "You have a Zoho account and your URLs are decided."
       },
       "responsibility": {
         "developer": "Sign in and create the client.",
@@ -484,9 +488,11 @@
       ],
       "stage": "test_app",
       "effort": {
-        "minMinutes": 5,
-        "maxMinutes": 10,
-        "assumption": "You have a secret store or environment configuration."
+        "types": [
+          "keys"
+        ],
+        "reason": "You copy the client ID and secret into your secret store.",
+        "needs": "You have a secret store or environment configuration."
       },
       "responsibility": {
         "developer": "Copy the credentials into your secret store.",
@@ -536,9 +542,11 @@
       ],
       "stage": "test_app",
       "effort": {
-        "minMinutes": 15,
-        "maxMinutes": 45,
-        "assumption": "Your AI assistant writes the code and you test consent once."
+        "types": [
+          "code"
+        ],
+        "reason": "Your AI assistant writes the redirect and callback, and you test consent.",
+        "needs": "You already have a web backend."
       },
       "responsibility": {
         "developer": "Choose the scopes and grant consent in a test run.",
@@ -639,9 +647,11 @@
       ],
       "stage": "test_app",
       "effort": {
-        "minMinutes": 15,
-        "maxMinutes": 45,
-        "assumption": "Your AI assistant writes the code and you run one end-to-end test."
+        "types": [
+          "code"
+        ],
+        "reason": "Your AI assistant writes the token exchange and refresh, and you test it.",
+        "needs": "The authorization request already works."
       },
       "responsibility": {
         "developer": "Run the flow with a test account.",
@@ -751,9 +761,14 @@
       ],
       "stage": "public_launch",
       "effort": {
-        "minMinutes": 20,
-        "maxMinutes": 90,
-        "assumption": "Your code needs per-region endpoints and secrets added."
+        "types": [
+          "setting",
+          "keys",
+          "code"
+        ],
+        "reason": "You turn on Multi-DC, store the secrets you use, and add an endpoint for each region.",
+        "needs": "Sign-in already works in your own data center.",
+        "optional": true
       },
       "responsibility": {
         "developer": "Enable Multi-DC for the client and choose one shared secret or one per data center, then store what you use.",
@@ -898,9 +913,13 @@
       ],
       "stage": "public_launch",
       "effort": {
-        "minMinutes": 60,
-        "maxMinutes": 240,
-        "assumption": "The extension is built and tested, but listing materials still need preparing."
+        "types": [
+          "setting",
+          "review"
+        ],
+        "reason": "You publish the extension, then prepare the listing form, screenshots and documentation.",
+        "needs": "The extension is built and tested. Fixes after Zoho's feedback are not included.",
+        "optional": true
       },
       "responsibility": {
         "developer": "Publish the extension, submit the form and respond to review emails.",
@@ -1794,6 +1813,11 @@
         "before": "Times were written as \"24-48 hours\", and redirect URLs were also called redirect URIs.",
         "after": "Times are written as \"24 to 48 hours\", and the guide says \"redirect URL\" except where it names Zoho's own field.",
         "reason": "Consistent wording. No quote, number or meaning changed."
+      },
+      {
+        "before": "Setup times were separate AI estimates, one for each step.",
+        "after": "Setup times now come from one fixed table instead of separate AI estimates.",
+        "reason": "The old times were not all based on the same thing, so guides could not be compared. No source or quote changed."
       }
     ],
     "unverified": [

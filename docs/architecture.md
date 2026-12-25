@@ -71,7 +71,8 @@ Decisions:
 - **Approval is answered by route**, and each answer names who decides ("Slack review not required"). A route can carry a warning and its own sourced facts. These fields are filled in by hand for Slack.
 - **"Do you need your own OAuth app?"** is answered for connecting directly and through Composio (`ownApp`). Composio's docs count as official only for what Composio offers, never for a provider's rules. Filled in by hand. A guide without it says Unknown. If Composio has a managed app, the section also says that existing users must reconnect if you switch to your own app later.
   - `directory` is the entry in Composio's directory, with the date we read it. Without one the page says Unknown.
-- **Hands-on time has two totals**, added up from each step's `stage`: a working test app, then the extra work for public launch. Approval waits are never included, and the guide says so under the totals. Each open step shows its saved `effort.assumption`. New guides base every time on a developer using an AI coding assistant, and each assumption names what must already exist. The first 4 guides were written before that rule.
+- **Setup times come from one table in `lib/effort.ts`.** A step saves its types of work, a reason, what must already exist and, for business work, what it depends on. It never saves a time. New guides get the types from the AI, and any time it writes for a step is dropped. The ranges are our starting judgment, not measurements.
+- **There are two totals**, from each step's `stage`: a working test app, then the extra work for public launch. Code adds the low ends and the high ends, then uses the midpoint to pick a label: under 60 minutes, 60 to 240, or more. Work with no time is named after the label. Optional steps and approval waits are left out, and the guide says so. Older guides still open, but show "Not estimated".
 - **When official sources conflict, the newer dated one wins.** The conflict is recorded in the guide's `checkRecord.corrected`.
 - **Instructions that failed their support check** are marked Unverified on the step, with the reason.
 - An unknown guide address shows a not-found page. Next.js may send it with status 200 and a `noindex` tag.
@@ -173,8 +174,7 @@ We registered our own Slack app on 24 December 2026 in one new, free workspace. 
 The top shows the status with its reason, whether we tested the setup, the first step, the time to a
 test app and a public launch, the approval wait and the main blocker. If approval is needed and no
 official time was found, a warning is there too. It says "Not published" when the provider's pages give
-no time, and "Unknown" when we do not know the answer. For a wide launch range, `mainLaunchStep()`
-names the step behind more than half of it.
+no time, and "Unknown" when we do not know the answer.
 
 Below it: your own app, prerequisites, setup steps, approval, then details and sources. The steps start
 with what the reader's AI assistant can do and what they need to do themselves. A step leaves out a side
@@ -186,7 +186,7 @@ Cards on the home page use `shortWait()`. It names the route or says how many ro
 so a short value never passes for a general answer. If another group's published time is longer, it gives that too. Cards use a group's `shortGroup` name if it has one.
 
 If the provider doesn't say who a time is for, the wait's `covers` says so beside it and at the top of the guide.
-When we timed our own test, `setupTest.minutes` shows it beside our estimate.
+When we timed our own test, `setupTest.minutes` shows it beside our estimate, with `setupTest.caveat`. It never replaces the estimate.
 
 ## Wording
 

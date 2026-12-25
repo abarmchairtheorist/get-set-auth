@@ -1,13 +1,14 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { checkEvidence, hasQuote, isOfficialPage } from "../evidence.ts";
+import { WORK, WORK_TYPES } from "../effort.ts";
 import { waitInDays } from "../format.ts";
 import { GuideSchema } from "../schemas.ts";
 import { appNameFrom } from "./app-name.ts";
 import { Budget, BudgetError, costOf } from "./budget.ts";
 import { buildGuide, draftStatements } from "./build-guide.ts";
 import { accessClaims, writeDraft, type Asker } from "./stages.ts";
-import type { CheckedClaims, Claim, Draft, Page, Provider, Verdict } from "./types.ts";
+import { DraftSchema, type CheckedClaims, type Claim, type Draft, type Page, type Provider, type Verdict } from "./types.ts";
 import { clientRegistersItself } from "./write-guide.ts";
 
 // "Example" is an invented provider.
@@ -66,9 +67,11 @@ const draft = (): Draft => ({
       title: "Create the app",
       description: "Create an app to get a client ID.",
       products: [],
-      minMinutes: 5,
-      maxMinutes: 10,
-      effortAssumption: "You have an account",
+      workTypes: ["setting"],
+      workReason: "You fill in a form.",
+      mustExist: "You have an account.",
+      dependsOn: null,
+      onlyIfNeeded: false,
       developer: "Create it",
       agent: null,
       stage: "test_app",
@@ -198,7 +201,7 @@ test("only an official page can show how to get access", () => {
   assert.equal(accessClaims(checked.kept, forumOnly).length, 0);
 });
 
-test("asks for every step time on the same basis, and what must already exist", async () => {
+test("asks for types of work with an example of each, and never for a time", async () => {
   let sent = "";
   const asker = {
     ask: async ({ system }: { system: string }) => {
@@ -207,8 +210,34 @@ test("asks for every step time on the same basis, and what must already exist", 
     },
   } as unknown as Asker;
   await writeDraft(asker, provider, checked, pages);
-  assert.match(sent, /Every step uses the same basis: a developer using an AI coding assistant/);
-  assert.match(sent, /effortAssumption: what must already exist/);
+  for (const type of WORK_TYPES) assert.match(sent, new RegExp(`"${type}": .+ Example: `));
+  assert.match(sent, /Never give a time for a step/);
+  assert.match(sent, /mustExist: what must already exist/);
+});
+
+test("ignores any time the AI invents for a step", () => {
+  const d = draft();
+  Object.assign(d.steps[0], {
+    minMinutes: 500,
+    maxMinutes: 900,
+    description: "Create an app to get a client ID. This step takes 3 hours.",
+    workTypes: ["setting", "business", "setting"],
+    workReason: "It takes 3 hours.",
+    mustExist: "You have an account. Allow 2 hours.",
+    dependsOn: "Finding 10 customers.",
+    onlyIfNeeded: true,
+  });
+  const read = DraftSchema.parse(d);
+  assert.doesNotMatch(JSON.stringify(read), /Minutes/);
+  const [step] = build(read).steps;
+  assert.equal(step.description, "Create an app to get a client ID.");
+  assert.deepEqual(step.effort, {
+    types: ["setting", "business"],
+    reason: `${WORK.setting.text} ${WORK.business.text}`,
+    needs: "You have an account.",
+    dependsOn: "finding 10 customers",
+    optional: true,
+  });
 });
 
 test("treats forums on a provider's domain as community sources", () => {

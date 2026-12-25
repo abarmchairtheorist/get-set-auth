@@ -1,23 +1,21 @@
 import type { ReactNode } from "react";
 import { LetterTile, link } from "@/components/ui/box";
+import { hasOptionalSteps, stageTotal, totalText } from "@/lib/effort";
 import {
   approvalWaitSummary,
   formatDate,
-  formatEffort,
-  mainLaunchStep,
   needsPersonReview,
   shortWait,
-  stageEffort,
 } from "@/lib/format";
 import type { Guide } from "@/types/guide";
 import { CopyLink } from "./copy-link";
+import { EstimateNote } from "./estimate-note";
 import { ApprovalTimeWarning, GuideStatusLine, MainBlocker, StatusLabel } from "./guide-status";
 
 /** What a developer needs first. Everything below it is detail. */
 export function GuideHeader({ guide }: { guide: Guide }) {
-  const testApp = stageEffort(guide.steps, "test_app");
-  const launch = stageEffort(guide.steps, "public_launch");
-  const cause = mainLaunchStep(guide.steps);
+  const testApp = stageTotal(guide.steps, "test_app");
+  const launch = stageTotal(guide.steps, "public_launch");
   const [first] = guide.steps;
   const [made, reviewed] = [guide.researchedAt, guide.reviewedAt].map((d) => d && formatDate(d));
   const { route } = approvalWaitSummary(guide);
@@ -77,40 +75,27 @@ export function GuideHeader({ guide }: { guide: Guide }) {
             {first.title}
           </a>
         </Fact>
-        <Fact term="Time to a test app" note={
-            testApp &&
-            (setupTest?.minutes ? (
-              <>
-                Our estimate. Our own test took{" "}
-                <a href="#overview" className={link}>
-                  about {setupTest.minutes}&nbsp;minutes
-                </a>{" "}
-                with an AI assistant.
-              </>
-            ) : (
-              "Our estimate"
-            ))
-          }
-        >
-          {testApp ? formatEffort(testApp) : "Unknown"}
-        </Fact>
         <Fact
-          term="Extra time to launch"
+          term="Time to a test app"
           note={
-            launch &&
-            (cause ? (
-              <>
-                Our estimate, mostly to{" "}
-                <a href={`#${cause.id}`} className={link}>
-                  {cause.title[0].toLowerCase() + cause.title.slice(1)}
-                </a>
-              </>
-            ) : (
-              "Our estimate"
-            ))
+            <>
+              {testApp?.range && <EstimateNote />}
+              {setupTest?.minutes && (
+                <>
+                  {testApp?.range && ". "}Our own test took{" "}
+                  <a href="#overview" className={link}>
+                    about {setupTest.minutes}&nbsp;minutes
+                  </a>{" "}
+                  with an AI assistant. {setupTest.caveat}
+                </>
+              )}
+            </>
           }
         >
-          {launch ? formatEffort(launch) : "Unknown"}
+          {totalText(testApp)}
+        </Fact>
+        <Fact term="Extra time to launch" note={launch?.range && <EstimateNote />}>
+          {totalText(launch)}
         </Fact>
         <Fact
           term="Approval wait"
@@ -131,6 +116,7 @@ export function GuideHeader({ guide }: { guide: Guide }) {
         <p className="mt-1.5 text-xs text-muted">
           Time to a test app and extra time to launch: Adds up the step times. Doesn’t include waiting
           for approval.
+          {hasOptionalSteps(guide) && " Doesn’t include steps marked “if needed”."}
         </p>
       )}
       <MainBlocker guide={guide} />

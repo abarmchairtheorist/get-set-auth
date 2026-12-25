@@ -83,7 +83,7 @@ async function GuideContent({ params }: Pick<PageProps<"/guides/[slug]">, "param
             />
           ))}
         </ol>
-        <p className="mt-1.5 text-xs text-muted">Times are our estimates of hands-on work.</p>
+        <p className="mt-1.5 text-xs text-muted">Times cover hands-on work only.</p>
       </GuideSection>
       <Approval guide={guide} />
       <GuideDetails guide={guide} />

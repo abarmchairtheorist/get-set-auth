@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { WORK_TYPES } from "./effort.ts";
 
 /**
  * Structural validation: is this data shaped like a guide?
@@ -49,16 +50,32 @@ const checkedByAbhinav = z.iso.date().optional();
 
 export const ClaimSchema = z.object({ text, evidence: EvidenceSchema, checkedByAbhinav });
 
-/** Active developer work only. Waiting on the provider is ApprovalWait. */
+/**
+ * The types of work in a step. lib/effort.ts turns them into a time, so none is saved.
+ * Active developer work only. Waiting on the provider is ApprovalWait.
+ */
 export const EffortSchema = z
   .object({
-    minMinutes: z.int().nonnegative(),
-    maxMinutes: z.int().positive(),
-    assumption: text,
+    /** Empty when no type fits. The page then says "Not estimated". */
+    types: z
+      .array(z.enum(WORK_TYPES))
+      .refine((types) => new Set(types).size === types.length, { error: "List each type of work once" }),
+    /** One line on why these types fit, or why none does. */
+    reason: text,
+    /** What must already exist. Null when nothing was saved. */
+    needs: text.nullable(),
+    /** What business work depends on, worded to follow "plus", such as "finding 10 active workspaces". */
+    dependsOn: text.optional(),
+    /** Only some developers need this step. It stays out of the totals. */
+    optional: z.literal(true).optional(),
   })
-  .refine((e) => e.minMinutes <= e.maxMinutes, {
-    error: "minMinutes cannot be greater than maxMinutes",
+  .refine((e) => e.types.includes("business") === (e.dependsOn !== undefined), {
+    error: "Business work, and only business work, says what it depends on",
   });
+
+/** Older guides saved times that an AI had estimated. They still open, without those times. */
+const withoutOldTimes = (effort: unknown) =>
+  effort && typeof effort === "object" && "minMinutes" in effort ? null : effort;
 
 export const ApprovalWaitSchema = z.discriminatedUnion("status", [
   /** We could not establish whether there is a wait. */
@@ -117,8 +134,8 @@ export const StepSchema = z.object({
    * registration. lib/status.ts needs its evidence.
    */
   access: z.enum(["self_serve", "application", "automatic"]).optional(),
-  /** Null when there is no reasonable basis for an estimate. */
-  effort: EffortSchema.nullable(),
+  /** Null when nobody has said what type of work it is, as in older guides. */
+  effort: z.preprocess(withoutOldTimes, EffortSchema.nullable()),
   /** The only place that says who acts. Null means that party has nothing to do. */
   responsibility: z
     .object({ developer: text.nullable(), agent: text.nullable() })
@@ -302,6 +319,8 @@ const GuideShape = z.object({
       minutes: z.number().positive().optional(),
       /** The exact time and what it covered. */
       time: text,
+      /** Why our time may not match the reader's. Always shown with it. */
+      caveat: text.optional(),
       note: text.optional(),
     })
     .optional(),

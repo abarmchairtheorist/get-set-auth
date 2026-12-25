@@ -1,68 +1,6 @@
 import type { Guide, GuideStep } from "../types/guide.ts";
 import { keepUnits } from "./units.ts";
 
-type Range = { minMinutes: number; maxMinutes: number };
-
-export const formatEffort = (range: Range): string => keepUnits(effortText(range));
-
-function effortText({ minMinutes, maxMinutes }: Range): string {
-  // Only some developers need this work, so the shortest time is none.
-  if (minMinutes === 0) {
-    return `Up to ${maxMinutes < 60 ? `${maxMinutes} min` : hours(maxMinutes)}, if needed`;
-  }
-  if (maxMinutes < 60) {
-    return minMinutes === maxMinutes
-      ? `${maxMinutes} min`
-      : `${minMinutes} to ${maxMinutes} min`;
-  }
-  if (minMinutes < 60) return `${minMinutes} min to ${hours(maxMinutes)}`;
-  const [min, max] = [roundHours(minMinutes), roundHours(maxMinutes)];
-  return min === max ? hours(maxMinutes) : `${min} to ${hours(maxMinutes)}`;
-}
-
-const roundHours = (minutes: number) => Math.round(minutes / 30) / 2;
-const hours = (minutes: number) =>
-  `${roundHours(minutes)} ${roundHours(minutes) === 1 ? "hour" : "hours"}`;
-
-/**
- * Hands-on time for one stage. Null when the total would be too low: a step has
- * no estimate, or we have not said which stage every step belongs to.
- */
-export function stageEffort(
-  steps: GuideStep[],
-  stage: NonNullable<GuideStep["stage"]>,
-): Range | null {
-  if (steps.some((s) => !s.stage)) return null;
-  const total = { minMinutes: 0, maxMinutes: 0 };
-  for (const { effort } of steps.filter((s) => s.stage === stage)) {
-    if (!effort) return null;
-    total.minMinutes += effort.minMinutes;
-    total.maxMinutes += effort.maxMinutes;
-  }
-  return total;
-}
-
-/**
- * The step behind most of a wide launch range, going by the step times. Null when
- * the range is not wide or no single step explains it.
- */
-export function mainLaunchStep(steps: GuideStep[]): GuideStep | null {
-  const total = stageEffort(steps, "public_launch");
-  if (!total || total.maxMinutes < 480 || total.maxMinutes < total.minMinutes * 4) return null;
-  const spread = (r: Range) => r.maxMinutes - r.minMinutes;
-  return (
-    steps.find(
-      (s) => s.stage === "public_launch" && s.effort && spread(s.effort) > spread(total) / 2,
-    ) ?? null
-  );
-}
-
-/** What a step's time rests on. Some saved assumptions already start with "Assumes". */
-export function effortNote({ assumption }: { assumption: string }): string {
-  const given = assumption.trim().replace(/^assumes?:?\s+(that\s+)?/i, "");
-  return given ? `Our estimate. Assumes: ${given[0].toUpperCase()}${given.slice(1)}` : "Our estimate.";
-}
-
 /** A published time as days. Either end may be missing, and that is said. */
 export const waitInDays = ({ minDays, maxDays }: { minDays: number | null; maxDays: number | null }) =>
   keepUnits(

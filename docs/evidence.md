@@ -6,7 +6,7 @@ The detail behind the [README](../README.md): what was tested, what was correcte
 
 | What | How | Result |
 |---|---|---|
-| Slack, steps 1 to 4 | For real, in one new free workspace | Worked. About 18 minutes for a small test app |
+| Slack, steps 1 to 4 | For real, in one new free workspace | Worked. About 18 minutes for a very small test app, with the test script written beforehand |
 | Slack, step 5 | We read the public launch checklist | Nothing was ticked or activated |
 | Slack, steps 6 and 7 | Not tried | These cover getting 10 active workspaces and submitting to the Marketplace |
 | Shopify, Zoho and Swiggy setup | Not tried | These guides come from documentation |
@@ -52,7 +52,7 @@ A form with one app to create, one client secret, one approval answer and one wa
 
 ## Corrections
 
-This list covers every correction logged in the guides that changed a fact or an instruction, in short form. Wording-only edits are left out: 6 for Slack, 5 for Shopify, 4 for Zoho and 5 for Swiggy. Each guide page shows every change, with the full before and after wording.
+This list covers every correction logged in the guides that changed a fact or an instruction, in short form. The change to setup times is logged in all four guides and listed once, under The product itself. Wording-only edits are left out: 6 for Slack, 5 for Shopify, 4 for Zoho and 5 for Swiggy. Each guide page shows every change, with the full before and after wording.
 
 ### Slack (18)
 
@@ -127,6 +127,7 @@ This list covers every correction logged in the guides that changed a fact or an
 
 ### The product itself
 
+- **Setup times:** they were separate AI estimates, not all based on the same thing. The AI now picks only the type of work, and code sets the time from one fixed table.
 - **Composio lookup:** the Zoho page said Composio had no entry for Zoho, but the lookup had never run. Zoho is listed. Now every new app is looked up, and a failed check says "We could not check".
 - **Waits with no upper limit:** "typically 4+ weeks" was dropped. Now it is kept, and shown only for the group the source names.
 - **Automatic registration:** a missing client ID or secret was counted as a gap even when the client registers itself. Now the guide explains the registration.

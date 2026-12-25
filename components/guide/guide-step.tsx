@@ -1,10 +1,11 @@
 import { CopyValue } from "@/components/ui/copy-value";
 import { EvidenceLabel } from "@/components/ui/evidence-label";
 import { Fold } from "@/components/ui/fold";
-import { effortNote, formatEffort } from "@/lib/format";
+import { stepRange, stepTime, WORK } from "@/lib/effort";
 import type { Guide, GuideStep } from "@/types/guide";
 import { AppliesTo } from "./applies-to";
 import { Claims } from "./evidence-details";
+import { EstimateNote } from "./estimate-note";
 import { StepFold } from "./step-fold";
 import { noteCount, StepTest, TestedTag } from "./step-test";
 
@@ -24,7 +25,7 @@ export function GuideStepItem({ step, number, guide, failure }: Props) {
       id={step.id}
       number={number}
       title={step.title}
-      time={effort ? formatEffort(effort) : "Time unknown"}
+      time={stepTime(effort)}
       tags={
         <>
           {failure && <EvidenceLabel label="unverified" />}
@@ -34,7 +35,7 @@ export function GuideStepItem({ step, number, guide, failure }: Props) {
       }
     >
       {/* First in the open step, right under its time. */}
-      {effort && <p className="mb-1.5 text-sm text-muted">{effortNote(effort)}</p>}
+      <StepEffort effort={effort} />
       {step.stage === "public_launch" && <p className="text-sm text-muted">For public launch</p>}
       <AppliesTo guide={guide} products={step.products} />
       <p>{step.description}</p>
@@ -72,5 +73,33 @@ export function GuideStepItem({ step, number, guide, failure }: Props) {
         <p className="text-sm text-muted">No source covers this step.</p>
       )}
     </StepFold>
+  );
+}
+
+/** What the time on the step's row rests on. */
+function StepEffort({ effort }: { effort: GuideStep["effort"] }) {
+  if (!effort) return null;
+  const { types, reason, needs, dependsOn } = effort;
+  const timed = stepRange(effort) !== null;
+  return (
+    <div className="mb-1.5 text-sm text-muted">
+      <p>
+        {timed && (
+          <>
+            <EstimateNote />.{" "}
+          </>
+        )}
+        {needs && `Assumes: ${needs}`}
+      </p>
+      {dependsOn && (
+        <p>
+          {timed ? "Also depends on" : "Depends on"}: {dependsOn}.
+        </p>
+      )}
+      <p>
+        {types.length > 0 && `Type of work: ${types.map((type) => WORK[type].name.toLowerCase()).join(", ")}. `}
+        {reason}
+      </p>
+    </div>
   );
 }

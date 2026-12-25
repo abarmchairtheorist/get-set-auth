@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { WORK_TYPES } from "../effort.ts";
 
 export const TOPICS = [
   "prerequisites",
@@ -86,9 +87,12 @@ export const DraftSchema = z.object({
       title: z.string(),
       description: z.string(),
       products,
-      minMinutes: z.int(),
-      maxMinutes: z.int(),
-      effortAssumption: z.string(),
+      /** The type of work only. Code sets the time, so there is nowhere to put one. */
+      workTypes: z.array(z.enum(WORK_TYPES)),
+      workReason: z.string(),
+      mustExist: z.string(),
+      dependsOn: z.string().nullable(),
+      onlyIfNeeded: z.boolean(),
       developer: z.string().nullable(),
       agent: z.string().nullable(),
       stage: z.enum(["test_app", "public_launch"]),

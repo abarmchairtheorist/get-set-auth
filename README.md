@@ -64,7 +64,7 @@ Open http://localhost:3100. This mode is free and never calls the AI. [Other mod
 
 1. **A few apps, checked closely,** instead of a hundred shallow guides.
 2. **Say "Unknown" instead of guessing.** No approval time without a source.
-3. **Code checks every quote and sets the status,** not the AI.
+3. **Code checks quotes and sets the status and setup times,** not the AI. Times are estimates.
 4. **A person confirms the site before research starts.**
 5. **Spending has hard limits:** $0.75 per run, $5 in total, 3 runs per visitor in 24 hours, and one run per app at a time.
 

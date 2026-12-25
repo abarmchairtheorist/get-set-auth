@@ -8,6 +8,7 @@ import { box, link } from "@/components/ui/box";
 import { EvidenceKey } from "@/components/ui/evidence-label";
 import { Fold } from "@/components/ui/fold";
 import { COMPOSIO_SWITCH } from "@/lib/composio";
+import { rangeText, WORK } from "@/lib/effort";
 import { RUN_STEPS } from "@/lib/steps";
 
 export const metadata: Metadata = {
@@ -42,7 +43,7 @@ const parts = [
   {
     who: "Fixed rules",
     title: "Code checks the evidence.",
-    text: "It confirms every quote is on the page, sets the status, and enforces the time and spending limits.",
+    text: "It confirms every quote is on the page, sets the status and setup times, and enforces the run limits.",
   },
 ];
 
@@ -134,26 +135,54 @@ export default function HowItWorks() {
               </ol>
             </Part>
 
-            <Part id="times" title="About the times">
-              <ul className={box}>
-                <li className="px-3.5 py-2.5">
-                  <span className="font-medium">Setup times</span>{" "}
-                  <span className="text-muted">
-                    are AI estimates of hands-on work. They are rounded, and not measured unless we say so.
-                    Each step says what its time assumes. The totals add up the step times, and don’t include
-                    waiting for approval.
-                  </span>
+            <Part id="times" title="How we estimate setup time">
+              <p className="mb-2.5">
+                The AI only picks the type of work in each step. Our code sets the time from this table.
+              </p>
+              <div className={`${box} overflow-hidden`}>
+                <table className="w-full text-left">
+                  <caption className="sr-only">Time for each type of work</caption>
+                  <thead className="text-xs text-muted">
+                    <tr className="*:px-3.5 *:py-2 *:font-medium">
+                      <th scope="col">Type of work</th>
+                      <th scope="col">Time</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {Object.entries(WORK).map(([type, { name, text, minutes }]) => (
+                      <tr key={type} className="border-t border-border align-top *:px-3.5 *:py-2.5">
+                        <th scope="row" className="font-normal">
+                          <span className="font-medium">{name}.</span> <span className="text-muted">{text}</span>
+                        </th>
+                        <td className="w-[38%]">
+                          {minutes ? rangeText(minutes) : "No time. We say what it depends on."}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <ul className="mt-3 list-disc space-y-1.5 pl-[18px] text-muted">
+                <li>
+                  Times are for a developer who can code, uses an AI assistant and is setting up this app for the
+                  first time.
                 </li>
-                <li className="px-3.5 py-2.5">
-                  <span className="font-medium">New guides</span>{" "}
-                  <span className="text-muted">
-                    base every setup time on a developer using an AI coding assistant. Most steps in our first
-                    4&nbsp;guides don’t say whether one is used.
-                  </span>
+                <li>
+                  The ranges are our starting judgment, not measurements. We’ll correct them as we time real setups.
                 </li>
-                <li className="px-3.5 py-2.5">
-                  <span className="font-medium">Approval waits</span>{" "}
-                  <span className="text-muted">come from providers or developer reports.</span>
+                <li>
+                  A step with several types counts each type once and adds the times. If no type fits, it says
+                  “Not estimated”.
+                </li>
+                <li>
+                  A total adds the low ends and the high ends of its steps, then uses the midpoint. Below
+                  60&nbsp;minutes is “Under 1&nbsp;hour”, 60 to 240&nbsp;minutes is “About 1 to 4&nbsp;hours”, and
+                  above 240&nbsp;minutes is “More than 4&nbsp;hours”.
+                </li>
+                <li>Steps marked “if needed” stay out of the totals.</li>
+                <li>
+                  Waiting for approval is never part of a setup time. Approval waits come from providers or
+                  developer reports.
                 </li>
               </ul>
             </Part>

@@ -1,12 +1,14 @@
 /** Prints a saved guide as text: node scripts/show-guide.ts <run> */
 import { readFileSync } from "node:fs";
+import { stageTotal, stepTime, totalText } from "../lib/effort.ts";
 import { waitInDays } from "../lib/format.ts";
+import { StepSchema } from "../lib/schemas.ts";
 import type { Evidence, Guide } from "../types/guide.ts";
 
 const run = process.argv[2];
-const guide: Guide = JSON.parse(
-  readFileSync(`research-runs/${run}/guide.json`, "utf8"),
-);
+const guide: Guide = JSON.parse(readFileSync(`research-runs/${run}/guide.json`, "utf8"));
+// Drops the times older runs saved.
+for (const step of guide.steps) step.effort = StepSchema.shape.effort.parse(step.effort);
 const url = new Map(guide.sources.map((s) => [s.id, s.url]));
 
 function show(text: string, { label, support, note }: Evidence) {
@@ -19,10 +21,9 @@ function show(text: string, { label, support, note }: Evidence) {
 console.log(`${guide.appName}: ${guide.summary}`);
 console.log(`Portal: ${guide.developerPortal}\nDocs: ${guide.oauthDocs}`);
 console.log(`Difficulty: ${guide.difficulty.level}. ${guide.difficulty.reason}`);
-const efforts = guide.steps.flatMap((s) => s.effort ?? []);
-const total = (key: "minMinutes" | "maxMinutes") =>
-  efforts.reduce((sum, e) => sum + e[key], 0);
-console.log(`Hands-on time: ${total("minMinutes")} to ${total("maxMinutes")} minutes (our estimate)`);
+for (const [name, stage] of [["Test app", "test_app"], ["Launch", "public_launch"]] as const) {
+  console.log(`${name}: ${totalText(stageTotal(guide.steps, stage))} (starting estimate, not measured)`);
+}
 console.log(`Agent: ${guide.responsibilitySummary.agent}`);
 console.log(`Developer: ${guide.responsibilitySummary.developer}`);
 
@@ -39,7 +40,7 @@ if (guide.readyToUse.status === "available") {
 } else console.log(guide.readyToUse.note);
 console.log("\nSTEPS");
 guide.steps.forEach((s, i) => {
-  console.log(`${i + 1}. ${s.title} (${s.effort?.minMinutes}-${s.effort?.maxMinutes} min)\n   ${s.description}`);
+  console.log(`${i + 1}. ${s.title} (${stepTime(s.effort)})\n   ${s.description}`);
   console.log(`   Agent: ${s.responsibility.agent}\n   Developer: ${s.responsibility.developer}`);
   for (const v of s.values) console.log(`   ${v.label}: ${v.value}`);
 });

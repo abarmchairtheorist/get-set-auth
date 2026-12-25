@@ -39,7 +39,11 @@ export const guide = () => ({
       id: "register-app",
       title: "Register the app",
       description: "Create an app in the developer portal.",
-      effort: { minMinutes: 10, maxMinutes: 20, assumption: "Account exists" },
+      effort: {
+        types: ["setting"],
+        reason: "You fill in a form.",
+        needs: "You have an account.",
+      } as { types: string[]; reason: string; needs: string; dependsOn?: string },
       responsibility: {
         developer: "Sign in and create the app." as string | null,
         agent: null as string | null,

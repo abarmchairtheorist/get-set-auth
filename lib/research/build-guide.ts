@@ -1,3 +1,4 @@
+import { withoutStepTime, withoutTimes, WORK } from "../effort.ts";
 import { isOnDomain } from "../evidence.ts";
 import type { Evidence, Guide } from "../../types/guide.ts";
 import type { Statement } from "./stages.ts";
@@ -260,7 +261,7 @@ export function buildGuide(input: {
   const steps = draft.steps.map((step, i): Guide["steps"][number] => {
     const evidence = evidenceFor(step.claimIds, null);
     const reason = failure(`step-${i}`, evidence);
-    const description = worded(`step-${i}`, step.description);
+    const description = withoutStepTime(worded(`step-${i}`, step.description)) || step.title;
     if (reason !== null) unverified.push({ statement: description, reason });
     // The model names the kind of access. An official registration claim must back it.
     const givesAccess = step.claimIds.some((id) => {
@@ -280,11 +281,7 @@ export function buildGuide(input: {
       ...productsOf(step.products, step.claimIds),
       stage: step.stage,
       ...(step.access && givesAccess && { access: step.access }),
-      effort: {
-        minMinutes: step.minMinutes,
-        maxMinutes: step.maxMinutes,
-        assumption: step.effortAssumption,
-      },
+      effort: effortOf(step),
       responsibility: { developer: step.developer, agent: step.agent },
       values: step.values,
       claims: [...new Set([...step.claimIds, ...answers])].flatMap((id) => {
@@ -425,6 +422,23 @@ export function buildGuide(input: {
         retrievedAt,
       })),
   });
+}
+
+/** Keeps the types of work the model picked, and drops any time it wrote. */
+function effortOf(step: Draft["steps"][number]): Guide["steps"][number]["effort"] {
+  const types = [...new Set(step.workTypes)];
+  const dependsOn = withoutTimes(step.dependsOn ?? "").replace(/\.$/, "");
+  return {
+    types,
+    reason:
+      withoutTimes(step.workReason) ||
+      (types.length ? types.map((type) => WORK[type].text).join(" ") : "No type of work fits this step."),
+    needs: withoutTimes(step.mustExist) || null,
+    ...(types.includes("business") && {
+      dependsOn: dependsOn ? dependsOn[0].toLowerCase() + dependsOn.slice(1) : "work specific to your business",
+    }),
+    ...(step.onlyIfNeeded && { optional: true as const }),
+  };
 }
 
 const withoutPrefix = (text: string, prefix: string) =>

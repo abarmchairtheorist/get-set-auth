@@ -178,9 +178,11 @@
       "description": "If the app only acts on stores in your own organization, use the client credentials grant. Public distribution is typical for many merchants. Custom distribution is typical for one specific merchant. It covers a single store, multiple stores in the same Plus organization, or development stores, and can't use Shopify's app billing. Apps built with App Home UI extensions can only use custom distribution. The distribution choice is permanent once selected.",
       "stage": "test_app",
       "effort": {
-        "minMinutes": 10,
-        "maxMinutes": 30,
-        "assumption": "You already know which merchants will use the app."
+        "types": [
+          "setting"
+        ],
+        "reason": "You choose a distribution method and the sign-in flow that goes with it.",
+        "needs": "You already know which merchants will use the app."
       },
       "responsibility": {
         "developer": "Decide who will install the app and whether you need Shopify app billing.",
@@ -291,9 +293,11 @@
       "stage": "test_app",
       "access": "self_serve",
       "effort": {
-        "minMinutes": 3,
-        "maxMinutes": 10,
-        "assumption": "Your account already has app development permissions."
+        "types": [
+          "setting"
+        ],
+        "reason": "You name the app and select Create.",
+        "needs": "Your account already has app development permissions."
       },
       "responsibility": {
         "developer": "Sign in and create the app.",
@@ -338,9 +342,11 @@
       "description": "An app needs at least 1 version before it can be installed. Set scopes in the Scopes field, or under [access_scopes] in shopify.app.toml. Add redirect URLs to Allowed redirection URL(s), or to the [auth] section. Leave redirect URLs empty for the client credentials grant.",
       "stage": "test_app",
       "effort": {
-        "minMinutes": 10,
-        "maxMinutes": 30,
-        "assumption": "Your scopes and redirect URL are already known."
+        "types": [
+          "setting"
+        ],
+        "reason": "You fill in scopes and redirect URLs, then create a version.",
+        "needs": "Your scopes and redirect URL are already known."
       },
       "responsibility": {
         "developer": "Approve the scope list and create the version in the Dev Dashboard, or deploy the configuration.",
@@ -450,9 +456,11 @@
       "description": "Open Apps, select your app, click Settings and find Credentials. The client ID may also be called the API key, and the client secret the API secret. Never put the secret in browser or client-side code.",
       "stage": "test_app",
       "effort": {
-        "minMinutes": 3,
-        "maxMinutes": 10,
-        "assumption": "You have a server-side secret store or environment file."
+        "types": [
+          "keys"
+        ],
+        "reason": "You copy the client ID and secret into your server's secret storage.",
+        "needs": "You have a server-side secret store or environment file."
       },
       "responsibility": {
         "developer": "Copy the client ID and secret into your server's secret storage.",
@@ -532,9 +540,11 @@
       "description": "Standalone and API-only apps use the authorization code grant. Send scopes as a comma-separated list. redirect_uri must exactly match a configured URI. New apps must use expiring offline tokens. They last 1 hour, so refresh them with the refresh token. For your own organization's stores, POST the client credentials to get a token that expires after 24 hours.",
       "stage": "test_app",
       "effort": {
-        "minMinutes": 30,
-        "maxMinutes": 240,
-        "assumption": "An existing server app. The low end assumes a library or the simpler client credentials grant."
+        "types": [
+          "code"
+        ],
+        "reason": "Your AI assistant writes the token flow and you test it.",
+        "needs": "You already have a server app."
       },
       "responsibility": {
         "developer": "Review the code and approve a test installation.",
@@ -696,9 +706,11 @@
       "description": "Install the app on a development store and fix errors. After scope changes, merchants who already installed the app must approve the new scopes.",
       "stage": "test_app",
       "effort": {
-        "minMinutes": 20,
-        "maxMinutes": 60,
-        "assumption": "A working app and an available development store."
+        "types": [
+          "code"
+        ],
+        "reason": "You install the app on a test store and fix errors with your AI assistant.",
+        "needs": "A working app and an available development store."
       },
       "responsibility": {
         "developer": "Install the app and test it.",
@@ -769,9 +781,12 @@
       "description": "Skip this if you need neither restricted scopes nor customer data. For customer data, open your app in the Dev Dashboard, then Settings > Access requests > Protected customer data > Manage. Give your reasons, complete the data protection details and save. On a development store that is enough. For public use, Shopify also reviews it with your app. Scopes labeled \"Shopify approval required\" must be approved before you can declare them. Some have their own request page. For the rest, contact Shopify Support.",
       "stage": "public_launch",
       "effort": {
-        "minMinutes": 0,
-        "maxMinutes": 60,
-        "assumption": "Zero if you need no restricted scopes or protected data."
+        "types": [
+          "review"
+        ],
+        "reason": "You explain why you need each scope or type of data and submit an access request.",
+        "needs": "You know which restricted scopes or customer data the app needs.",
+        "optional": true
       },
       "responsibility": {
         "developer": "Submit the access requests and accept the data requirements.",
@@ -919,9 +934,11 @@
       "description": "Select the distribution method you chose in step 1. You can't change it later. If you have separate development and production apps, select it on the production app.",
       "stage": "public_launch",
       "effort": {
-        "minMinutes": 10,
-        "maxMinutes": 60,
-        "assumption": "The app is tested and you have settled who will install it."
+        "types": [
+          "setting"
+        ],
+        "reason": "You select the distribution method you already chose.",
+        "needs": "The app is tested and you have settled who will install it."
       },
       "responsibility": {
         "developer": "Confirm the permanent distribution choice.",
@@ -966,9 +983,12 @@
       "description": "Public apps start in Draft. Fix all issues on the Shopify App Store review page, then submit. A Paused status comes with an email listing required changes. In Reviewed status, you must reply to the email to continue. Approval moves the app to Published.",
       "stage": "public_launch",
       "effort": {
-        "minMinutes": 60,
-        "maxMinutes": 240,
-        "assumption": "Public distribution only, including listing content and 1 round of fixes."
+        "types": [
+          "setting",
+          "review"
+        ],
+        "reason": "You register and pay a fee, then prepare the store listing and submit it.",
+        "needs": "The app is finished and tested. Fixes after Shopify's feedback are not included."
       },
       "responsibility": {
         "developer": "Register for the App Store, pay the fee, submit and reply to the reviewer.",
@@ -1848,6 +1868,11 @@
         "after": "The testing step now names what to check if the install fails, and Shopify's AI self-review. The distribution step no longer lists anything for an AI assistant.",
         "reason": "Shopify's page on preparing for review describes both checks. The pages we read gave nothing specific for the distribution step.",
         "foundBy": "ai_assisted_review"
+      },
+      {
+        "before": "Setup times were separate AI estimates, one for each step.",
+        "after": "Setup times now come from one fixed table instead of separate AI estimates.",
+        "reason": "The old times were not all based on the same thing, so guides could not be compared. No source or quote changed."
       }
     ],
     "unverified": [

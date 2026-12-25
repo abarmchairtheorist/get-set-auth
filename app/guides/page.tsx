@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { GuideTable, type GuideRow } from "@/components/guide/guide-table";
 import { blockerId } from "@/components/guide/guide-status";
 import { Page } from "@/components/layout/page";
-import { approvalNeed, formatEffort, formatShortDate, shortWait, stageEffort, testedShare } from "@/lib/format";
+import { link } from "@/components/ui/box";
+import { stageTotal, TIMES_LINK, totalText } from "@/lib/effort";
+import { approvalNeed, formatShortDate, shortWait, testedShare } from "@/lib/format";
 import { guides } from "@/lib/guides";
 import { guideStatus } from "@/lib/status";
 import { keepUnits } from "@/lib/units";
@@ -18,7 +21,11 @@ export default function GuidesPage() {
     <Page wide>
       <h1 className="type-page">Guides</h1>
       <p className="mt-1.5 mb-5 text-muted">
-        Setup times are our estimates. Open a guide for the steps and sources.
+        Setup times are{" "}
+        <Link href={TIMES_LINK} className={link}>
+          starting estimates, not measured
+        </Link>
+        . Open a guide for the steps and sources.
       </p>
       {/* Guides from live research are found by search. They join this list once added to the repo. */}
       <GuideTable rows={guides.map(row)} />
@@ -27,13 +34,12 @@ export default function GuidesPage() {
 }
 
 function row(guide: Guide): GuideRow {
-  const testApp = stageEffort(guide.steps, "test_app");
   const blocker = guide.blockers.find((b) => b.id === guide.mainBlockerId);
   return {
     slug: guide.slug,
     name: guide.appName,
     status: guideStatus(guide).label,
-    testApp: testApp ? formatEffort(testApp) : "Unknown",
+    testApp: totalText(stageTotal(guide.steps, "test_app"), true),
     approval: approvalNeed(guide),
     wait: keepUnits(shortWait(guide, true)),
     blocker: blocker ? { text: keepUnits(blocker.title), id: blockerId(blocker) } : null,

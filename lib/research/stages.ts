@@ -856,8 +856,18 @@ Evidence rules
 - Readers never see the claims. In your text, write "the pages we read", never "the claims" or "the evidence".
 
 Content
-- Steps: the order a developer works in, 4 to 8 of them. minMinutes and maxMinutes are your estimate of hands-on time, never waiting time. Every step uses the same basis: a developer using an AI coding assistant. Count the time to prompt it, review its work and do what only a person can do.
-- effortAssumption: what must already exist for that time to hold, specific to the step, such as "You already have a backend with HTTPS" or "You have an account that can create apps". Always name at least one thing. Do not begin with "Assumes", and do not give a different basis, such as coding by hand.
+- Steps: the order a developer works in, 4 to 8 of them. Waiting for the provider to approve something is never a step.
+- workTypes: the type or types of work in the step. List each type once, and only for work the step itself describes. Never give a time for a step anywhere, in minutes, hours or days. Our code sets it from the types.
+  - "setting": choose options, fill in a form or change a setting. Example: create the app in the developer portal.
+  - "keys": copy keys and connect them. Example: save the client ID and secret as environment variables.
+  - "code": build and test code with an AI assistant. Example: write the OAuth callback and exchange the code for a token.
+  - "review": prepare a policy, demo video or review form. Example: record the demo video the reviewer asks for.
+  - "business": depends on the reader's business. Example: find 10 customers who will install the app.
+  - If no type fits, use []. Do not force one.
+- workReason: one short sentence on why those types fit, or why none does.
+- mustExist: what must already exist before the step starts, such as "You already have a backend with HTTPS". Always name at least one thing. Do not begin with "Assumes".
+- dependsOn: only for "business", otherwise null. What the work depends on, starting with a verb ending in "ing" and with no period, such as "finding 10 active workspaces".
+- onlyIfNeeded: true only when the step's own condition means some developers can skip it, such as "if you need restricted scopes". Say that condition in the description.
 - stage: "test_app" for work needed to get a working test app, "public_launch" for work needed only before other people can use it.
 - access: set it only on a step that gives an outside developer OAuth access, and cite the registration claims there. "self_serve" for creating an app, "application" for applying to the provider, "automatic" for automatic client registration. Otherwise null.
 - "developer" is what the person must do themselves: sign in, accept terms, make decisions, submit. "agent" is what the reader's own AI assistant, such as a coding assistant, can do from outside the portal: draft text, prepare a manifest, check a configuration. Be specific to this app and step. Use null instead of a line that would fit any app, such as "Fix bugs found in testing". One of the two must have an answer.

@@ -170,19 +170,22 @@ function reply(kind: Kind, body: Body, b: Behaviour): { blocks: unknown[]; answe
     case "write": {
       const { claims } = JSON.parse(prompt) as { claims: { id: string; text: string }[] };
       const cite = (text: string) => claims.filter((c) => c.text === text).slice(0, 1).map((c) => c.id);
-      const step = (title: string, text: string, access: string | null) => ({
+      const step = (title: string, text: string, access: string | null, workTypes = ["setting"], more = {}) => ({
         title,
         description: text,
         products: [],
-        minMinutes: 5,
-        maxMinutes: 10,
-        effortAssumption: "You have an account",
+        workTypes,
+        workReason: "A made-up reason.",
+        mustExist: "You have an account.",
+        dependsOn: null,
+        onlyIfNeeded: false,
         developer: "Does it in the portal",
         agent: null,
         stage: "test_app",
         access,
         values: [],
         claimIds: cite(text),
+        ...more,
       });
       return {
         blocks: [],
@@ -197,9 +200,15 @@ function reply(kind: Kind, body: Body, b: Behaviour): { blocks: unknown[]; answe
           readyToUse: [],
           steps: [
             step("Create the app", FACTS.registration, "self_serve"),
-            step("Set the redirect URL", FACTS.redirect_uri, null),
+            step("Set the redirect URL", FACTS.redirect_uri, null, ["setting", "code"]),
             step("Choose scopes", FACTS.scopes, null),
-            ...(cite(SECRET).length ? [step("Copy the credentials", SECRET, null)] : []),
+            ...(cite(SECRET).length ? [step("Copy the credentials", SECRET, null, ["keys"])] : []),
+            step("Find your first users", FACTS.verification, null, ["code", "business"], {
+              stage: "public_launch",
+              dependsOn: "finding 10 made-up users",
+            }),
+            step("Ask for extra scopes", FACTS.scopes, null, ["review"], { stage: "public_launch", onlyIfNeeded: true }),
+            step("Wait for the moon", FACTS.verification, null, [], { stage: "public_launch" }),
           ],
           scopes: [],
           verification: [{

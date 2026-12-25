@@ -190,6 +190,12 @@ for (const s of scenarios) {
     blockers: old.blockers.map((b) => ({ ...b, products: [] })),
     steps: old.steps.map((step, i) => ({
       ...step,
+      // Runs from before types of work existed.
+      workTypes: [],
+      workReason: "",
+      mustExist: "",
+      dependsOn: null,
+      onlyIfNeeded: false,
       products: [],
       stage: i >= s.launchFrom ? "public_launch" : "test_app",
       access: i === s.accessStep ? "self_serve" : null,

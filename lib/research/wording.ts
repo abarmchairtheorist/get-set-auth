@@ -80,6 +80,7 @@ const EXACT = new Set([
   "slug",
   "sources",
   "products",
+  "types",
   "appName",
   "before",
 ]);

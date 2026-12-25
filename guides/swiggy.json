@@ -170,9 +170,11 @@
       "stage": "test_app",
       "access": "automatic",
       "effort": {
-        "minMinutes": 20,
-        "maxMinutes": 90,
-        "assumption": "Assumes you use an existing MCP client or OAuth library."
+        "types": [
+          "code"
+        ],
+        "reason": "Your AI assistant sets up the client, and you test sign-in. There is no key to copy.",
+        "needs": "You use an existing MCP client or OAuth library."
       },
       "responsibility": {
         "developer": "Complete the sign-in in the browser with a phone number and one-time code.",
@@ -377,9 +379,11 @@
       "products": [],
       "stage": "test_app",
       "effort": {
-        "minMinutes": 30,
-        "maxMinutes": 180,
-        "assumption": "Assumes a small integration that needs token storage and basic retry handling."
+        "types": [
+          "code"
+        ],
+        "reason": "Your AI assistant writes token refresh, sign-in again and retries, and tests them.",
+        "needs": "Local sign-in already works."
       },
       "responsibility": {
         "developer": null,
@@ -482,9 +486,14 @@
       "products": [],
       "stage": "public_launch",
       "effort": {
-        "minMinutes": 120,
-        "maxMinutes": 960,
-        "assumption": "Assumes hosting already exists. Legal work and certification are not included."
+        "types": [
+          "code",
+          "review",
+          "business"
+        ],
+        "reason": "You check redirect URLs and data deletion in code, write the privacy and infrastructure details, and arrange any agreements.",
+        "needs": "Hosting already exists.",
+        "dependsOn": "any agreements you need"
       },
       "responsibility": {
         "developer": "Decide data handling, choose the security contact and arrange any required agreements.",
@@ -621,9 +630,11 @@
       "products": [],
       "stage": "public_launch",
       "effort": {
-        "minMinutes": 30,
-        "maxMinutes": 120,
-        "assumption": "Assumes the local integration already works."
+        "types": [
+          "review"
+        ],
+        "reason": "You prepare a demo video.",
+        "needs": "The local integration already works."
       },
       "responsibility": {
         "developer": "Record and host the video.",
@@ -683,9 +694,11 @@
       "stage": "public_launch",
       "access": "application",
       "effort": {
-        "minMinutes": 20,
-        "maxMinutes": 60,
-        "assumption": "Assumes all material is already prepared."
+        "types": [
+          "setting"
+        ],
+        "reason": "You fill in the form with material you prepared earlier.",
+        "needs": "The security details, privacy details and video are ready."
       },
       "responsibility": {
         "developer": "Accept the terms and submit the application.",
@@ -804,9 +817,11 @@
       "products": [],
       "stage": "public_launch",
       "effort": {
-        "minMinutes": 60,
-        "maxMinutes": 480,
-        "assumption": "Assumes only minor fixes after local testing."
+        "types": [
+          "code"
+        ],
+        "reason": "Your AI assistant runs end-to-end tests on staging and fixes failures.",
+        "needs": "Swiggy has allowed your redirect URL on staging."
       },
       "responsibility": {
         "developer": "Email builders@swiggy.in to register any new redirect URL or scheme.",
@@ -883,9 +898,13 @@
       "products": [],
       "stage": "public_launch",
       "effort": {
-        "minMinutes": 30,
-        "maxMinutes": 120,
-        "assumption": "Assumes monitoring and an on-call contact already exist. The 48-hour wait is not included."
+        "types": [
+          "setting",
+          "business"
+        ],
+        "reason": "You share your on-call contacts. Watching the rollout depends on your team and users.",
+        "needs": "Staging works and you already have monitoring. The 48 hours that staging must stay healthy are not included.",
+        "dependsOn": "watching the rollout"
       },
       "responsibility": {
         "developer": "Share on-call contacts and join Swiggy's validation.",
@@ -1825,6 +1844,11 @@
         "after": "Email builders@swiggy.in to register any new redirect URL or scheme.",
         "reason": "The first wording was generic. Swiggy's sign-in page gives the address and what to use it for.",
         "foundBy": "ai_assisted_review"
+      },
+      {
+        "before": "Setup times were separate AI estimates, one for each step.",
+        "after": "Setup times now come from one fixed table instead of separate AI estimates.",
+        "reason": "The old times were not all based on the same thing, so guides could not be compared. No source or quote changed."
       }
     ],
     "unverified": [

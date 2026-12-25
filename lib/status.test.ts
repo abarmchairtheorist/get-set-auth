@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Guide } from "../types/guide.ts";
 import { checkEvidence } from "./evidence.ts";
-import { stageEffort } from "./format.ts";
+import { stageTotal } from "./effort.ts";
 import { guides } from "./guides.ts";
 import { GuideSchema } from "./schemas.ts";
 import { guideStatus, routesWithoutApprovalTime } from "./status.ts";
@@ -135,22 +135,11 @@ test("a community estimate needs dated reports quoted from a community page", ()
   assert.throws(() => issues(wait([])));
 });
 
-test("hands-on time is totalled separately for each stage", () => {
-  const { steps } = changed((g) =>
-    g.steps.push({ ...g.steps[0], id: "launch", access: undefined, stage: "public_launch" }),
-  );
-  const one = { minMinutes: 10, maxMinutes: 20 };
-  assert.deepEqual(stageEffort(steps, "test_app"), one);
-  assert.deepEqual(stageEffort(steps, "public_launch"), one);
-  assert.equal(stageEffort([steps[0], { ...steps[1], effort: null }], "public_launch"), null);
-  assert.equal(stageEffort([steps[0], { ...steps[1], stage: undefined }], "test_app"), null);
-});
-
 test("saved guides carry the data the status and time totals need", () => {
   for (const { slug, steps, verification, ownApp, composioListing } of guides) {
     assert.ok(steps.some((s) => s.access), slug);
     assert.ok(verification.every((v) => v.audience), slug);
-    assert.ok(stageEffort(steps, "test_app") && stageEffort(steps, "public_launch"), slug);
+    assert.ok(stageTotal(steps, "test_app") && stageTotal(steps, "public_launch"), slug);
     // Filled in by hand, or looked up by our code. "none" is an answer, "failed" is not.
     assert.ok(ownApp?.directory ?? ["found", "none"].includes(composioListing?.status ?? ""), slug);
   }

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { LetterTile } from "@/components/ui/box";
-import { formatEffort, shortWait, stageEffort } from "@/lib/format";
+import { stageTotal, totalText } from "@/lib/effort";
+import { shortWait } from "@/lib/format";
 import { keepUnits } from "@/lib/units";
 import type { Guide } from "@/types/guide";
 import { StatusLabel } from "./guide-status";
@@ -12,7 +13,7 @@ export function GuideCards({ guides }: { guides: Guide[] }) {
   return (
     <ul className={grid}>
       {guides.map((guide) => {
-        const testApp = stageEffort(guide.steps, "test_app");
+        const testApp = totalText(stageTotal(guide.steps, "test_app"), true);
         return (
           <li key={guide.slug}>
             <Link
@@ -27,7 +28,7 @@ export function GuideCards({ guides }: { guides: Guide[] }) {
               <span className="mt-2.5 grid grid-cols-[1fr_1.9fr] sm:grid-cols-[1fr_2.4fr] gap-3 text-sm leading-[18px]">
                 <span>
                   <span className="block text-xs leading-[18px] text-muted">Time to a test app</span>
-                  {testApp ? formatEffort(testApp) : "Unknown"}
+                  {testApp}
                 </span>
                 <span>
                   <span className="block text-xs leading-[18px] text-muted">Approval wait</span>

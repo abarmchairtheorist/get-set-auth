@@ -26,9 +26,14 @@ test("does not judge evidence", () => {
 });
 
 rejects(
-  "rejects a reversed effort range",
-  (g) => (g.steps[0].effort.minMinutes = 60),
-  /minMinutes cannot be greater/,
+  "rejects business work that does not say what it depends on",
+  (g) => (g.steps[0].effort.types = ["business"]),
+  /says what it depends on/,
+);
+rejects(
+  "rejects a type of work listed twice",
+  (g) => (g.steps[0].effort.types = ["code", "code"]),
+  /List each type of work once/,
 );
 rejects(
   "rejects a reversed approval wait",

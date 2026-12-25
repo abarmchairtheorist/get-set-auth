@@ -20,6 +20,7 @@
     "testedAt": "2026-12-24T14:19:58.000Z",
     "conditions": "1 free workspace",
     "time": "Our small test app took 17 min 45 s with an AI assistant, about 14 min of it waiting on steps that needed a person. That covered creating a free workspace, creating and installing the app, OAuth, 1 test message and reading the launch checklist. The OAuth test script was ready before we started the clock.",
+    "caveat": "It was a very small app, and the test script was written beforehand.",
     "note": "Some of that waiting was the AI assistant's mistake. Twice, the person could not find the right page because the AI assistant had left another tab in front. We did not measure how much time this added.",
     "minutes": 18
   },
@@ -249,9 +250,11 @@
       "stage": "test_app",
       "access": "self_serve",
       "effort": {
-        "minMinutes": 5,
-        "maxMinutes": 15,
-        "assumption": "You already have a workspace where you can create apps."
+        "types": [
+          "setting"
+        ],
+        "reason": "You pick options on Slack's create-app page and confirm.",
+        "needs": "You already have a workspace where you can create apps."
       },
       "responsibility": {
         "developer": "Sign in, choose the workspace and create the app.",
@@ -411,9 +414,11 @@
       "description": "Add bot scopes under OAuth & Permissions > Scopes > Bot Token Scopes. Use user scopes only when needed, such as to act as a specific user. Request only what you can demonstrate. Changing scopes later requires a reinstall.",
       "stage": "test_app",
       "effort": {
-        "minMinutes": 15,
-        "maxMinutes": 45,
-        "assumption": "A small app whose features are already decided."
+        "types": [
+          "setting"
+        ],
+        "reason": "You choose scopes from a list and add them.",
+        "needs": "You have already decided what the app does."
       },
       "responsibility": {
         "developer": "Decide which features and scopes the app needs.",
@@ -503,9 +508,13 @@
       "description": "Add a Redirect URL under OAuth & Permissions. Use HTTPS before other workspaces install the app. For testing in your own workspace, http://localhost worked for us with PKCE never turned on. The redirect_uri you send must match the Redirect URL or be a subdirectory of it, and it cannot contain #. Send users to the authorize URL. The temporary code you receive expires after 10 minutes. Find the client ID and client secret on the app settings page, under Basic Information > App Credentials.",
       "stage": "test_app",
       "effort": {
-        "minMinutes": 60,
-        "maxMinutes": 240,
-        "assumption": "You already have a web backend with HTTPS hosting."
+        "types": [
+          "setting",
+          "keys",
+          "code"
+        ],
+        "reason": "You enter the redirect URL, copy the client ID and secret, and build the sign-in flow.",
+        "needs": "You already have a web backend. It needs HTTPS before other workspaces can install the app."
       },
       "responsibility": {
         "developer": "Enter the Redirect URL in app settings and store credentials securely.",
@@ -700,9 +709,11 @@
       "description": "Install the app, unless Create and Install already did it in step 1. The access token then appears under OAuth Tokens on the OAuth & Permissions page. Reinstall after any scope change.",
       "stage": "test_app",
       "effort": {
-        "minMinutes": 10,
-        "maxMinutes": 45,
-        "assumption": "The app works and needs only basic testing."
+        "types": [
+          "code"
+        ],
+        "reason": "You install the app and test its code with your AI assistant.",
+        "needs": "The app and its OAuth flow are built."
       },
       "responsibility": {
         "developer": "Authorize the install and test the app in Slack.",
@@ -763,9 +774,11 @@
       "description": "Open Manage Distribution, complete the checklist and click Activate Public Distribution. The checklist had 4 items when we read it, listed below. Users in other workspaces can then complete your OAuth flow. Without this, outside installs fail.",
       "stage": "public_launch",
       "effort": {
-        "minMinutes": 10,
-        "maxMinutes": 60,
-        "assumption": "HTTPS and OAuth already work."
+        "types": [
+          "setting"
+        ],
+        "reason": "You complete a checklist and click Activate.",
+        "needs": "HTTPS and OAuth already work."
       },
       "responsibility": {
         "developer": "Complete the checklist and activate distribution.",
@@ -851,9 +864,12 @@
       "description": "Before you submit to the Marketplace, get at least 10 installs on active workspaces. Stay at 10 or more throughout the review. Security and compliance partners working with the Discovery API are exempt.",
       "stage": "public_launch",
       "effort": {
-        "minMinutes": 60,
-        "maxMinutes": 480,
-        "assumption": "Hands-on outreach and onboarding only. It depends heavily on your existing users."
+        "types": [
+          "business"
+        ],
+        "reason": "Finding workspaces that will use your app depends on who you already know and reach.",
+        "needs": "The app works and other workspaces can install it.",
+        "dependsOn": "finding 10 active workspaces"
       },
       "responsibility": {
         "developer": "Recruit workspaces and help them install and use the app.",
@@ -937,9 +953,11 @@
       "description": "Submit a production-ready app with test credentials and a short video. For a new app, the video should show installation and OAuth, setup and end-to-end use, including uninstallation. All requested scopes and features must be testable or fully demonstrated.",
       "stage": "public_launch",
       "effort": {
-        "minMinutes": 120,
-        "maxMinutes": 480,
-        "assumption": "The app is finished. Time covers test accounts, video and submission, not fixes after feedback."
+        "types": [
+          "review"
+        ],
+        "reason": "You prepare a demo video, test credentials and the submission form.",
+        "needs": "The app is finished. Fixes after Slack's feedback are not included."
       },
       "responsibility": {
         "developer": "Record the demo, provide test credentials and submit.",
@@ -2000,6 +2018,11 @@
         "before": "Times and counts were written as words, such as \"ten minutes\" and \"four items\".",
         "after": "They are numerals, such as \"10 minutes\" and \"4 items\".",
         "reason": "Consistent wording. No quote, number or meaning changed."
+      },
+      {
+        "before": "Setup times were separate AI estimates, one for each step.",
+        "after": "Setup times now come from one fixed table instead of separate AI estimates.",
+        "reason": "The old times were not all based on the same thing, so guides could not be compared. No source or quote changed."
       }
     ],
     "unverified": [
