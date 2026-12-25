@@ -113,7 +113,7 @@ function Route({ guide, route }: { guide: Guide; route: Guide["verification"][nu
             )}
             {/* When the time is unknown, the warning at the top already shows this. */}
             {route.communityWait && !routesWithoutApprovalTime(guide).includes(route) && (
-              <CommunityEstimate wait={route.communityWait} route={condition} sources={sources} />
+              <CommunityEstimate wait={route.communityWait} route={condition} guide={guide} />
             )}
           </div>
         </div>

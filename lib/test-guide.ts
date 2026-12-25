@@ -18,7 +18,6 @@ export const guide = () => ({
     agent: "Drafts the app manifest and checks redirect URIs.",
     developer: "Signs in, creates the app and submits it for review.",
   },
-  difficulty: { level: "medium", reason: "Public use needs a review." },
   researchedAt: "2026-12-23T10:00:00Z",
   prerequisites: [{ text: "A developer account", evidence: official() }],
   readyToUse: {

@@ -120,7 +120,7 @@ test("a community estimate needs dated reports quoted from a community page", ()
   const wait = (support = [post], reports = 1) => ({
     estimate: "About a week",
     note: "One report.",
-    reports: Array(reports).fill({ waited: "A week", postedAt: "2026-12-01", support }),
+    reports: Array(reports).fill({ waited: "A week", postedAt: "2026-12-01", state: "resolved" as const, support }),
     context: [],
   });
   const issues = (w: ReturnType<typeof wait>) =>

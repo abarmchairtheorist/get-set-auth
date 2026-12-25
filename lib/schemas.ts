@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { WORK_TYPES } from "./effort.ts";
+import { REPORT_STATES } from "./reports.ts";
 
 /**
  * Structural validation: is this data shaped like a guide?
@@ -68,10 +69,13 @@ export const EffortSchema = z
     dependsOn: text.optional(),
     /** Only some developers need this step. It stays out of the totals. */
     optional: z.literal(true).optional(),
+    /** What an optional step is for, worded to follow "Only if you need:", such as "other regions". */
+    neededFor: text.optional(),
   })
   .refine((e) => e.types.includes("business") === (e.dependsOn !== undefined), {
     error: "Business work, and only business work, says what it depends on",
-  });
+  })
+  .refine((e) => !e.neededFor || e.optional, { error: "Only an optional step says what it is for" });
 
 /** Older guides saved times that an AI had estimated. They still open, without those times. */
 const withoutOldTimes = (effort: unknown) =>
@@ -136,6 +140,10 @@ export const StepSchema = z.object({
   access: z.enum(["self_serve", "application", "automatic"]).optional(),
   /** Null when nobody has said what type of work it is, as in older guides. */
   effort: z.preprocess(withoutOldTimes, EffortSchema.nullable()),
+  /** Time spent waiting or watching, with its source. Never part of the setup time. */
+  waiting: ClaimSchema.optional(),
+  /** Pages that disagree about this step. `short` is shown beside the time to a test app. */
+  conflict: ClaimSchema.extend({ short: text }).optional(),
   /** The only place that says who acts. Null means that party has nothing to do. */
   responsibility: z
     .object({ developer: text.nullable(), agent: text.nullable() })
@@ -173,7 +181,7 @@ export const CommunityWaitSchema = z.object({
   note: text,
   /** First-hand reports only, one per person. */
   reports: z
-    .array(z.object({ waited: text, postedAt: z.iso.date(), support: quotes }))
+    .array(z.object({ waited: text, postedAt: z.iso.date(), state: z.enum(REPORT_STATES), support: quotes }))
     .min(1),
   /** Posts that add context but are not counted, such as replies from provider staff. */
   context: z.array(
@@ -297,14 +305,12 @@ const GuideShape = z.object({
   developerPortal: webUrl.nullable(),
   oauthDocs: webUrl.nullable(),
   summary: text,
-  /** Shown in the guide header. Null only when no blocker was found. */
+  /** What the extra time to launch covers, when some developers can skip it. */
+  launchNote: text.optional(),
+  /** Follows the rule in lib/main-blocker.ts. Null when no listed blocker does. */
   mainBlockerId: slug.nullable(),
   /** Header summary of the steps' responsibility fields. */
   responsibilitySummary: z.object({ agent: text, developer: text }),
-  difficulty: z.object({
-    level: z.enum(["low", "medium", "high", "unknown"]),
-    reason: text,
-  }),
   researchedAt: z.iso.datetime(),
   /** Set when a live run made the guide and it was then corrected in AI-assisted review. */
   reviewedAt: z.iso.datetime().optional(),
@@ -396,11 +402,7 @@ export const GuideSchema = GuideShape.superRefine((guide, ctx) => {
   }
 
   const { blockers, mainBlockerId } = guide;
-  const valid =
-    mainBlockerId === null
-      ? blockers.length === 0
-      : blockers.some((b) => b.id === mainBlockerId);
-  if (!valid) {
+  if (mainBlockerId !== null && !blockers.some((b) => b.id === mainBlockerId)) {
     ctx.addIssue({
       code: "custom",
       path: ["mainBlockerId"],

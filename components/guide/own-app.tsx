@@ -15,6 +15,8 @@ export function OwnApp({ guide }: { guide: Guide }) {
   // If you always need your own app, there is no choice left to explain.
   const always = ownApp && /^yes\b/i.test(ownApp.answer);
   const managed = hasManagedApp(guide);
+  const access = guide.steps.flatMap((s) => s.access ?? []);
+  const registersItself = access.includes("automatic") && !access.includes("self_serve");
   const claims = ownApp
     ? [
         { title: "When you would still want your own app", list: always ? [] : (ownApp.reasons ?? []) },
@@ -25,7 +27,9 @@ export function OwnApp({ guide }: { guide: Guide }) {
     <GuideSection id="own-app" title="Do you need your own OAuth app?">
       <p>{ownAppAnswer(guide)}</p>
       <p className="text-sm text-muted">
-        The setup steps below are for registering your own {appName} app.
+        {registersItself
+          ? `The setup steps below are for connecting to ${appName} directly. Your client registers itself, so you don’t create an app.`
+          : `The setup steps below are for registering your own ${appName} app.`}
         {!ownApp && managed && " With a managed app, Composio provides it instead."}
       </p>
       {managed && (

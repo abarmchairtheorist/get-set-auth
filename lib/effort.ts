@@ -9,7 +9,7 @@ import { keepUnits } from "./units.ts";
 export const WORK = {
   setting: {
     name: "Settings",
-    text: "Choose options, fill in a form or change a setting.",
+    text: "Choose options, fill in a form or change a setting. Not forms that ask for approval.",
     minutes: { min: 2, max: 10 },
   },
   keys: { name: "Keys", text: "Copy keys and connect them.", minutes: { min: 5, max: 15 } },
@@ -20,7 +20,7 @@ export const WORK = {
   },
   review: {
     name: "Review material",
-    text: "Prepare a policy, demo video or review form.",
+    text: "Prepare a policy, demo video or review form, or apply for approval. Includes sending the form.",
     minutes: { min: 60, max: 240 },
   },
   business: {
@@ -82,8 +82,8 @@ export type StageTotal = {
   dependsOn: string[];
   /** Steps that fit no type of work. */
   unmatched: number;
-  /** True when the stage has steps and all of them are optional. */
-  onlyOptional: boolean;
+  /** What the steps are for, when all of them are optional. Otherwise empty. */
+  onlyFor: string[];
 };
 
 /** Null when we can't tell: the stage has no steps, or a step doesn't say which stage it is for. */
@@ -98,15 +98,15 @@ export function stageTotal(
     range: add(needed.flatMap((s) => stepRange(s.effort) ?? [])),
     dependsOn: [...new Set(needed.flatMap((s) => s.effort?.dependsOn ?? []))],
     unmatched: needed.filter((s) => !s.effort?.types.length).length,
-    onlyOptional: needed.length === 0,
+    onlyFor: needed.length === 0 ? mine.map((s) => s.effort?.neededFor ?? s.title) : [],
   };
 }
 
 /** `short` is for cards and tables, which have no room to say what the rest depends on. */
 export function totalText(total: StageTotal | null, short = false): string {
   if (!total) return "Unknown";
-  const { range, dependsOn, unmatched, onlyOptional } = total;
-  if (onlyOptional) return "Optional steps only";
+  const { range, dependsOn, unmatched, onlyFor } = total;
+  if (onlyFor.length > 0) return `Only if you need: ${listed(onlyFor, "or")}`;
   const missing = `${unmatched} ${unmatched === 1 ? "step" : "steps"} not estimated`;
   if (!range) {
     if (dependsOn.length === 0) return "Not estimated";
@@ -116,8 +116,18 @@ export function totalText(total: StageTotal | null, short = false): string {
   return keepUnits(`${totalLabel(range)}${rest.length ? `, plus ${listed(rest)}` : ""}`);
 }
 
-const listed = (items: string[]) =>
-  items.length < 2 ? items.join() : `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`;
+const listed = (items: string[], last = "and") =>
+  items.length < 2 ? items.join() : `${items.slice(0, -1).join(", ")} ${last} ${items.at(-1)}`;
+
+/** True when every guide has the same estimate for a test app, so only approval sets them apart. */
+export function sameTestTime(guides: Pick<Guide, "steps">[]): boolean {
+  const totals = guides.map((g) => stageTotal(g.steps, "test_app"));
+  return (
+    totals.length > 1 &&
+    totals.every((t) => t?.range) &&
+    new Set(totals.map((t) => totalText(t, true))).size === 1
+  );
+}
 
 export const hasOptionalSteps = ({ steps }: Guide) => steps.some((s) => s.effort?.optional);
 

@@ -129,7 +129,7 @@ function reply(kind: Kind, body: Body, b: Behaviour): { blocks: unknown[]; answe
       return {
         blocks: [fetched(url, pageText(b, false), b.siteName)],
         answer: {
-          claims: url.endsWith("/oauth") ? facts.map(([topic, text]) => ({ topic, text, quote: text })) : [],
+          claims: url.endsWith("/oauth") ? facts.map(([topic, text]) => ({ topic, text, quote: text, postedAt: null, state: null })) : [],
           links: [],
           ownSites: [],
         },
@@ -179,6 +179,8 @@ function reply(kind: Kind, body: Body, b: Behaviour): { blocks: unknown[]; answe
         mustExist: "You have an account.",
         dependsOn: null,
         onlyIfNeeded: false,
+        neededFor: null,
+        waiting: null,
         developer: "Does it in the portal",
         agent: null,
         stage: "test_app",
@@ -193,7 +195,6 @@ function reply(kind: Kind, body: Body, b: Behaviour): { blocks: unknown[]; answe
           summary: "This is made-up text from a stand-in, not guidance.",
           developerPortal: null,
           oauthDocs: null,
-          difficulty: { level: "low", reason: "A made-up example." },
           agentSummary: "Drafts the review text.",
           developerSummary: "Creates the app and submits it.",
           prerequisites: [{ text: FACTS.prerequisites, claimIds: cite(FACTS.prerequisites) }],
@@ -207,7 +208,11 @@ function reply(kind: Kind, body: Body, b: Behaviour): { blocks: unknown[]; answe
               stage: "public_launch",
               dependsOn: "finding 10 made-up users",
             }),
-            step("Ask for extra scopes", FACTS.scopes, null, ["review"], { stage: "public_launch", onlyIfNeeded: true }),
+            step("Ask for extra scopes", FACTS.scopes, null, ["review"], {
+              stage: "public_launch",
+              onlyIfNeeded: true,
+              neededFor: "extra scopes",
+            }),
             step("Wait for the moon", FACTS.verification, null, [], { stage: "public_launch" }),
           ],
           scopes: [],

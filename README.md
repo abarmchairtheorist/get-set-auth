@@ -1,6 +1,6 @@
 # Get Set Auth
 
-Shows developers what it takes to get an app's OAuth setup ready and approved, with a source for each claim.
+Shows developers what it takes to get an app's OAuth setup ready and approved. Provider rules and approval times have sources. Setup times are our own estimates.
 
 **Live site:** https://get-set-auth-production.up.railway.app
 
@@ -12,9 +12,9 @@ Before an integration can launch, someone usually has to register an OAuth app, 
 
 Search for an app by name or website. If there is no guide, confirm the right site and live research reads the provider's own pages and writes one.
 
-Each guide covers setup steps, approval, waiting time, blockers, what your AI assistant can do and what we could not confirm. It also says whether Composio offers a managed app.
+Each guide covers setup steps, approval, waiting time, the main blocker, what your AI assistant can do and what we could not confirm. It also says whether Composio offers a managed app.
 
-There are four guides: Slack and Shopify (Guide ready), Zoho and Swiggy (Partial). "Guide ready" means the main answers have sources, not that we tested the setup. This covers apps that other people will connect to, not apps only you use. Every guide says it was generated with AI until a person has read it in full.
+There are four guides: Slack and Shopify (Guide ready), Zoho and Swiggy (Partial). "Guide ready" means the main answers have sources, not that we tested the setup. This covers apps that other people will connect to, not apps only you use. Every guide says it was generated with AI until a person reads it in full.
 
 **Live research is switched off on the public site.**
 
@@ -64,7 +64,7 @@ Open http://localhost:3100. This mode is free and never calls the AI. [Other mod
 
 1. **A few apps, checked closely,** instead of a hundred shallow guides.
 2. **Say "Unknown" instead of guessing.** No approval time without a source.
-3. **Code checks quotes and sets the status and setup times,** not the AI. Times are estimates.
+3. **Code checks quotes and sets the status and setup times,** not the AI.
 4. **A person confirms the site before research starts.**
 5. **Spending has hard limits:** $0.75 per run, $5 in total, 3 runs per visitor in 24 hours, and one run per app at a time.
 
@@ -87,7 +87,7 @@ Open http://localhost:3100. This mode is free and never calls the AI. [Other mod
 ## What we corrected
 
 - **Slack:** the guide required HTTPS, but `http://localhost` worked in our own workspace.
-- **Swiggy:** approval time was shown as not published. Its FAQ says "typically takes a couple of weeks", but not for whom.
+- **Swiggy:** one developer's long wait was shown as unresolved. It had ended in October 2026.
 
 [All corrections](docs/evidence.md#corrections)
 

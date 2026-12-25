@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { WORK_TYPES } from "../effort.ts";
+import type { ReportDates, ReportState } from "../reports.ts";
 
 export const TOPICS = [
   "prerequisites",
@@ -45,6 +46,8 @@ export type Claim = {
   pageId: string;
   /** Why we conclude this, when the page implies it but does not say it outright. */
   inferred?: string;
+  /** Set on every claim from a page that is not the provider's own. */
+  report?: ReportDates & { state: ReportState };
 };
 
 export const quotesOf = (claim: Claim) => [claim.quote, ...(claim.moreQuotes ?? [])];
@@ -65,10 +68,6 @@ export const DraftSchema = z.object({
   summary: z.string(),
   developerPortal: z.string().nullable(),
   oauthDocs: z.string().nullable(),
-  difficulty: z.object({
-    level: z.enum(["low", "medium", "high", "unknown"]),
-    reason: z.string(),
-  }),
   agentSummary: z.string(),
   developerSummary: z.string(),
   prerequisites: z.array(z.object({ text: z.string(), claimIds })),
@@ -93,6 +92,8 @@ export const DraftSchema = z.object({
       mustExist: z.string(),
       dependsOn: z.string().nullable(),
       onlyIfNeeded: z.boolean(),
+      neededFor: z.string().nullable(),
+      waiting: z.object({ text: z.string(), claimIds }).nullable(),
       developer: z.string().nullable(),
       agent: z.string().nullable(),
       stage: z.enum(["test_app", "public_launch"]),
@@ -127,13 +128,15 @@ export const DraftSchema = z.object({
       }),
     }),
   ),
-  /** The first one is the main blocker. */
+  /** The first one that someone else controls is the main blocker. */
   blockers: z.array(
     z.object({
       title: z.string(),
       detail: z.string(),
       products,
       resolution: z.string().nullable(),
+      /** True when someone other than the reader decides it. */
+      someoneElse: z.boolean(),
       claimIds,
     }),
   ),

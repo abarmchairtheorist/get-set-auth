@@ -1,8 +1,10 @@
 import { KeyList, link } from "@/components/ui/box";
+import { countedReports } from "@/lib/evidence";
 import { formatDate, testedLine } from "@/lib/format";
 import { providerQuestion } from "@/lib/open-items";
 import { guideStatus, routesWithoutApprovalTime, statusSummary } from "@/lib/status";
-import type { CommunityWait, Guide, Source } from "@/types/guide";
+import type { ReportState } from "@/lib/reports";
+import type { CommunityWait, Guide } from "@/types/guide";
 import { CheckedMark, Quotes } from "./evidence-details";
 import { StatusBadge, statuses, type StatusName } from "./status-badge";
 
@@ -110,7 +112,7 @@ export function ApprovalTimeWarning({ guide }: { guide: Guide }) {
               key={v.condition}
               wait={v.communityWait}
               route={v.condition}
-              sources={guide.sources}
+              guide={guide}
             />
           ),
       )}
@@ -118,24 +120,34 @@ export function ApprovalTimeWarning({ guide }: { guide: Guide }) {
   );
 }
 
+const stateNames: Record<ReportState, string> = {
+  open: "not resolved in our copy",
+  resolved: "resolved",
+  unknown: "outcome unknown",
+};
+
 export function CommunityEstimate({
-  wait: { estimate, note, reports, context, advice },
+  wait,
   route,
-  sources,
+  guide,
 }: {
   wait: CommunityWait;
   route: string;
-  sources: Source[];
+  guide: Guide;
 }) {
+  const { estimate, note, context, advice } = wait;
+  const { sources } = guide;
+  const reports = countedReports(guide, wait);
+  if (reports.length === 0) return null;
   const dates = reports.map((r) => r.postedAt).sort();
   const count = reports.length === 1 ? "1 developer report" : `${reports.length} developer reports`;
   const [first, last] = [dates[0], dates[dates.length - 1]].map(formatDate);
   const beside = context.filter((c) => c.prominent);
   const others = context.filter((c) => !c.prominent);
-  const post = (text: string, postedAt: string, support: CommunityWait["reports"][number]["support"], checked?: string) => (
+  const post = (text: string, postedAt: string, support: CommunityWait["reports"][number]["support"], checked?: string, state?: ReportState) => (
     <li key={text}>
       <p>
-        {text} <span className="text-muted">(posted {formatDate(postedAt)})</span>
+        {text} <span className="text-muted">(posted {formatDate(postedAt)}{state && `, ${stateNames[state]}`})</span>
       </p>
       <Quotes support={support} sources={sources} />
       <CheckedMark on={checked} />
@@ -160,7 +172,7 @@ export function CommunityEstimate({
           For: {route}. {note}
         </p>
         <p className="font-medium">Reports</p>
-        <ul className="space-y-3">{reports.map((r) => post(r.waited, r.postedAt, r.support))}</ul>
+        <ul className="space-y-3">{reports.map((r) => post(r.waited, r.postedAt, r.support, undefined, r.state))}</ul>
         {context.length > 0 && (
           <>
             <p className="font-medium">Other forum posts, not counted</p>

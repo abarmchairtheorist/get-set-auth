@@ -20,7 +20,6 @@ function show(text: string, { label, support, note }: Evidence) {
 
 console.log(`${guide.appName}: ${guide.summary}`);
 console.log(`Portal: ${guide.developerPortal}\nDocs: ${guide.oauthDocs}`);
-console.log(`Difficulty: ${guide.difficulty.level}. ${guide.difficulty.reason}`);
 for (const [name, stage] of [["Test app", "test_app"], ["Launch", "public_launch"]] as const) {
   console.log(`${name}: ${totalText(stageTotal(guide.steps, stage))} (starting estimate, not measured)`);
 }

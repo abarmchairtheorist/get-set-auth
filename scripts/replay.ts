@@ -187,7 +187,7 @@ for (const s of scenarios) {
   const draft: Draft = {
     ...old,
     newQuestions: [],
-    blockers: old.blockers.map((b) => ({ ...b, products: [] })),
+    blockers: old.blockers.map((b, i) => ({ ...b, products: [], someoneElse: i === 0 })),
     steps: old.steps.map((step, i) => ({
       ...step,
       // Runs from before types of work existed.
@@ -196,6 +196,8 @@ for (const s of scenarios) {
       mustExist: "",
       dependsOn: null,
       onlyIfNeeded: false,
+      neededFor: null,
+      waiting: null,
       products: [],
       stage: i >= s.launchFrom ? "public_launch" : "test_app",
       access: i === s.accessStep ? "self_serve" : null,

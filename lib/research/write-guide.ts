@@ -11,6 +11,7 @@ import {
   closedClaims,
   KEEP_FOR_GUIDE,
   readRest,
+  withoutOldReports,
   writeDraft,
   type Asker,
   type Findings,
@@ -29,11 +30,14 @@ export type Outcome =
 export async function writeGuide(
   claude: Asker,
   { provider, pages: given }: Findings,
-  checked: CheckedClaims,
+  found: CheckedClaims,
   researchedAt: string,
   hooks: Hooks = {},
 ): Promise<Outcome> {
   const save = async (name: string, data: unknown) => hooks.save?.(name, data);
+  const checked = { ...found, kept: withoutOldReports(found.kept, given, researchedAt) };
+  const old = found.kept.filter((c) => !checked.kept.includes(c));
+  if (old.length > 0) await save("old-reports", old);
   await hooks.stage?.(2);
   console.log("Looking through the saved pages again");
   const first = await answerQuestions(claude, "look-again", QUESTIONS, checked.kept, given);

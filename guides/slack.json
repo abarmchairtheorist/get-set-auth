@@ -6,14 +6,10 @@
   "developerPortal": "https://api.slack.com/apps",
   "oauthDocs": "https://docs.slack.dev/authentication/installing-with-oauth/",
   "summary": "You can create a Slack app and install it in your own workspace, but we found no official answer on whether using it only there needs Slack review. Slack did not ask for one in our test. Installing it in other workspaces requires an OAuth 2.0 flow with HTTPS and public distribution turned on. Commercial apps should be listed in the Slack Marketplace, which requires review and at least 10 active workspaces before you can submit.",
-  "mainBlockerId": "10-active-workspaces-needed-before-submission",
+  "mainBlockerId": "workspace-admin-restrictions",
   "responsibilitySummary": {
     "agent": "Draft the manifest, build and check the OAuth flow, and prepare scope explanations, test instructions and a demo script.",
     "developer": "Sign in, create the app, decide on scopes and distribution, activate public distribution, recruit workspaces and submit for review."
-  },
-  "difficulty": {
-    "level": "high",
-    "reason": "Own-workspace use and unlisted distribution are fairly simple. A Marketplace listing needs 10 active workspaces, a video demo, test accounts and a review whose functional stage alone can take up to 10 weeks."
   },
   "researchedAt": "2026-12-23T20:28:22.611Z",
   "setupTest": {
@@ -861,7 +857,7 @@
     {
       "id": "get-10-active-workspaces",
       "title": "Get 10 active workspaces",
-      "description": "Before you submit to the Marketplace, get at least 10 installs on active workspaces. Stay at 10 or more throughout the review. Security and compliance partners working with the Discovery API are exempt.",
+      "description": "Before you submit to the Marketplace, get at least 10 installs on active workspaces. Stay at 10 or more throughout the review. Security and compliance partners working with the Discovery API are exempt. Slack doesn't say whether an app with 20 monthly active users but fewer than 10 active workspaces can be reviewed.",
       "stage": "public_launch",
       "effort": {
         "types": [
@@ -950,7 +946,7 @@
     {
       "id": "submit-to-the-slack-marketplace",
       "title": "Submit to the Slack Marketplace",
-      "description": "Submit a production-ready app with test credentials and a short video. For a new app, the video should show installation and OAuth, setup and end-to-end use, including uninstallation. All requested scopes and features must be testable or fully demonstrated.",
+      "description": "Submit a production-ready app with test credentials and a short video. For a new app, the video should show installation and OAuth, setup and end-to-end use, including uninstallation. All requested scopes and features must be testable or fully demonstrated. You also need a public landing page, a support page and a privacy policy. Slack may run a security review at any time after you submit. We couldn't confirm whether there is a fee. Slack gives no total time from submission to listing.",
       "stage": "public_launch",
       "effort": {
         "types": [
@@ -1038,6 +1034,40 @@
               {
                 "sourceId": "p6",
                 "quote": "We request that your submitted app be in a production-ready state and that you provide us with test account credentials needed to access your service (or any third party service your app connects with)"
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "A Marketplace app needs a public landing page, a support page and a privacy policy.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "marketplace-guidelines",
+                "quote": "your landing page needs to be publicly accessible"
+              },
+              {
+                "sourceId": "marketplace-guidelines",
+                "quote": "Your support page needs to be publicly accessible i.e. not behind a login."
+              },
+              {
+                "sourceId": "marketplace-guidelines",
+                "quote": "All Slack Marketplace apps must include a clear privacy policy that details how third-party data is handled and this page should be accessible on your app’s landing page."
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "Slack may run an advanced security review at any time after you submit.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "marketplace-guidelines",
+                "quote": "Our team may also perform an advanced security review at any point after an app is submitted to the Slack Marketplace."
               }
             ],
             "note": null
@@ -1200,7 +1230,8 @@
         "Production-ready app installed on 10 or more active workspaces",
         "Short video demo",
         "Test account credentials for your service or connected third-party services",
-        "Use of all required and optional scopes demonstrated"
+        "Use of all required and optional scopes demonstrated",
+        "Public landing page, support page and privacy policy"
       ],
       "wait": {
         "status": "estimate",
@@ -1346,7 +1377,8 @@
             "note": "Our conclusion. The November 2026 rule turns away apps that miss both numbers. It does not withdraw the separate 10-workspace requirement from September 2026, and Slack does not say what happens to an app with 20 users but fewer than 10 workspaces."
           }
         }
-      ]
+      ],
+      "group": "a Marketplace listing"
     },
     {
       "condition": "Changes to an app already published in the Marketplace",
@@ -1408,6 +1440,22 @@
   ],
   "blockers": [
     {
+      "id": "workspace-admin-restrictions",
+      "title": "Some workspaces limit which apps people can install",
+      "detail": "Some workspaces let only an admin authorize installs. Others allow only apps listed in the Slack Marketplace.",
+      "resolution": "Ask each target workspace about its install policy early.",
+      "evidence": {
+        "label": "official",
+        "support": [
+          {
+            "sourceId": "p3",
+            "quote": "Some workspaces will restrict app installation so that only workspace administrators can provide authorization. Other workspaces may only allow the installation of apps officially listed in the Slack Marketplace."
+          }
+        ],
+        "note": null
+      }
+    },
+    {
       "id": "10-active-workspaces-needed-before-submission",
       "title": "You need 10 active workspaces before you can submit",
       "detail": "A Marketplace submission needs at least 10 installs on active workspaces, kept throughout the review. Security and compliance partners working with the Discovery API are exempt.",
@@ -1449,22 +1497,6 @@
           }
         ],
         "note": null
-      }
-    },
-    {
-      "id": "workspace-admin-restrictions",
-      "title": "Some workspaces limit which apps people can install",
-      "detail": "Some workspaces require an admin to authorize installs. Others may allow only Marketplace apps, which can make reaching 10 workspaces harder.",
-      "resolution": "Ask each target workspace about its install policy early.",
-      "evidence": {
-        "label": "unverified",
-        "support": [
-          {
-            "sourceId": "p3",
-            "quote": "Some workspaces will restrict app installation so that only workspace administrators can provide authorization. Other workspaces may only allow the installation of apps officially listed in the Slack Marketplace."
-          }
-        ],
-        "note": "Slack confirms that some workspaces limit installs. That this makes reaching 10 workspaces harder is our own conclusion."
       }
     },
     {
@@ -1886,6 +1918,16 @@
         "statement": "The public distribution checklist has 4 items.",
         "method": "setup_attempt",
         "checkedAt": "2026-12-24T14:19:58.000Z"
+      },
+      {
+        "statement": "A Marketplace app needs a public landing page, a support page and a privacy policy.",
+        "method": "source",
+        "checkedAt": "2026-12-25T05:21:54.396Z"
+      },
+      {
+        "statement": "Slack may run an advanced security review at any time after you submit.",
+        "method": "source",
+        "checkedAt": "2026-12-25T05:21:54.396Z"
       }
     ],
     "corrected": [
@@ -2023,24 +2065,47 @@
         "before": "Setup times were separate AI estimates, one for each step.",
         "after": "Setup times now come from one fixed table instead of separate AI estimates.",
         "reason": "The old times were not all based on the same thing, so guides could not be compared. No source or quote changed."
+      },
+      {
+        "before": "Difficulty: High. Own-workspace use and unlisted distribution are fairly simple. A Marketplace listing needs 10 active workspaces, a video demo, test accounts and a review whose functional stage alone can take up to 10 weeks.",
+        "after": "Removed. Guides no longer have a difficulty rating.",
+        "reason": "The rating had no written rule behind it, so guides could not be compared."
+      },
+      {
+        "before": "Main blocker: You need 10 active workspaces before you can submit",
+        "after": "Main blocker: Some workspaces limit which apps people can install",
+        "reason": "Every guide now follows one rule: the first thing someone else controls that can stop other people from connecting. An unlisted Slack app needs no review, but a workspace can still block the install. The 10-workspace rule only affects a Marketplace listing."
+      },
+      {
+        "before": "Some workspaces require an admin to authorize installs. Others may allow only Marketplace apps, which can make reaching 10 workspaces harder.",
+        "after": "Some workspaces let only an admin authorize installs. Others allow only apps listed in the Slack Marketplace.",
+        "reason": "The old text added that this makes 10 workspaces harder to reach. That was our own conclusion, so we removed it."
+      },
+      {
+        "before": "Extra time to launch, with no word on which launch it covers.",
+        "after": "This is for a Marketplace listing. An unlisted app needs only step 5, but isn't for selling an app.",
+        "reason": "The time and the approval wait apply only to a Marketplace listing."
+      },
+      {
+        "before": "Unknown: whether the Marketplace requires a privacy policy, support page, security review or other listing material.",
+        "after": "A Marketplace app needs a public landing page, a support page and a privacy policy. Slack may run an advanced security review at any time after you submit.",
+        "reason": "We searched Slack's site again and found its submission guidelines, which answer this.",
+        "foundBy": "ai_assisted_review"
+      },
+      {
+        "before": "Open questions were listed only under Still unknown.",
+        "after": "Each one is now also shown in the step it affects.",
+        "reason": "You need to see an open question where it matters."
       }
     ],
     "unverified": [
       {
-        "statement": "Whether the Marketplace requires a privacy policy, support page, security review or other listing material.",
-        "reason": "The pages we read cover only the video, test accounts, scopes and app readiness."
-      },
-      {
         "statement": "Whether there is any fee for distribution or review.",
-        "reason": "The pages we read do not mention a fee."
+        "reason": "We searched Slack's site again on December 25, 2026. Its pages do not mention a fee."
       },
       {
         "statement": "The total time from submission to listing.",
         "reason": "Slack gives a time for each review stage, but no total. Fixing problems and resubmitting can add time."
-      },
-      {
-        "statement": "Workspace admin restrictions make it harder to reach 10 workspaces.",
-        "reason": "Slack confirms that some workspaces limit installs. That this makes reaching 10 workspaces harder is our own conclusion."
       },
       {
         "statement": "Whether an app with 20 monthly active users but fewer than 10 active workspaces can be reviewed.",
@@ -2160,6 +2225,15 @@
       "title": "chat:write.public scope | Slack Developer Docs",
       "kind": "official",
       "retrievedAt": "2026-12-24T14:27:03.162Z"
+    },
+    {
+      "id": "marketplace-guidelines",
+      "url": "https://docs.slack.dev/slack-marketplace/slack-marketplace-app-guidelines-and-requirements/",
+      "title": "Submission guidelines and requirements | Slack Developer Docs",
+      "kind": "official",
+      "retrievedAt": "2026-12-25T05:21:54.396Z"
     }
-  ]
+  ],
+  "launchNote": "This is for a Marketplace listing. An unlisted app needs only step 5, but isn’t for selling an app.",
+  "reviewedAt": "2026-12-25T05:21:54.396Z"
 }

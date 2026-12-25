@@ -57,7 +57,6 @@ const draft = (): Draft => ({
   summary: "Create an app, then get it reviewed.",
   developerPortal: "https://made-up.example.com/portal",
   oauthDocs: "https://docs.example.com/oauth",
-  difficulty: { level: "medium", reason: "Public apps are reviewed." },
   agentSummary: "Drafts the listing.",
   developerSummary: "Creates the app.",
   prerequisites: [{ text: "An account", claimIds: [] }],
@@ -72,6 +71,8 @@ const draft = (): Draft => ({
       mustExist: "You have an account.",
       dependsOn: null,
       onlyIfNeeded: false,
+      neededFor: null,
+      waiting: null,
       developer: "Create it",
       agent: null,
       stage: "test_app",
@@ -93,7 +94,7 @@ const draft = (): Draft => ({
     },
   ],
   blockers: [
-    { title: "Review", detail: "Public apps are reviewed.", products: [], resolution: null, claimIds: ["c4"] },
+    { title: "Review", detail: "Public apps are reviewed.", products: [], resolution: null, someoneElse: true, claimIds: ["c4"] },
   ],
   newQuestions: [],
 });
@@ -155,8 +156,40 @@ test("replaces unsupported answers with unknown", () => {
   const guide = build(draft(), ["wait-0", "verification-0", "blocker-0"]);
   assert.equal(guide.verification[0].wait.status, "unknown");
   assert.equal(guide.verification[0].required, "unknown");
-  assert.equal(guide.blockers[0].evidence.label, "unverified");
+  assert.equal(guide.blockers.at(-1)?.evidence.label, "unverified");
   assert.equal(guide.checkRecord.unverified.length, 3);
+});
+
+test("the main blocker follows the rule, whatever the writer put first", () => {
+  const mainOf = (change: (d: Draft) => void, refuted: string[] = []) => {
+    const d = draft();
+    change(d);
+    const g = build(d, refuted);
+    return g.blockers.find((b) => b.id === g.mainBlockerId)?.title ?? null;
+  };
+  const own = { ...draft().blockers[0], title: "You can't change it later", someoneElse: false };
+  assert.equal(mainOf((d) => d.blockers.unshift(own)), draft().blockers[0].title);
+  assert.equal(mainOf((d) => (d.blockers = [own])), null, "nothing someone else controls");
+  const unknown = "We couldn't confirm whether Example must approve your app";
+  assert.equal(mainOf(() => {}, ["verification-0"]), unknown);
+});
+
+test("a wait inside a step needs the provider's own page and a passed check", () => {
+  const waiting = (claimIds: string[], refuted: string[] = []) => {
+    const d = draft();
+    d.steps[0].waiting = { text: "Staging must run for 48 hours.", claimIds };
+    return build(d, refuted).steps[0].waiting?.text;
+  };
+  assert.equal(waiting(["c1"]), "Staging must run for 48 hours.");
+  assert.equal(waiting(["c1"], ["step-wait-0"]), undefined, "not supported");
+  assert.equal(waiting(["c5"]), undefined, "a developer's report");
+  assert.equal(waiting([]), undefined, "no source");
+});
+
+test("applying to the provider is review work, whatever type the writer picked", () => {
+  const d = draft();
+  d.steps[0].access = "application";
+  assert.deepEqual(build(d).steps[0].effort?.types, ["setting", "review"]);
 });
 
 test("never shows a developer's report as the provider's waiting time", () => {
@@ -226,6 +259,7 @@ test("ignores any time the AI invents for a step", () => {
     mustExist: "You have an account. Allow 2 hours.",
     dependsOn: "Finding 10 customers.",
     onlyIfNeeded: true,
+    neededFor: "other regions.",
   });
   const read = DraftSchema.parse(d);
   assert.doesNotMatch(JSON.stringify(read), /Minutes/);
@@ -237,6 +271,7 @@ test("ignores any time the AI invents for a step", () => {
     needs: "You have an account.",
     dependsOn: "finding 10 customers",
     optional: true,
+    neededFor: "other regions",
   });
 });
 

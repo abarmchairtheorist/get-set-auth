@@ -5,15 +5,11 @@
   "website": "https://www.shopify.com",
   "developerPortal": "https://dev.shopify.com/dashboard",
   "oauthDocs": "https://shopify.dev/docs/apps/build/authentication-authorization/access-tokens/authorization-code-grant",
-  "summary": "Create the app in Shopify's Dev Dashboard, set scopes and redirect URLs on an app version, then use the OAuth flow that matches who will install it. Stores in your own organization can use the client credentials grant. Standalone and API-only apps for other merchants use the authorization code grant. Public distribution requires App Store registration with a one-time fee and app review. You can't change the distribution method once selected.",
+  "summary": "Create the app in Shopify's Dev Dashboard, set scopes and redirect URLs on an app version, then use the OAuth flow that matches who will install it. Stores in your own organization can use the client credentials grant. Standalone and API-only apps for other merchants use the authorization code grant. Public distribution requires App Store registration, a one-time $19 per Partner account, and app review. Custom apps for a single merchant don't need that registration. You can't change the distribution method once selected.",
   "mainBlockerId": "app-store-review-for-public-apps",
   "responsibilitySummary": {
     "agent": "Draft the app configuration, implement the OAuth or client credentials flow, check redirect URLs and scopes, and prepare review materials.",
     "developer": "Sign in to the Dev Dashboard, choose the permanent distribution method, create the app, handle the secret, pay the App Store fee if public, and submit for review and approvals."
-  },
-  "difficulty": {
-    "level": "medium",
-    "reason": "Creating the app is short. Public distribution adds a fee, testing and app review, and some scopes or data need separate approval. Use only within your own organization is simpler."
   },
   "researchedAt": "2026-12-24T04:40:13.501Z",
   "ownApp": {
@@ -111,13 +107,21 @@
       }
     },
     {
-      "text": "For public distribution: Shopify App Store registration, which has a one-time fee.",
+      "text": "For public distribution: Shopify App Store registration, a one-time $19 per Partner account. Custom apps for a single merchant don't need it.",
       "evidence": {
         "label": "official",
         "support": [
           {
             "sourceId": "p2",
             "quote": "Public distribution also requires registering for the Shopify App Store, which has a one-time fee."
+          },
+          {
+            "sourceId": "revenue-share",
+            "quote": "you need to register with the Shopify App Store for a one-time fee of $19 USD per Partner account"
+          },
+          {
+            "sourceId": "revenue-share",
+            "quote": "Registration isn't required if you're only developing custom apps for a single merchant."
           }
         ],
         "note": null
@@ -339,7 +343,7 @@
     {
       "id": "configure-a-version-with-scopes-and-redirect-urls",
       "title": "Configure a version with scopes and redirect URLs",
-      "description": "An app needs at least 1 version before it can be installed. Set scopes in the Scopes field, or under [access_scopes] in shopify.app.toml. Add redirect URLs to Allowed redirection URL(s), or to the [auth] section. Leave redirect URLs empty for the client credentials grant.",
+      "description": "An app needs at least 1 version before it can be installed. Set scopes in the Scopes field, or under [access_scopes] in shopify.app.toml. Add redirect URLs to Allowed redirection URL(s), or to the [auth] section. Leave redirect URLs empty for the client credentials grant. We couldn't confirm whether redirect URLs must use HTTPS or can point to localhost.",
       "stage": "test_app",
       "effort": {
         "types": [
@@ -778,7 +782,7 @@
     {
       "id": "request-restricted-access-if-needed",
       "title": "Request restricted access if needed",
-      "description": "Skip this if you need neither restricted scopes nor customer data. For customer data, open your app in the Dev Dashboard, then Settings > Access requests > Protected customer data > Manage. Give your reasons, complete the data protection details and save. On a development store that is enough. For public use, Shopify also reviews it with your app. Scopes labeled \"Shopify approval required\" must be approved before you can declare them. Some have their own request page. For the rest, contact Shopify Support.",
+      "description": "Skip this if you need neither restricted scopes nor customer data. For customer data, open your app in the Dev Dashboard, then Settings > Access requests > Protected customer data > Manage. Give your reasons, complete the data protection details and save. On a development store that is enough. For public use, Shopify also reviews it with your app. Scopes labeled \"Shopify approval required\" must be approved before you can declare them. Some have their own request page. For the rest, contact Shopify Support. Shopify publishes no approval time for these requests.",
       "stage": "public_launch",
       "effort": {
         "types": [
@@ -786,7 +790,8 @@
         ],
         "reason": "You explain why you need each scope or type of data and submit an access request.",
         "needs": "You know which restricted scopes or customer data the app needs.",
-        "optional": true
+        "optional": true,
+        "neededFor": "restricted scopes or customer data"
       },
       "responsibility": {
         "developer": "Submit the access requests and accept the data requirements.",
@@ -980,18 +985,17 @@
     {
       "id": "submit-a-public-app-for-review",
       "title": "Submit a public app for review",
-      "description": "Public apps start in Draft. Fix all issues on the Shopify App Store review page, then submit. A Paused status comes with an email listing required changes. In Reviewed status, you must reply to the email to continue. Approval moves the app to Published.",
+      "description": "App Store apps need registration, a one-time $19 fee per Partner account. Custom apps for a single merchant don't. Public apps start in Draft. Fix all issues on the Shopify App Store review page, then submit. A Paused status comes with an email listing required changes. In Reviewed status, you must reply to the email to continue. Approval moves the app to Published. Shopify publishes no review time.",
       "stage": "public_launch",
       "effort": {
         "types": [
-          "setting",
           "review"
         ],
-        "reason": "You register and pay a fee, then prepare the store listing and submit it.",
+        "reason": "You register, pay the fee, prepare the store listing and submit it.",
         "needs": "The app is finished and tested. Fixes after Shopify's feedback are not included."
       },
       "responsibility": {
-        "developer": "Register for the App Store, pay the fee, submit and reply to the reviewer.",
+        "developer": "Register for the App Store, pay the $19 fee, submit and reply to the reviewer.",
         "agent": "Draft listing content and fix the issues raised."
       },
       "values": [],
@@ -1004,6 +1008,32 @@
               {
                 "sourceId": "p2",
                 "quote": "Public distribution also requires registering for the Shopify App Store, which has a one-time fee."
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "App Store registration costs a one-time $19 per Partner account.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "revenue-share",
+                "quote": "you need to register with the Shopify App Store for a one-time fee of $19 USD per Partner account"
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "You don't need App Store registration if you only build custom apps for a single merchant.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "revenue-share",
+                "quote": "Registration isn't required if you're only developing custom apps for a single merchant."
               }
             ],
             "note": null
@@ -1161,7 +1191,7 @@
       "audience": "others",
       "required": "yes",
       "submission": [
-        "Shopify App Store registration and one-time fee",
+        "Shopify App Store registration and one-time $19 fee per Partner account",
         "App tested on a development store",
         "All issues on the App Store review page fixed",
         "Listing content, for apps to be listed on the App Store"
@@ -1212,7 +1242,8 @@
                 "sourceId": "forum-dec",
                 "quote": "Got our app published in store. It took about ~10 days."
               }
-            ]
+            ],
+            "state": "resolved"
           },
           {
             "waited": "9 to 10 business days for each of 3 reviews, all rejected",
@@ -1222,7 +1253,8 @@
                 "sourceId": "forum-nov",
                 "quote": "It’s about 9-10 business days - I’ve had 3 rejected reviews and it was 10, 9 and 9 business days each time."
               }
-            ]
+            ],
+            "state": "resolved"
           },
           {
             "waited": "12 days until the first review, which found an issue",
@@ -1236,7 +1268,8 @@
                 "sourceId": "forum-oct",
                 "quote": "A reviewer tested the app yesterday and reported an issue"
               }
-            ]
+            ],
+            "state": "open"
           },
           {
             "waited": "3 weeks until approved, after 2 rounds of review",
@@ -1250,7 +1283,8 @@
                 "sourceId": "forum-aug",
                 "quote": "App approved today."
               }
-            ]
+            ],
+            "state": "resolved"
           }
         ],
         "context": [
@@ -1799,6 +1833,16 @@
         "statement": "Shopify offers an AI self-review of your code against its App Store requirements. It reports what is likely to pass, likely to fail or needs review.",
         "method": "source",
         "checkedAt": "2026-12-24T20:27:43.000Z"
+      },
+      {
+        "statement": "App Store registration costs a one-time $19 per Partner account.",
+        "method": "source",
+        "checkedAt": "2026-12-25T05:21:54.396Z"
+      },
+      {
+        "statement": "You don't need App Store registration if you only build custom apps for a single merchant.",
+        "method": "source",
+        "checkedAt": "2026-12-25T05:21:54.396Z"
       }
     ],
     "corrected": [
@@ -1873,6 +1917,26 @@
         "before": "Setup times were separate AI estimates, one for each step.",
         "after": "Setup times now come from one fixed table instead of separate AI estimates.",
         "reason": "The old times were not all based on the same thing, so guides could not be compared. No source or quote changed."
+      },
+      {
+        "before": "Difficulty: Medium. Creating the app is short. Public distribution adds a fee, testing and app review, and some scopes or data need separate approval. Use only within your own organization is simpler.",
+        "after": "Removed. Guides no longer have a difficulty rating.",
+        "reason": "The rating had no written rule behind it, so guides could not be compared."
+      },
+      {
+        "before": "Public distribution requires App Store registration with a one-time fee.",
+        "after": "App Store registration costs a one-time $19 per Partner account. Custom apps for a single merchant don't need it.",
+        "reason": "Shopify's revenue share page gives the amount and says who can skip it."
+      },
+      {
+        "before": "Step 9 type of work: Setting and Review material.",
+        "after": "Step 9 type of work: Review material only.",
+        "reason": "Applying or submitting for a provider's review is always review material, including sending the form."
+      },
+      {
+        "before": "Open questions were listed only under Still unknown.",
+        "after": "Each one is now also shown in the step it affects.",
+        "reason": "You need to see an open question where it matters."
       }
     ],
     "unverified": [
@@ -1881,12 +1945,8 @@
         "reason": "The official Shopify pages we read give no time. Developers' reports cover app review only, and are shown as a community estimate."
       },
       {
-        "statement": "The amount of the App Store registration fee.",
-        "reason": "Shopify says there is a one-time fee. The pages we read do not give the amount."
-      },
-      {
         "statement": "Whether redirect URLs must use HTTPS or can point to localhost.",
-        "reason": "The pages we read say only that the URL must exactly match one you have configured."
+        "reason": "We searched Shopify's site again on December 25, 2026. Its app setup pages say only that the URL must exactly match one you have configured."
       }
     ]
   },
@@ -1980,42 +2040,42 @@
       "url": "https://community.shopify.dev/t/app-review-pending-for-an-unusually-long-time-looking-for-guidance-on-approval-timelines/28809/3",
       "title": "Shopify developer forum: published after about 10 days",
       "kind": "community",
-      "retrievedAt": "2026-12-24T07:03:43.099Z"
+      "retrievedAt": "2026-12-25T05:21:54.396Z"
     },
     {
       "id": "forum-nov",
       "url": "https://community.shopify.dev/t/app-in-review-since-nov-13-approval-pending-resolve-action-items-in-the-dev-dashboard-and-no-reviewer-activity-since-the-first-day/39944/4",
       "title": "Shopify developer forum: three reviews of 9 to 10 business days",
       "kind": "community",
-      "retrievedAt": "2026-12-24T07:03:43.099Z"
+      "retrievedAt": "2026-12-25T05:21:54.396Z"
     },
     {
       "id": "forum-oct",
       "url": "https://community.shopify.dev/t/app-review-stuck-on-we-re-assigning-a-reviewer-for-12-days/38312",
       "title": "Shopify developer forum: first review after 12 days, and a staff reply",
       "kind": "community",
-      "retrievedAt": "2026-12-24T07:03:43.099Z"
+      "retrievedAt": "2026-12-25T05:21:54.396Z"
     },
     {
       "id": "forum-aug",
       "url": "https://community.shopify.dev/t/app-store-review-updates-new-tools-to-speed-up-submissions/33472/32",
       "title": "Shopify developer forum: approved after 3 weeks",
       "kind": "community",
-      "retrievedAt": "2026-12-24T07:03:43.099Z"
+      "retrievedAt": "2026-12-25T05:21:54.396Z"
     },
     {
       "id": "forum-mar-staff",
       "url": "https://community.shopify.dev/t/review-timeline-for-unlisted-shopify-app/29152/7",
       "title": "Shopify developer forum: staff reply, March 2026",
       "kind": "community",
-      "retrievedAt": "2026-12-24T07:03:43.099Z"
+      "retrievedAt": "2026-12-25T05:21:54.396Z"
     },
     {
       "id": "forum-mar",
       "url": "https://community.shopify.dev/t/longer-app-store-review-times-what-you-need-to-know/31728/27",
       "title": "Shopify developer forum: approved after 5 to 6 weeks",
       "kind": "community",
-      "retrievedAt": "2026-12-24T07:03:43.099Z"
+      "retrievedAt": "2026-12-25T05:21:54.396Z"
     },
     {
       "id": "composio-own-app",
@@ -2023,6 +2083,14 @@
       "title": "Composio: Managed vs custom auth",
       "kind": "official",
       "retrievedAt": "2026-12-24T06:57:17.547Z"
+    },
+    {
+      "id": "revenue-share",
+      "url": "https://shopify.dev/docs/apps/launch/distribution/revenue-share",
+      "title": "Revenue share for Shopify App Store developers",
+      "kind": "official",
+      "retrievedAt": "2026-12-25T05:21:54.396Z"
     }
-  ]
+  ],
+  "reviewedAt": "2026-12-25T05:21:54.396Z"
 }

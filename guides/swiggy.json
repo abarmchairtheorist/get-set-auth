@@ -11,12 +11,8 @@
     "agent": "Build the OAuth client with Dynamic Client Registration and PKCE, handle tokens and draft the application material.",
     "developer": "Sign in, accept the Swiggy MCP terms, record or approve the demo, submit the application and coordinate go-live with Swiggy."
   },
-  "difficulty": {
-    "level": "high",
-    "reason": "Local setup is simple. Production needs a reviewed application with redirect URLs, static IPs, security and privacy details, followed by staging validation. 1 developer also reports a long wait for its redirect URL to be allowlisted."
-  },
   "researchedAt": "2026-12-24T15:19:30.943Z",
-  "reviewedAt": "2026-12-24T15:34:38.995Z",
+  "reviewedAt": "2026-12-25T05:21:54.396Z",
   "composioListing": {
     "status": "none",
     "checkedAt": "2026-12-24T15:34:38.996Z",
@@ -370,6 +366,24 @@
       ],
       "testingStatus": {
         "status": "documentation_only"
+      },
+      "conflict": {
+        "short": "Swiggy’s pages disagree on testing before approval",
+        "text": "Swiggy's pages disagree. One says you can build and test on localhost without approval. Its access page says to use a local stand-in until your redirect details are on its approved list. Ask Swiggy before you rely on its live servers for testing.",
+        "evidence": {
+          "label": "official",
+          "support": [
+            {
+              "sourceId": "p1",
+              "quote": "You don't need approval to start - steps 1 through 5 below run on http://localhost, free."
+            },
+            {
+              "sourceId": "p3",
+              "quote": "Wire Swiggy MCP into your agent against a local dev stub (or use staging once your OAuth redirect details are allowlisted)"
+            }
+          ],
+          "note": null
+        }
       }
     },
     {
@@ -689,15 +703,15 @@
     {
       "id": "apply-for-production-access",
       "title": "Apply for production access",
-      "description": "Submit the form with your integration name, organization, redirect URLs, IPs, servers, expected volume, use case and video link. Include the security and privacy items and acknowledge the Swiggy MCP terms. If the form has no video field, email the link.",
+      "description": "Submit the form with your integration name, organization, redirect URLs, IPs, servers, expected volume, use case and video link. Include the security and privacy items and acknowledge the Swiggy MCP terms. If the form has no video field, email the link. Swiggy doesn't say whether production access has a fee.",
       "products": [],
       "stage": "public_launch",
       "access": "application",
       "effort": {
         "types": [
-          "setting"
+          "review"
         ],
-        "reason": "You fill in the form with material you prepared earlier.",
+        "reason": "You send the application with material you prepared earlier.",
         "needs": "The security details, privacy details and video are ready."
       },
       "responsibility": {
@@ -813,7 +827,7 @@
     {
       "id": "validate-the-integration-on-staging",
       "title": "Validate the integration on staging",
-      "description": "For developers, staging is enabled by allowlisting your redirect details during application review. Production follows once the staging integration works. Email Swiggy to register any new redirect URL or scheme.",
+      "description": "For developers, staging is enabled by allowlisting your redirect details during application review. Production follows once the staging integration works. Email Swiggy to register any new redirect URL or scheme. Swiggy doesn't say whether adding a URL or another server later needs a new review.",
       "products": [],
       "stage": "public_launch",
       "effort": {
@@ -889,6 +903,19 @@
       ],
       "testingStatus": {
         "status": "documentation_only"
+      },
+      "waiting": {
+        "text": "Staging must run cleanly for at least 48 hours before you get production access.",
+        "evidence": {
+          "label": "official",
+          "support": [
+            {
+              "sourceId": "p3",
+              "quote": "Production access once staging has been green for ≥ 48 hours."
+            }
+          ],
+          "note": null
+        }
       }
     },
     {
@@ -899,12 +926,10 @@
       "stage": "public_launch",
       "effort": {
         "types": [
-          "setting",
-          "business"
+          "setting"
         ],
-        "reason": "You share your on-call contacts. Watching the rollout depends on your team and users.",
-        "needs": "Staging works and you already have monitoring. The 48 hours that staging must stay healthy are not included.",
-        "dependsOn": "watching the rollout"
+        "reason": "You share your on-call contacts.",
+        "needs": "Staging works and you already have monitoring."
       },
       "responsibility": {
         "developer": "Share on-call contacts and join Swiggy's validation.",
@@ -954,6 +979,19 @@
       ],
       "testingStatus": {
         "status": "documentation_only"
+      },
+      "waiting": {
+        "text": "Traffic ramps up over at least 24 hours.",
+        "evidence": {
+          "label": "official",
+          "support": [
+            {
+              "sourceId": "p5",
+              "quote": "traffic ramps 1% → 10% → 50% → 100% over at least 24 hours"
+            }
+          ],
+          "note": null
+        }
       }
     }
   ],
@@ -1092,22 +1130,32 @@
         }
       },
       "communityWait": {
-        "estimate": "More than 8 weeks in 1 case",
-        "note": "This is 1 developer, who was still waiting when they posted. They do not say which form they used. 1 report is too few to plan around.",
+        "estimate": "About 10 weeks in 1 case",
+        "short": "One developer waited about 10 weeks after signing, partly because of an unfinished e-signature. This was resolved in October 2026.",
+        "note": "This is 1 developer, and 1 report is too few to plan around. They had an email on August 7, 2026 saying everyone had signed. In October, Swiggy said its records still showed the agreement awaiting a signature, and it had a different redirect URL on file. The developer signed again and gave the right URL.",
         "reports": [
           {
-            "waited": "58 days after everyone signed the agreement, production sign-in was still blocked.",
-            "postedAt": "2026-10-04",
+            "waited": "About 10 weeks from the first signing email to a working production sign-in",
+            "postedAt": "2026-10-15",
+            "state": "resolved",
             "support": [
               {
                 "sourceId": "p8",
-                "quote": "As of 4 October, it has been 58 days since the signed-agreement confirmation"
+                "quote": "Received the “Everyone has Signed Integration Agreement” confirmation."
+              },
+              {
+                "sourceId": "p8",
+                "quote": "Your Builders Club agreement is still showing as awaiting e-sign in our records"
+              },
+              {
+                "sourceId": "p8",
+                "quote": "Swiggy sign-in now completes successfully on the production"
               }
             ]
           }
         ],
         "context": [],
-        "short": "One developer reported 58 days."
+        "advice": "Ask Swiggy to confirm that the agreement is fully signed and that it has the correct redirect URL."
       },
       "evidence": {
         "label": "official",
@@ -1179,10 +1227,15 @@
             {
               "sourceId": "p4",
               "quote": "Custom terms can be negotiated for enterprise partners. Typical turnaround: 4+ weeks."
+            },
+            {
+              "sourceId": "enterprise-faq",
+              "quote": "The whole process typically takes 2-4 weeks."
             }
           ],
           "note": "Typically 4 weeks or more"
-        }
+        },
+        "covers": "Another Swiggy page says 2 to 4 weeks for onboarding."
       },
       "evidence": {
         "label": "official",
@@ -1207,7 +1260,26 @@
         "note": null
       },
       "group": "platform operators and enterprises",
-      "shortGroup": "enterprises"
+      "shortGroup": "enterprises",
+      "claims": [
+        {
+          "text": "Swiggy's enterprise page says onboarding typically takes 2 to 4 weeks, and most integrations go live within 4 to 6 weeks.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "enterprise-faq",
+                "quote": "The whole process typically takes 2-4 weeks."
+              },
+              {
+                "sourceId": "enterprise-faq",
+                "quote": "Most enterprise integrations go live within 4–6 weeks."
+              }
+            ],
+            "note": null
+          }
+        }
+      ]
     }
   ],
   "blockers": [
@@ -1239,9 +1311,9 @@
     {
       "id": "production-callback-may-stay-blocked",
       "title": "Production sign-in may stay blocked after you register",
-      "detail": "1 developer reports that registration succeeded but the authorization page rejected the client as not whitelisted. On October 4, 2026 they reported 58 days since confirmation of a signed agreement. This is a single developer report, not a provider rule.",
+      "detail": "Swiggy's records can show an agreement as unsigned after you get a signing email. One developer waited about 10 weeks after signing, partly because of an unfinished e-signature. This was resolved in October 2026. This is a single developer report, not a provider rule.",
       "products": [],
-      "resolution": "Ask builders@swiggy.in to allowlist the exact redirect URL, and confirm it works before you announce a launch date.",
+      "resolution": "Ask Swiggy to confirm that the agreement is fully signed and that it has the correct redirect URL. Test production sign-in before you announce a launch date.",
       "evidence": {
         "label": "community",
         "support": [
@@ -1251,19 +1323,11 @@
           },
           {
             "sourceId": "p8",
-            "quote": "Tested Moodish’s production OAuth flow. Dynamic Client Registration succeeds, but the authorization page still rejects the client as not whitelisted."
+            "quote": "Your Builders Club agreement is still showing as awaiting e-sign in our records"
           },
           {
             "sourceId": "p8",
-            "quote": "Dynamic Client Registration accepts the production callback and returns a client ID. However, the authorization page displays:"
-          },
-          {
-            "sourceId": "p8",
-            "quote": "As of 4 October, it has been 58 days since the signed-agreement confirmation and 48 days since I raised the duplicate-signing concern."
-          },
-          {
-            "sourceId": "p8",
-            "quote": "I completed the Builders Club agreement in August, but production sign-in remains blocked more than eight weeks later."
+            "quote": "Swiggy sign-in now completes successfully on the production"
           }
         ],
         "note": null
@@ -1369,9 +1433,9 @@
     {
       "id": "p8",
       "url": "https://github.com/Swiggy/swiggy-mcp-server-manifest/issues/132",
-      "title": "Whitelist Moodish production OAuth callback — blocked 58 days after signed agreement · Issue #132 · Swiggy/swiggy-mcp-server-manifest",
+      "title": "Swiggy/swiggy-mcp-server-manifest issue #132, closed October 19, 2026",
       "kind": "community",
-      "retrievedAt": "2026-10-07T15:04:17.000Z"
+      "retrievedAt": "2026-12-25T05:21:54.396Z"
     },
     {
       "id": "p9",
@@ -1379,6 +1443,13 @@
       "title": "Swiggy Builders Club FAQ: How does the application process work?",
       "kind": "official",
       "retrievedAt": "2026-12-24T20:01:27.347Z"
+    },
+    {
+      "id": "enterprise-faq",
+      "url": "https://mcp.swiggy.com/builders/enterprises/",
+      "title": "For Enterprises | Swiggy Builders Club",
+      "kind": "official",
+      "retrievedAt": "2026-12-25T05:21:54.396Z"
     }
   ],
   "checkRecord": {
@@ -1614,46 +1685,6 @@
         "checkedAt": "2026-12-24T15:19:30.943Z"
       },
       {
-        "statement": "A developer (issue author, not Swiggy) reports on October 4, 2026 that Dynamic Client Registration succeeds, but the authorization page still rejects the client as not whitelisted.",
-        "method": "source",
-        "checkedAt": "2026-12-24T15:19:30.943Z"
-      },
-      {
-        "statement": "Per the issue author, Dynamic Client Registration accepts the production callback and returns a client ID, but the authorization page then shows a blocker.",
-        "method": "source",
-        "checkedAt": "2026-12-24T15:19:30.943Z"
-      },
-      {
-        "statement": "According to the issue author, the authorization page directs developers to the repository where the issue was filed to request whitelisting.",
-        "method": "source",
-        "checkedAt": "2026-12-24T15:19:30.943Z"
-      },
-      {
-        "statement": "The issue author reports that, as of October 4, 2026, 58 days had passed since the signed-agreement confirmation.",
-        "method": "source",
-        "checkedAt": "2026-12-24T15:19:30.943Z"
-      },
-      {
-        "statement": "The issue author says they completed the Builders Club agreement in August, but production sign-in remained blocked more than 8 weeks later.",
-        "method": "source",
-        "checkedAt": "2026-12-24T15:19:30.943Z"
-      },
-      {
-        "statement": "The issue author reports that Dynamic Client Registration returned the client ID swiggy-mcp.",
-        "method": "source",
-        "checkedAt": "2026-12-24T15:19:30.943Z"
-      },
-      {
-        "statement": "The issue author lists their authentication as authorization-code flow with PKCE (S256) and requested scope mcp:tools.",
-        "method": "source",
-        "checkedAt": "2026-12-24T15:19:30.943Z"
-      },
-      {
-        "statement": "The issue author reports that registration sends client_name: Moodish, but the sign-in page displays a different name, “Sankalpjha”.",
-        "method": "source",
-        "checkedAt": "2026-12-24T15:19:30.943Z"
-      },
-      {
         "statement": "The authorization address is GET https://mcp.swiggy.com/auth/authorize and the code is exchanged for an access token at POST https://mcp.swiggy.com/auth/token.",
         "method": "source",
         "checkedAt": "2026-12-24T15:19:30.943Z"
@@ -1712,6 +1743,36 @@
         "statement": "Swiggy's FAQ says the whole application process typically takes a couple of weeks.",
         "method": "source",
         "checkedAt": "2026-12-24T20:01:27.347Z"
+      },
+      {
+        "statement": "A developer had an email on August 7, 2026 saying everyone had signed the integration agreement.",
+        "method": "source",
+        "checkedAt": "2026-12-25T05:21:54.396Z"
+      },
+      {
+        "statement": "On October 12, 2026, Swiggy said its records still showed that agreement as awaiting a signature.",
+        "method": "source",
+        "checkedAt": "2026-12-25T05:21:54.396Z"
+      },
+      {
+        "statement": "On October 15, 2026, the developer confirmed that production sign-in worked.",
+        "method": "source",
+        "checkedAt": "2026-12-25T05:21:54.396Z"
+      },
+      {
+        "statement": "Staging must run cleanly for at least 48 hours before you get production access.",
+        "method": "source",
+        "checkedAt": "2026-12-25T05:21:54.396Z"
+      },
+      {
+        "statement": "Traffic ramps up over at least 24 hours.",
+        "method": "source",
+        "checkedAt": "2026-12-25T05:21:54.396Z"
+      },
+      {
+        "statement": "Swiggy's enterprise page says onboarding typically takes 2 to 4 weeks, and most integrations go live within 4 to 6 weeks.",
+        "method": "source",
+        "checkedAt": "2026-12-25T05:21:54.396Z"
       }
     ],
     "corrected": [
@@ -1849,6 +1910,52 @@
         "before": "Setup times were separate AI estimates, one for each step.",
         "after": "Setup times now come from one fixed table instead of separate AI estimates.",
         "reason": "The old times were not all based on the same thing, so guides could not be compared. No source or quote changed."
+      },
+      {
+        "before": "Difficulty: High. Local setup is simple. Production needs a reviewed application.",
+        "after": "Removed. Guides no longer have a difficulty rating.",
+        "reason": "The rating had no written rule behind it, so guides could not be compared."
+      },
+      {
+        "before": "One developer reported 58 days, and was still blocked.",
+        "after": "One developer waited about 10 weeks after signing, partly because of an unfinished e-signature. This was resolved in October 2026.",
+        "reason": "The report was updated after we copied it. The developer signed again and confirmed on October 15, 2026 that sign-in worked. The issue is closed."
+      },
+      {
+        "before": "1 developer reports that registration succeeded but the authorization page rejected the client as not whitelisted. On October 4, 2026 they reported 58 days since confirmation of a signed agreement.",
+        "after": "Swiggy's records can show an agreement as unsigned after you get a signing email. One developer waited about 10 weeks after signing, partly because of an unfinished e-signature. This was resolved in October 2026. This is a single developer report, not a provider rule.",
+        "reason": "The old text said the developer was still blocked."
+      },
+      {
+        "before": "The conflict over local testing was listed only under Still unknown.",
+        "after": "It is now shown beside the test app time and in step 1.",
+        "reason": "It affects the first step, so you need to see it there."
+      },
+      {
+        "before": "Step 5 type of work: Setting.",
+        "after": "Step 5 type of work: Review material.",
+        "reason": "Applying or submitting for a provider's review is always review material, including sending the form."
+      },
+      {
+        "before": "Step 7 type of work: Setting and Depends on your business, for watching the rollout.",
+        "after": "Step 7 type of work: Setting. The 48 hours on staging and the 24-hour rollout are shown separately as waiting.",
+        "reason": "Time spent waiting or watching is not hands-on work."
+      },
+      {
+        "before": "Enterprise wait: typically 4 weeks or more.",
+        "after": "Enterprise wait: typically 4 weeks or more. Another Swiggy page says 2 to 4 weeks for onboarding.",
+        "reason": "We searched Swiggy's site again and found its enterprise page.",
+        "foundBy": "ai_assisted_review"
+      },
+      {
+        "before": "The setup steps below are for registering your own Swiggy app.",
+        "after": "The setup steps below are for connecting to Swiggy directly. Your client registers itself, so you don't create an app.",
+        "reason": "Swiggy registers clients automatically, so there is no app to register."
+      },
+      {
+        "before": "Open questions were listed only under Still unknown.",
+        "after": "Each one is now also shown in the step it affects.",
+        "reason": "You need to see an open question where it matters."
       }
     ],
     "unverified": [
@@ -1879,12 +1986,12 @@
       },
       {
         "statement": "Does the provider support an app manifest or a pre-filled link, and what is its format?",
-        "reason": "We looked again through the 8 saved pages and found no answer.",
+        "reason": "We searched Swiggy's site again on December 25, 2026 and found no answer.",
         "question": "prefilled"
       },
       {
         "statement": "Whether new redirect URLs or additional Swiggy MCP servers need another review after approval.",
-        "reason": "We looked again through the 8 saved pages and found no answer."
+        "reason": "We searched Swiggy's site again on December 25, 2026 and found no answer."
       },
       {
         "statement": "Whether you can call Swiggy's own servers from your computer before approval.",

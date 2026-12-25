@@ -17,6 +17,7 @@ export function GuideHeader({ guide }: { guide: Guide }) {
   const testApp = stageTotal(guide.steps, "test_app");
   const launch = stageTotal(guide.steps, "public_launch");
   const [first] = guide.steps;
+  const disputed = guide.steps.filter((s) => s.conflict && s.stage === "test_app");
   const [made, reviewed] = [guide.researchedAt, guide.reviewedAt].map((d) => d && formatDate(d));
   const { route } = approvalWaitSummary(guide);
   const { setupTest } = guide;
@@ -80,6 +81,14 @@ export function GuideHeader({ guide }: { guide: Guide }) {
           note={
             <>
               {testApp?.range && <EstimateNote />}
+              {disputed.map((s) => (
+                <span key={s.id}>
+                  .{" "}
+                  <a href={`#${s.id}`} className={link}>
+                    {s.conflict?.short}
+                  </a>
+                </span>
+              ))}
               {setupTest?.minutes && (
                 <>
                   {testApp?.range && ". "}Our own test took{" "}
@@ -94,7 +103,15 @@ export function GuideHeader({ guide }: { guide: Guide }) {
         >
           {totalText(testApp)}
         </Fact>
-        <Fact term="Extra time to launch" note={launch?.range && <EstimateNote />}>
+        <Fact
+          term="Extra time to launch"
+          note={
+            <>
+              {launch?.range && <EstimateNote />}
+              {guide.launchNote && <>. {guide.launchNote}</>}
+            </>
+          }
+        >
           {totalText(launch)}
         </Fact>
         <Fact

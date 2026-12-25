@@ -104,7 +104,10 @@ export function shortWait(guide: Guide, card = false): string {
   }
   const open = routes.some((v) => v.required === "unknown") || timed.length < needed.length;
   // The provider's note names what it covers. A bare time does not.
-  return open && !time.includes(":") ? `${time}, one route` : time;
+  if (open) return time.includes(":") ? time : `${time}, one route`;
+  // A card has no room to name the route elsewhere, so it says when another needs no approval.
+  const skippable = routes.some((v) => v.required === "no");
+  return card && skippable && first.group ? `${time}, for ${first.group}` : time;
 }
 
 /** Time a run has taken, such as "1 min 12 s". */

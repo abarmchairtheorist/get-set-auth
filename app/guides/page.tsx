@@ -4,7 +4,7 @@ import { GuideTable, type GuideRow } from "@/components/guide/guide-table";
 import { blockerId } from "@/components/guide/guide-status";
 import { Page } from "@/components/layout/page";
 import { link } from "@/components/ui/box";
-import { stageTotal, TIMES_LINK, totalText } from "@/lib/effort";
+import { sameTestTime, stageTotal, TIMES_LINK, totalText } from "@/lib/effort";
 import { approvalNeed, formatShortDate, shortWait, testedShare } from "@/lib/format";
 import { guides } from "@/lib/guides";
 import { guideStatus } from "@/lib/status";
@@ -26,6 +26,8 @@ export default function GuidesPage() {
           starting estimates, not measured
         </Link>
         . Open a guide for the steps and sources.
+        {sameTestTime(guides) &&
+          " By our estimate, hands-on work is similar across these apps. Approval is where they differ most."}
       </p>
       {/* Guides from live research are found by search. They join this list once added to the repo. */}
       <GuideTable rows={guides.map(row)} />

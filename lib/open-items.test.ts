@@ -121,7 +121,12 @@ test("the short wait on a card keeps the meaning of the full one", () => {
   const short = (slug: string) => shortWait(guides.find((g) => g.slug === slug)!);
   assert.equal(short("slack"), "Up to 10 business days, then up to 10 weeks");
   assert.equal(short("shopify"), "Not published, plan for about 30 days");
-  assert.equal(short("zoho"), "CRM extensions: usually 24 to 48 hours");
+  assert.equal(short("zoho"), "CRM extensions: 24 hours to 3 weeks");
+  // On a card, the wait names its route when another one needs no approval.
+  assert.equal(
+    shortWait(guides[0], true),
+    "Up to 10 business days, then up to 10 weeks, for a Marketplace listing",
+  );
   // Two published times. The longer one must not be hidden.
   assert.equal(short("swiggy"), "Typically a couple of weeks, 4 weeks or more for platform operators and enterprises");
   const card = shortWait(guides.find((g) => g.slug === "swiggy")!, true);

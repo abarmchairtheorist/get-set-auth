@@ -56,7 +56,6 @@ test("expresses unknown information without a URL, quote or number", () => {
   Object.assign(draft, {
     developerPortal: null,
     oauthDocs: null,
-    difficulty: { level: "unknown", reason: "Too little is documented." },
     readyToUse: { status: "not_confirmed", note: "No official page found." },
     verification: [
       {
@@ -115,11 +114,14 @@ rejects(
   (g) => (g.mainBlockerId = "missing"),
   /main blocker must be one of/,
 );
-rejects(
-  "rejects listed blockers without a main one",
-  (g) => (g.mainBlockerId = null),
-  /main blocker must be one of/,
-);
+test("accepts blockers when none of them follows the main blocker rule", () => {
+  assert.equal(GuideSchema.safeParse({ ...guide(), mainBlockerId: null }).success, true);
+});
+
+test("an older guide with a difficulty rating still opens, without it", () => {
+  const old = { ...guide(), difficulty: { level: "medium", reason: "Public use needs a review." } };
+  assert.equal("difficulty" in GuideSchema.parse(old), false);
+});
 rejects(
   "rejects a guide with no steps",
   (g) => (g.steps = []),

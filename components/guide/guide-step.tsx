@@ -4,7 +4,7 @@ import { Fold } from "@/components/ui/fold";
 import { stepRange, stepTime, WORK } from "@/lib/effort";
 import type { Guide, GuideStep } from "@/types/guide";
 import { AppliesTo } from "./applies-to";
-import { Claims } from "./evidence-details";
+import { Claims, EvidenceDetails } from "./evidence-details";
 import { EstimateNote } from "./estimate-note";
 import { StepFold } from "./step-fold";
 import { noteCount, StepTest, TestedTag } from "./step-test";
@@ -38,8 +38,22 @@ export function GuideStepItem({ step, number, guide, failure }: Props) {
       <StepEffort effort={effort} />
       {step.stage === "public_launch" && <p className="text-sm text-muted">For public launch</p>}
       <AppliesTo guide={guide} products={step.products} />
+      {step.conflict && (
+        <div role="note" className="mt-1 mb-2 rounded-md bg-warning-bg px-3 py-2 text-sm text-warning-ink">
+          <p>{step.conflict.text}</p>
+          <EvidenceDetails evidence={step.conflict.evidence} sources={guide.sources} />
+        </div>
+      )}
       <p>{step.description}</p>
       {failure && <p className="mt-1 text-sm text-muted">{failure}</p>}
+      {step.waiting && (
+        <div className="mt-1.5 text-sm">
+          <p>
+            <span className="font-medium">Waiting, not setup work:</span> {step.waiting.text}
+          </p>
+          <EvidenceDetails evidence={step.waiting.evidence} sources={guide.sources} />
+        </div>
+      )}
       {values.map((v) => (
         <div key={v.label} className="mt-2.5">
           <CopyValue {...v} />

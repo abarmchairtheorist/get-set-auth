@@ -9,6 +9,8 @@ import { EvidenceKey } from "@/components/ui/evidence-label";
 import { Fold } from "@/components/ui/fold";
 import { COMPOSIO_SWITCH } from "@/lib/composio";
 import { rangeText, WORK } from "@/lib/effort";
+import { MAIN_BLOCKER_RULE } from "@/lib/main-blocker";
+import { MAX_COPY_AGE_DAYS } from "@/lib/reports";
 import { RUN_STEPS } from "@/lib/steps";
 
 export const metadata: Metadata = {
@@ -65,7 +67,8 @@ export default function HowItWorks() {
       <h1 className="type-page">How Get Set Auth works</h1>
       <p className="mt-1.5 text-muted">
         We build each guide from the provider’s own pages, plus developer reports that we label as
-        such. We show what we couldn’t confirm. We never guess.
+        such. We show what we couldn’t confirm. Provider rules and approval times have sources. Setup
+        times are our own estimates.
       </p>
 
       <Section id="use" title="How to use Get Set Auth">
@@ -101,6 +104,12 @@ export default function HowItWorks() {
         </Part>
         <Part id="evidence" title="Evidence labels">
           <EvidenceKey />
+        </Part>
+        <Part id="main-blocker" title="Main blocker">
+          <p>{MAIN_BLOCKER_RULE}</p>
+          <p className="mt-2 text-sm text-muted">
+            If we don’t know whether the provider must approve your app, the main blocker says that.
+          </p>
         </Part>
       </Section>
 
@@ -179,10 +188,20 @@ export default function HowItWorks() {
                   60&nbsp;minutes is “Under 1&nbsp;hour”, 60 to 240&nbsp;minutes is “About 1 to 4&nbsp;hours”, and
                   above 240&nbsp;minutes is “More than 4&nbsp;hours”.
                 </li>
+                <li>Applying or submitting for a provider’s review always counts as review material, including sending the form.</li>
                 <li>Steps marked “if needed” stay out of the totals.</li>
                 <li>
+                  Splitting one job into two steps raises its total, so small differences between guides don’t mean
+                  much.
+                </li>
+                <li>
+                  Time spent waiting or watching isn’t setup work. If a provider asks for it, the step shows it
+                  separately with its source.
+                </li>
+                <li>
                   Waiting for approval is never part of a setup time. Approval waits come from providers or
-                  developer reports.
+                  developer reports. A report counts only if it has a date and our copy was at most{" "}
+                  {MAX_COPY_AGE_DAYS} days old.
                 </li>
               </ul>
             </Part>

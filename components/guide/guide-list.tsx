@@ -18,14 +18,14 @@ export function GuideCards({ guides }: { guides: Guide[] }) {
           <li key={guide.slug}>
             <Link
               href={`/guides/${guide.slug}`}
-              className="block h-full rounded-lg border border-border bg-raised px-4 py-3.5 hover:border-accent"
+              className="block h-full rounded-lg border border-border bg-raised px-4 py-2.5 hover:border-accent"
             >
               <span className="flex items-center gap-2.5">
                 <LetterTile name={guide.appName} />
                 <span className="type-name min-w-0 flex-1">{guide.appName}</span>
                 <StatusLabel guide={guide} />
               </span>
-              <span className="mt-2.5 grid grid-cols-[1fr_1.9fr] sm:grid-cols-[1fr_2.4fr] gap-3 text-sm leading-[18px]">
+              <span className="mt-2 grid grid-cols-[1fr_1.9fr] sm:grid-cols-[1fr_2.4fr] gap-3 text-sm leading-[18px]">
                 <span>
                   <span className="block text-xs leading-[18px] text-muted">Time to a test app</span>
                   {testApp}

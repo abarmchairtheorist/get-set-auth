@@ -1,5 +1,6 @@
 import { withoutStepTime, withoutTimes, WORK } from "../effort.ts";
 import { isOnDomain } from "../evidence.ts";
+import { approvalIsUnknown, approvalUnknownTitle } from "../main-blocker.ts";
 import type { Evidence, Guide } from "../../types/guide.ts";
 import type { Statement } from "./stages.ts";
 import {
@@ -47,7 +48,10 @@ export function draftStatements(draft: Draft, claims: Claim[]): Statement[] {
   };
 
   draft.prerequisites.forEach((p, i) => add(`prerequisite-${i}`, p.text, p.claimIds));
-  draft.steps.forEach((s, i) => add(`step-${i}`, s.description, s.claimIds));
+  draft.steps.forEach((s, i) => {
+    add(`step-${i}`, s.description, s.claimIds);
+    if (s.waiting) add(`step-wait-${i}`, s.waiting.text, s.waiting.claimIds, true);
+  });
   draft.scopes.forEach((s, i) => add(`scope-${i}`, `${s.name}: ${s.purpose}`, s.claimIds));
   draft.blockers.forEach((b, i) =>
     add(`blocker-${i}`, `${b.title}. ${b.detail}`, b.claimIds),
@@ -258,6 +262,14 @@ export function buildGuide(input: {
       ? url
       : null;
 
+  /** A wait is kept only if the provider's own page states it. */
+  const waitingIn = ({ waiting }: Draft["steps"][number], i: number) => {
+    if (!waiting?.text) return {};
+    const evidence = evidenceFor(waiting.claimIds, null);
+    const stated = evidence.label === "official" && verdicts.get(`step-wait-${i}`)?.verdict === "supported";
+    return stated ? { waiting: { text: waiting.text, evidence } } : {};
+  };
+
   const steps = draft.steps.map((step, i): Guide["steps"][number] => {
     const evidence = evidenceFor(step.claimIds, null);
     const reason = failure(`step-${i}`, evidence);
@@ -281,7 +293,8 @@ export function buildGuide(input: {
       ...productsOf(step.products, step.claimIds),
       stage: step.stage,
       ...(step.access && givesAccess && { access: step.access }),
-      effort: effortOf(step),
+      effort: effortOf(step, givesAccess),
+      ...waitingIn(step, i),
       responsibility: { developer: step.developer, agent: step.agent },
       values: step.values,
       claims: [...new Set([...step.claimIds, ...answers])].flatMap((id) => {
@@ -360,6 +373,22 @@ export function buildGuide(input: {
     };
   });
 
+  // The rule is in lib/main-blocker.ts. Not knowing about approval comes before anything else.
+  const mainBlocker = draft.blockers.findIndex((b) => b.someoneElse);
+  let mainBlockerId = blockers[mainBlocker]?.id ?? null;
+  if (approvalIsUnknown(verification)) {
+    const title = approvalUnknownTitle(provider.name);
+    mainBlockerId = uniqueId(title);
+    blockers.unshift({
+      id: mainBlockerId,
+      title,
+      detail: "The pages we read don't say whether an app that other people connect to needs approval.",
+      products: [],
+      resolution: `Ask ${provider.name} before you commit to a launch date.`,
+      evidence: { label: "unknown", support: [], note: "No source we read settles this." },
+    });
+  }
+
   const guide: Omit<Guide, "sources"> = {
     schemaVersion: 1,
     slug: provider.slug,
@@ -368,12 +397,11 @@ export function buildGuide(input: {
     developerPortal: officialUrl(draft.developerPortal),
     oauthDocs: officialUrl(draft.oauthDocs),
     summary: draft.summary,
-    mainBlockerId: blockers[0]?.id ?? null,
+    mainBlockerId,
     responsibilitySummary: {
       agent: draft.agentSummary,
       developer: draft.developerSummary,
     },
-    difficulty: draft.difficulty,
     researchedAt,
     prerequisites: draft.prerequisites.map((p, i) => ({
       text: worded(`prerequisite-${i}`, p.text),
@@ -425,8 +453,10 @@ export function buildGuide(input: {
 }
 
 /** Keeps the types of work the model picked, and drops any time it wrote. */
-function effortOf(step: Draft["steps"][number]): Guide["steps"][number]["effort"] {
-  const types = [...new Set(step.workTypes)];
+function effortOf(step: Draft["steps"][number], givesAccess: boolean): Guide["steps"][number]["effort"] {
+  // Applying to the provider is always review work, whatever the model picked.
+  const applies = step.access === "application" && givesAccess;
+  const types = [...new Set([...step.workTypes, ...(applies ? (["review"] as const) : [])])];
   const dependsOn = withoutTimes(step.dependsOn ?? "").replace(/\.$/, "");
   return {
     types,
@@ -438,6 +468,7 @@ function effortOf(step: Draft["steps"][number]): Guide["steps"][number]["effort"
       dependsOn: dependsOn ? dependsOn[0].toLowerCase() + dependsOn.slice(1) : "work specific to your business",
     }),
     ...(step.onlyIfNeeded && { optional: true as const }),
+    ...(step.onlyIfNeeded && step.neededFor && { neededFor: step.neededFor.replace(/\.$/, "") }),
   };
 }
 

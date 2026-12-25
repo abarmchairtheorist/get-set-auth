@@ -52,9 +52,9 @@ A form with one app to create, one client secret, one approval answer and one wa
 
 ## Corrections
 
-This list covers every correction logged in the guides that changed a fact or an instruction, in short form. The change to setup times is logged in all four guides and listed once, under The product itself. Wording-only edits are left out: 6 for Slack, 5 for Shopify, 4 for Zoho and 5 for Swiggy. Each guide page shows every change, with the full before and after wording.
+This list covers every correction logged in the guides that changed a fact or an instruction, in short form. Three changes are logged in all four guides and listed once, under The product itself: setup times, the difficulty rating and open questions. Wording-only edits are left out: 6 for Slack, 5 for Shopify, 4 for Zoho and 5 for Swiggy. Each guide page shows every change, with the full before and after wording.
 
-### Slack (18)
+### Slack (22)
 
 1. The manifest example listed an optional permission in a way Slack rejected.
 2. The guide did not say that posting to channels the app has not joined also needs `chat:write`.
@@ -74,8 +74,12 @@ This list covers every correction logged in the guides that changed a fact or an
 16. The minimum was given as 5 active workspaces. A newer Slack source says 10.
 17. The place to find the client secret was missing.
 18. The HTTPS rule for other request addresses left out that it applies only when other workspaces can install the app.
+19. The main blocker was the 10-workspace rule, which affects only a Marketplace listing. It is now that some workspaces limit which apps people can install.
+20. That blocker included our own conclusion about reaching 10 workspaces. It now says only what Slack says.
+21. The approval wait and extra launch time did not say they are for a Marketplace listing.
+22. The landing page, support page and privacy policy needed for a listing were missing.
 
-### Shopify (8)
+### Shopify (10)
 
 1. Whether custom distribution needs approval was unknown. Shopify does not require it, but some data and permissions still need approval.
 2. The authorization and token addresses were missing.
@@ -85,8 +89,10 @@ This list covers every correction logged in the guides that changed a fact or an
 6. Shopify's limits on submitting new apps were missing.
 7. The community estimate did not say that its reports mix first reviews with final approvals.
 8. What an AI assistant can do was generic in two steps. The testing step now uses Shopify's own checks, and the distribution step no longer lists anything.
+9. The registration fee was unknown. It is a one-time $19 per Partner account, and isn't needed for custom apps for a single merchant.
+10. Submitting for review counted as two types of work. It is now review material only.
 
-### Zoho (15)
+### Zoho (22)
 
 1. Self Client was described for any account. The source is only about Zoho Calendar.
 2. A console address was removed because the quotes did not show it.
@@ -103,8 +109,15 @@ This list covers every correction logged in the guides that changed a fact or an
 13. Two reviews run by different Zoho teams had been merged.
 14. The summary now names the products its review times apply to.
 15. Internal wording such as "the claims do not say" was replaced.
+16. The main blocker was Multi-DC, which the developer controls. It is now that we couldn't confirm whether Zoho must approve your app.
+17. The Multi-DC step did not say clearly who needs it.
+18. Submitting an extension counted as two types of work. It is now review material only.
+19. Whether redirect URLs can use `http://` was unknown. They can.
+20. How long refresh tokens last was unknown. In Zoho CRM they last until the user revokes them.
+21. Whether there is a fee was unknown. Listing an extension is free.
+22. The Marketplace review time was shown as 24 to 48 hours. Zoho's own pages disagree, from 24 hours to 3 weeks.
 
-### Swiggy (18)
+### Swiggy (25)
 
 1. Form addresses were removed because the quotes did not show them. They were later added back as links from Swiggy's own page.
 2. A repository name was removed because the quote did not show it.
@@ -124,10 +137,21 @@ This list covers every correction logged in the guides that changed a fact or an
 16. Composio's directory was searched for the address. It is now searched for "Swiggy", and there is still no entry.
 17. The approval time for individual developers was shown as not published. Swiggy's FAQ says "The whole process typically takes a couple of weeks." It does not say who that covers. Found in AI-assisted review.
 18. The staging step only said to coordinate with Swiggy. It now says which address to email, and why.
+19. One developer's long wait was shown as unresolved. It took about 10 weeks after signing, partly because of an unfinished e-signature, and was resolved in October 2026.
+20. The blocker about production sign-in now gives that outcome, and what to confirm with Swiggy.
+21. Swiggy's pages disagree on testing before approval. This is now shown beside the test app time and in step 1.
+22. Applying for production access counted as filling in a setting. It is now review material.
+23. Watching the rollout counted as work. The 48 hours on staging and the 24-hour rollout are now shown separately as waiting.
+24. Another Swiggy page gives enterprises 2 to 4 weeks for onboarding. This is now shown beside "4+ weeks".
+25. The guide said you register your own Swiggy app. The client registers itself, so there is no app to create.
 
 ### The product itself
 
 - **Setup times:** they were separate AI estimates, not all based on the same thing. The AI now picks only the type of work, and code sets the time from one fixed table.
+- **Difficulty rating:** it had no written rule, so it was removed.
+- **Open questions:** they were listed only at the end. Each is now also shown in the step it affects.
+- **Main blocker:** each guide picked its own. One written rule now decides it.
+- **Old copies of developer reports:** the Swiggy report was resolved after we copied it. Forums and issue trackers are now fetched fresh, and old or undated reports are left out of waiting times.
 - **Composio lookup:** the Zoho page said Composio had no entry for Zoho, but the lookup had never run. Zoho is listed. Now every new app is looked up, and a failed check says "We could not check".
 - **Waits with no upper limit:** "typically 4+ weeks" was dropped. Now it is kept, and shown only for the group the source names.
 - **Automatic registration:** a missing client ID or secret was counted as a gap even when the client registers itself. Now the guide explains the registration.
@@ -154,6 +178,10 @@ That run did not test finding Swiggy by name. We fixed name search afterwards fo
 - **Swiggy:** whether production access has a fee, which applicants its "couple of weeks" covers, and whether its servers can be called before approval. Its own pages disagree on the last one.
 
 Each guide has its own full list under "Unknown or unverified".
+
+## Checks before publishing
+
+Claude ran the [publishing checklist](publishing-checklist.md) on all four guides on 25 December 2026. Guides made by visitors don't go through it.
 
 ## How agents were used
 

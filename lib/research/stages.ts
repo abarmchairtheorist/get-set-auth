@@ -1,5 +1,7 @@
 import { z } from "zod";
 import { hasQuote, isOfficialPage, isOnDomain, plainText, quoteContext } from "../evidence.ts";
+import { MAIN_BLOCKER_RULE } from "../main-blocker.ts";
+import { REPORT_STATES, reportCounts } from "../reports.ts";
 import { BudgetError } from "./budget.ts";
 import type { Reply, Request } from "./claude.ts";
 import { findPassages, looksCutOff, type Passage, type Question } from "./look-again.ts";
@@ -121,7 +123,13 @@ Use at most ${options.maxSearches} searches. Return at most ${options.maxPages} 
 
 const ReadingSchema = z.object({
   claims: z.array(
-    z.object({ topic: z.enum(TOPICS), text: z.string(), quote: z.string() }),
+    z.object({
+      topic: z.enum(TOPICS),
+      text: z.string(),
+      quote: z.string(),
+      postedAt: z.string().nullable(),
+      state: z.enum(REPORT_STATES).nullable(),
+    }),
   ),
   links: z.array(z.string()),
   ownSites: z.array(z.string()),
@@ -143,6 +151,8 @@ export async function readPage(
   id: string,
   keep = LIMITS.keepForWriting,
 ): Promise<Reading | { url: string; error: string }> {
+  // Forums and issue trackers change, so an old copy won't do.
+  const report = !isOfficialPage(url, provider.domains);
   const { data, content } = await claude.ask({
     call: `read-${id}`,
     system: `You extract facts from one web page. ${SUBJECT} ${UNTRUSTED}
@@ -152,6 +162,7 @@ A claim is one specific, checkable fact a developer needs: a required field, a r
 - "quote" is copied word for word from the page, one continuous passage of 5 to 50 words. Never join passages or shorten with "...".
 - "text" says only what the quote says, including its conditions. Do not add knowledge of your own. Keep exact URLs, URL patterns, button names, field names and scope names.
 Use topic registration only for how an outside developer gets OAuth access: creating the app (where to go, what to click or enter), applying for access, or automatic client registration. Use no_outside_access only if the page says outside developers cannot get OAuth access. Use configuration for other app settings, ready_to_use for app manifests and pre-filled links, approval_time for any waiting time, distribution for who can install or use the app, and restriction for limits on unreviewed apps.
+"postedAt" and "state" are for posts on forums, issue trackers and blogs. "postedAt" is the date shown on the post the quote comes from, as YYYY-MM-DD, or null if the page shows none. Never work it out. "state" is "resolved" if the page shows how the developer's case ended, "open" if it had not ended by the last post, otherwise "unknown". Read to the last post first: a later reply can change an earlier one. Use null for both on the provider's own pages.
 Return at most 8 claims, most important first. Return none if the page is irrelevant or did not load.
 "links" lists up to 5 full URLs on the page that likely cover registration, review, distribution or limits in more depth.
 "ownSites" lists up to 3 full URLs on the page that lead to this provider's own developer site or documentation on a different domain. Leave out partners, customers, tools, libraries, social media and blogs. It is usually empty.`,
@@ -169,6 +180,8 @@ Return at most 8 claims, most important first. Return none if the page is irrele
         max_uses: 1,
         max_content_tokens: LIMITS.pageTokens,
         allowed_callers: ["direct"],
+        // Needs web_fetch_20260309 or later.
+        ...(report && { use_cache: false }),
       },
     ],
   });
@@ -182,19 +195,23 @@ Return at most 8 claims, most important first. Return none if the page is irrele
   if (source.type !== "text") return { url, error: "Not a text page" };
 
   const finalUrl = result.content.url;
+  const kind = isOfficialPage(finalUrl, provider.domains) ? "official" : "community";
+  const copiedAt = result.content.retrieved_at ?? null;
   return {
     page: {
       id,
       url: finalUrl,
       title: title || finalUrl,
       text: source.data,
-      retrievedAt: new Date(result.content.retrieved_at ?? Date.now()).toISOString(),
-      kind: isOfficialPage(finalUrl, provider.domains) ? "official" : "community",
+      retrievedAt: new Date(copiedAt ?? Date.now()).toISOString(),
+      kind,
     },
-    claims: data.claims.map((claim) => ({
-      ...claim,
-      quote: plainText(claim.quote),
+    claims: data.claims.map(({ topic, text, quote, postedAt, state }) => ({
+      topic,
+      text,
+      quote: plainText(quote),
       pageId: id,
+      ...(kind === "community" && { report: { postedAt, copiedAt, state: state ?? "unknown" } }),
     })),
     links: data.links,
     ownSites: data.ownSites,
@@ -609,8 +626,8 @@ export async function checkClaims(
     })),
   );
 
-  for (const { id, topic, text, quote, pageId } of quoted) {
-    const claim: Claim = { id, topic, text, quote, pageId };
+  for (const { id, topic, text, quote, pageId, report } of quoted) {
+    const claim: Claim = { id, topic, text, quote, pageId, ...(report && { report }) };
     const verdict = verdicts.get(id);
     if (verdict?.verdict === "implied" && topic !== "approval_time") {
       result.kept.push({ ...claim, inferred: verdict.reason });
@@ -799,6 +816,8 @@ Leave unused fields empty, or null for passageId.`,
     if (verdict?.verdict !== "supported" && !implied) return;
     // A time must be stated, and so must a claim that the door is closed.
     if (implied && ["approval_time", "no_outside_access"].includes(question.topic)) return;
+    // A passage from a report carries no date, so a wait in it can't count. See lib/reports.ts.
+    if (claim && !official && question.topic === "approval_time") return;
     if (claim) {
       const accepted: Claim = {
         ...claim,
@@ -813,6 +832,20 @@ Leave unused fields empty, or null for passageId.`,
   });
 
   return { claims, answers, open: questions.filter((q) => !settled.has(q.id)) };
+}
+
+/**
+ * Leaves out waiting times from developer reports that lib/reports.ts does not count,
+ * so the writer never sees them.
+ */
+export function withoutOldReports(claims: Claim[], pages: Page[], researchedAt: string): Claim[] {
+  const official = officialIds(pages);
+  return claims.filter(
+    ({ topic, pageId, report }) =>
+      topic !== "approval_time" ||
+      official.has(pageId) ||
+      (report !== undefined && reportCounts(report, researchedAt)),
+  );
 }
 
 // ---------------------------------------------------------------- write
@@ -852,30 +885,37 @@ Evidence rules
 - Never guess. If the claims do not settle something a developer would ask, leave it out of the guide.
 - "openQuestions" are already recorded as unknown. Do not repeat them. If the claims leave something else open that a developer would ask, add it to newQuestions as one plain question, with the number of the step it belongs to, counting from 0. At most 4.
 - A claim with "inferred" is our reading of the page, not the provider's statement. Use it, but do not present it as something the provider says.
-- Community claims are developer reports, not provider rules.
+- Community claims are developer reports, not provider rules. "report" gives the day it was posted, the day we copied it and whether the case was open or resolved. Say how a resolved case ended. Never give an open case as a finished wait.
+- If two pages disagree about a step, say so in that step.
+- Never add a rating, score or judgment of your own, such as "easy" or "high risk".
 - Readers never see the claims. In your text, write "the pages we read", never "the claims" or "the evidence".
 
 Content
-- Steps: the order a developer works in, 4 to 8 of them. Waiting for the provider to approve something is never a step.
+- Steps: the order a developer works in, 4 to 8 of them. Waiting for the provider to approve something is never a step. Applying or submitting is.
 - workTypes: the type or types of work in the step. List each type once, and only for work the step itself describes. Never give a time for a step anywhere, in minutes, hours or days. Our code sets it from the types.
+  - Applying or submitting for the provider's review or approval is always "review", and that includes filling in and sending the form.
+  - Waiting or watching is not work. Leave it out of workTypes and put it in "waiting".
   - "setting": choose options, fill in a form or change a setting. Example: create the app in the developer portal.
   - "keys": copy keys and connect them. Example: save the client ID and secret as environment variables.
   - "code": build and test code with an AI assistant. Example: write the OAuth callback and exchange the code for a token.
-  - "review": prepare a policy, demo video or review form. Example: record the demo video the reviewer asks for.
+  - "review": prepare a policy, demo video or review form, or apply for approval. Example: record the demo video and send the review form.
   - "business": depends on the reader's business. Example: find 10 customers who will install the app.
   - If no type fits, use []. Do not force one.
 - workReason: one short sentence on why those types fit, or why none does.
 - mustExist: what must already exist before the step starts, such as "You already have a backend with HTTPS". Always name at least one thing. Do not begin with "Assumes".
 - dependsOn: only for "business", otherwise null. What the work depends on, starting with a verb ending in "ing" and with no period, such as "finding 10 active workspaces".
-- onlyIfNeeded: true only when the step's own condition means some developers can skip it, such as "if you need restricted scopes". Say that condition in the description.
+- onlyIfNeeded: true only when the step's own condition means some developers can skip it, such as "if you need restricted scopes". Say in the description who needs the step and who can skip it.
+- neededFor: when onlyIfNeeded is true, a few words that follow "Only if you need:", such as "other regions" or "a Marketplace listing". Otherwise null.
+- waiting: a wait inside the step that a claim states, such as "Staging must run without errors for at least 48 hours", with its claimIds. Otherwise null. The provider's approval time goes in verification, not here.
 - stage: "test_app" for work needed to get a working test app, "public_launch" for work needed only before other people can use it.
 - access: set it only on a step that gives an outside developer OAuth access, and cite the registration claims there. "self_serve" for creating an app, "application" for applying to the provider, "automatic" for automatic client registration. Otherwise null.
 - "developer" is what the person must do themselves: sign in, accept terms, make decisions, submit. "agent" is what the reader's own AI assistant, such as a coding assistant, can do from outside the portal: draft text, prepare a manifest, check a configuration. Be specific to this app and step. Use null instead of a line that would fit any app, such as "Fix bugs found in testing". One of the two must have an answer.
 - Automatic client registration: say in that step that the client registers itself, the address it registers at, and whether a secret is issued, as far as the claims say. Never tell the developer to look up a client ID or secret that is not issued to them.
 - values: exact strings from the claims that are worth copying. Mark parts to replace like YOUR_DOMAIN.
-- verification: one entry for each situation that changes the answer, such as own use compared with public distribution. audience is "own_use" only when the app is used solely on the developer's own account or organization, otherwise "others". In wait, use "estimate" only if a claim gives a time: maxDays is the total of the published maximums converted to calendar days, or null if none is published. minDays is null unless a minimum is published. A time with no upper limit, such as "4+ weeks", is an estimate with minDays 28 and maxDays null. note gives the published times in the provider's own words and units, stage by stage, and nothing else. A time belongs only to the group its claim names, such as enterprise partners: give that group its own entry and name it in condition, and use "not_published" for the others. Use "not_published" if review exists but no claim gives a time; "not_required" if a claim says there is no review; otherwise "unknown", with the reason in note.
+- verification: list the way most developers let other people connect first. One entry for each situation that changes the answer, such as own use compared with public distribution. audience is "own_use" only when the app is used solely on the developer's own account or organization, otherwise "others". In wait, use "estimate" only if a claim gives a time: maxDays is the total of the published maximums converted to calendar days, or null if none is published. minDays is null unless a minimum is published. A time with no upper limit, such as "4+ weeks", is an estimate with minDays 28 and maxDays null. note gives the published times in the provider's own words and units, stage by stage, and nothing else. A time belongs only to the group its claim names, such as enterprise partners: give that group its own entry and name it in condition, and use "not_published" for the others. Use "not_published" if review exists but no claim gives a time; "not_required" if a claim says there is no review; otherwise "unknown", with the reason in note.
 - products, on steps, verification and blockers: if the pages cover several of the provider's products, list the ones the item applies to, named exactly as its cited pages name them. Use [] if the cited pages are about the provider as a whole, or if it has only one product. A rule, limit or waiting time from one product's page applies to that product only: name the product in the text as well, and give products with different reviews separate verification entries.
-- blockers: what is most likely to stop or delay the developer, main one first.
+- blockers: what can stop or delay the developer, in the order they would meet them. someoneElse is true only when someone other than the reader decides it, such as the provider or a customer's admin. Our code picks the main blocker by this rule: "${MAIN_BLOCKER_RULE}" If the claims don't settle whether approval is needed, our code says so, so leave that out.
+- scopes: requirement is "required" only if a claim says every app needs the scope, otherwise "optional". sensitivity uses the provider's own label for the scope, otherwise "unknown".
 - readyToUse: only if a claim confirms the provider supports an app manifest or pre-filled link. For a manifest, value is valid JSON using only fields that claims confirm. Otherwise leave it empty.
 - agentSummary and developerSummary: one sentence each, starting with a verb such as "Draft" or "Sign in". The page shows them under "What your AI assistant can do" and "What you need to do yourself". Where the text needs a name for it, write "your AI assistant", never "agent".
 
@@ -893,13 +933,14 @@ Style: plain, direct and specific. Short sentences. No marketing language.
         pages: pages.map(({ id, url, title, kind }) => ({ id, url, title, kind })),
         links: shortLinks(provider, pages),
         openQuestions: open.map((q) => q.text),
-        claims: kept.map(({ id, topic, text, pageId, inferred }) => ({
+        claims: kept.map(({ id, topic, text, pageId, inferred, report }) => ({
           id,
           topic,
           text,
           inferred,
           page: pageId,
           source: kind.get(pageId),
+          report,
         })),
       },
       null,

@@ -1,4 +1,5 @@
-import type { Evidence, Guide } from "../types/guide.ts";
+import type { CommunityWait, Evidence, Guide } from "../types/guide.ts";
+import { reportCounts } from "./reports.ts";
 
 /**
  * Evidence validation: is each claim entitled to its label?
@@ -44,11 +45,13 @@ export function isOnDomain(url: string, domains: string[]): boolean {
   });
 }
 
-/** Forums on a provider's own domain hold users' posts, not the provider's word. */
+/** Forums and issue trackers on a provider's own domain hold users' posts, not the provider's word. */
+const ISSUE_TRACKER =
+  /^https?:\/\/(www\.)?(github|gitlab)\.com\/[^/]+\/[^/]+\/(-\/)?(issues|discussions|pull|merge_requests)(\/|$)|^https?:\/\/issuetracker\./i;
 const COMMUNITY_URL = /^https?:\/\/(community|forums?|discuss)\.|\/(community|forums?|discuss(ions)?)(\/|$)/i;
 
 export function isOfficialPage(url: string, domains: string[]): boolean {
-  return isOnDomain(url, domains) && !COMMUNITY_URL.test(url);
+  return isOnDomain(url, domains) && !COMMUNITY_URL.test(url) && !ISSUE_TRACKER.test(url);
 }
 
 /** True when the quote is on the page, ignoring spacing and Markdown marks. */
@@ -110,7 +113,11 @@ function listEvidence(guide: Guide): [string, Evidence][] {
       "readyToUse.items",
       guide.readyToUse.status === "available" ? guide.readyToUse.items : [],
     ),
-    ...guide.steps.flatMap((s, i) => at(`steps.${i}.claims`, s.claims)),
+    ...guide.steps.flatMap((s, i) => [
+      ...at(`steps.${i}.claims`, s.claims),
+      ...at(`steps.${i}.waiting`, s.waiting ? [s.waiting] : []),
+      ...at(`steps.${i}.conflict`, s.conflict ? [s.conflict] : []),
+    ]),
     ...at("scopes", guide.scopes),
     ...at("verification", guide.verification),
     ...guide.verification.map((v, i): [string, Evidence] => [
@@ -129,6 +136,19 @@ function listEvidence(guide: Guide): [string, Evidence][] {
     ]),
     ...at("blockers", guide.blockers),
   ];
+}
+
+/** The reports that may count, going by their dates. A later review of the guide is research too. */
+export function countedReports(
+  { sources, researchedAt, reviewedAt }: Pick<Guide, "sources" | "researchedAt" | "reviewedAt">,
+  { reports }: CommunityWait,
+): CommunityWait["reports"] {
+  const copied = new Map(sources.map((s) => [s.id, s.retrievedAt]));
+  return reports.filter(({ postedAt, support }) =>
+    support.every(({ sourceId }) =>
+      reportCounts({ postedAt, copiedAt: copied.get(sourceId) ?? null }, reviewedAt ?? researchedAt),
+    ),
+  );
 }
 
 export function checkEvidence(
@@ -184,6 +204,9 @@ export function checkEvidence(
     const posts = [...(communityWait?.reports ?? []), ...(communityWait?.context ?? [])];
     if (posts.flatMap((p) => p.support).some((s) => sources.get(s.sourceId)?.kind === "official")) {
       fail(`verification.${i}.communityWait`, "A community report must cite a community source");
+    }
+    if (communityWait && countedReports(guide, communityWait).length < communityWait.reports.length) {
+      fail(`verification.${i}.communityWait`, "A counted report needs a date, and a copy at most 7 days older than the research");
     }
     if (
       wait.status === "estimate" &&

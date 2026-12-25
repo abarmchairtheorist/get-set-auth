@@ -101,6 +101,14 @@ test("a correction from the setup test matches what the guide now says", () => {
   for (const { before } of fixes) assert.ok(!texts.includes(before), before);
 });
 
+test("every guide with logged corrections says it was corrected in review", () => {
+  for (const g of guides) {
+    assert.ok(g.checkRecord.corrected.length > 0, g.slug);
+    assert.ok(g.reviewedAt, g.slug);
+    assert.equal(g.personReviewedAt, undefined, g.slug);
+  }
+});
+
 test("only the five claims Abhinav confirmed are marked as checked by Abhinav", () => {
   const marked = guides.flatMap((guide) => {
     const found = new Set<string>();

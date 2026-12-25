@@ -5,18 +5,14 @@
   "website": "https://zoho.com",
   "developerPortal": "https://api-console.zoho.com/",
   "oauthDocs": "https://www.zoho.com/accounts/protocol/oauth/web-server-applications.html",
-  "summary": "You register a client in the Zoho API Console, then use the OAuth authorization code flow, or a Self Client for backend access to your own account. Zoho uses separate data centers, so users outside your app's data center need Multi-DC support. The review times we found are for Zoho CRM and Zoho Commerce extensions only. The pages we read do not say whether a standalone OAuth app needs approval.",
-  "mainBlockerId": "data-center-mismatch",
+  "summary": "You register a client in the Zoho API Console, then use the OAuth authorization code flow, or a Self Client for backend access to your own account. Zoho uses separate data centers, so users outside your app's data center need Multi-DC support. The review times we found are for extensions only, and Zoho's pages disagree on how long a Marketplace listing takes. The pages we read do not say whether a standalone OAuth app needs approval.",
+  "mainBlockerId": "approval-not-confirmed",
   "responsibilitySummary": {
     "agent": "Draft the OAuth flow, token refresh, data center handling and extension submission materials.",
     "developer": "Sign in to the Zoho API Console, register the client, store the secret, grant consent and submit any extension for review."
   },
-  "difficulty": {
-    "level": "medium",
-    "reason": "Registering a client is self-serve. Data center handling adds work, and publishing a Marketplace extension adds a review."
-  },
   "researchedAt": "2026-12-24T13:36:57.504Z",
-  "reviewedAt": "2026-12-24T13:57:52.213Z",
+  "reviewedAt": "2026-12-25T05:21:54.396Z",
   "composioListing": {
     "status": "found",
     "checkedAt": "2026-12-24T13:51:53.396Z",
@@ -352,7 +348,7 @@
     {
       "id": "register-the-client-in-the-api-console",
       "title": "Register the client in the API Console",
-      "description": "Open the API Console, select the client type and click CREATE NOW. If you already have an application, click ADD CLIENT. For a server-based app, enter the client name, homepage URL and redirect URLs. You can add several redirect URLs. The client name may not contain special characters other than _ and &.",
+      "description": "Open the API Console, select the client type and click CREATE NOW. If you already have an application, click ADD CLIENT. For a server-based app, enter the client name, homepage URL and redirect URLs. You can add several redirect URLs. The client name may not contain special characters other than _ and &. Redirect URLs can start with https:// or http://. Zoho doesn't say whether localhost is allowed, or what account or plan you need.",
       "products": [
         "Zoho Connect",
         "Zoho Mail",
@@ -472,6 +468,19 @@
             ],
             "note": null
           }
+        },
+        {
+          "text": "Redirect URLs must begin with https:// or http://.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "oauth-setup",
+                "quote": "The URI should begin with https:// or http://. You can add multiple redirect URIs"
+              }
+            ],
+            "note": null
+          }
         }
       ],
       "testingStatus": {
@@ -534,7 +543,7 @@
     {
       "id": "build-the-authorization-request",
       "title": "Build the authorization request",
-      "description": "Send the user to the authorization endpoint with comma-separated scopes in the form Servicename.scopename.Operation. Add access_type=offline to get a refresh token. The default, online, returns only an access token.",
+      "description": "Send the user to the authorization endpoint with comma-separated scopes in the form Servicename.scopename.Operation. Add access_type=offline to get a refresh token. The default, online, returns only an access token. We found no process for asking for restricted scopes.",
       "products": [
         "Zoho Accounts",
         "Zoho Mail",
@@ -640,10 +649,11 @@
     {
       "id": "exchange-the-code-and-refresh-tokens",
       "title": "Exchange the code and refresh tokens",
-      "description": "POST the authorization code to the token endpoint within 2 minutes. Access tokens last 1 hour and are renewed with the refresh token. Zoho People's guide allows only 20 refresh tokens per user, so store and reuse them. Use the same data center domain for grant, access and refresh tokens unless Multi-DC is enabled.",
+      "description": "POST the authorization code to the token endpoint within 2 minutes. Access tokens last 1 hour and are renewed with the refresh token. Zoho People's guide allows only 20 refresh tokens per user, so store and reuse them. Use the same data center domain for grant, access and refresh tokens unless Multi-DC is enabled. In Zoho CRM, refresh tokens last until the user revokes them, and the 21st removes the oldest.",
       "products": [
         "Zoho Accounts",
-        "Zoho People"
+        "Zoho People",
+        "Zoho CRM"
       ],
       "stage": "test_app",
       "effort": {
@@ -745,6 +755,23 @@
             ],
             "note": null
           }
+        },
+        {
+          "text": "For Zoho CRM, refresh tokens last until the user revokes them. A user can have 20. The 21st removes the oldest.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "crm-tokens",
+                "quote": "Refresh tokens do not expire until a user revokes them."
+              },
+              {
+                "sourceId": "crm-tokens",
+                "quote": "When you generate the 21st refresh token, the first created refresh token gets invalidated."
+              }
+            ],
+            "note": null
+          }
         }
       ],
       "testingStatus": {
@@ -754,7 +781,7 @@
     {
       "id": "support-users-in-other-data-centers",
       "title": "Support users in other data centers",
-      "description": "Enable Multi-DC support if users outside your app's data center will connect. Use the API endpoint that matches each user's data center. By default, each data center has its own client secret. You can choose to use the same secret for all of them.",
+      "description": "You need this only if people whose Zoho accounts are in another data center will connect. If everyone's account is in the same data center as your app, skip it. Turn on Multi-DC support, then use the API endpoint that matches each user's data center. By default, each data center has its own client secret. You can choose to use the same secret for all of them.",
       "products": [
         "Zoho Accounts",
         "Zoho People"
@@ -768,7 +795,8 @@
         ],
         "reason": "You turn on Multi-DC, store the secrets you use, and add an endpoint for each region.",
         "needs": "Sign-in already works in your own data center.",
-        "optional": true
+        "optional": true,
+        "neededFor": "other regions"
       },
       "responsibility": {
         "developer": "Enable Multi-DC for the client and choose one shared secret or one per data center, then store what you use.",
@@ -905,7 +933,7 @@
     {
       "id": "publish-and-submit-a-zoho-extension-if-you-ship-on",
       "title": "Publish and submit a Zoho extension, if you ship one",
-      "description": "This applies only if you ship a Zoho extension. For Zoho CRM, an extension is private at first and reached through an installation URL. To list it, select the Marketplace checkbox when publishing, then complete the emailed form with support details, logo, screenshots and documentation. For Zoho Commerce, its own team reviews the extension first, and you can publish it in the Marketplace once approved. If either is rejected, make the requested changes and submit it again.",
+      "description": "This applies only if you ship a Zoho extension. For Zoho CRM, an extension is private at first and reached through an installation URL. To list it, select the Marketplace checkbox when publishing, then complete the emailed form with support details, logo, screenshots and documentation. For Zoho Commerce, its own team reviews the extension first, and you can publish it in the Marketplace once approved. If either is rejected, make the requested changes and submit it again. Listing is free. Zoho's pages disagree on the Marketplace review time, from 24 hours to 3 weeks, so plan for 3 weeks.",
       "products": [
         "Zoho CRM",
         "Zoho Commerce",
@@ -914,12 +942,12 @@
       "stage": "public_launch",
       "effort": {
         "types": [
-          "setting",
           "review"
         ],
-        "reason": "You publish the extension, then prepare the listing form, screenshots and documentation.",
+        "reason": "You prepare the listing form, screenshots and documentation, and submit the extension.",
         "needs": "The extension is built and tested. Fixes after Zoho's feedback are not included.",
-        "optional": true
+        "optional": true,
+        "neededFor": "a Marketplace listing"
       },
       "responsibility": {
         "developer": "Publish the extension, submit the form and respond to review emails.",
@@ -1047,6 +1075,44 @@
             ],
             "note": null
           }
+        },
+        {
+          "text": "Listing an extension in Zoho Marketplace is free.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "developer-faq",
+                "quote": "Zoho Marketplace is an open sales environment where developers can list their extensions at no cost."
+              }
+            ],
+            "note": null
+          }
+        },
+        {
+          "text": "Zoho's pages give different Marketplace review times: 24 to 48 hours, 2 business days, about 2 weeks, or 2 to 3 weeks.",
+          "evidence": {
+            "label": "official",
+            "support": [
+              {
+                "sourceId": "p2",
+                "quote": "The review process usually takes 24-48 hours."
+              },
+              {
+                "sourceId": "marketplace-faq",
+                "quote": "The entire process usually takes about two-to-three weeks."
+              },
+              {
+                "sourceId": "developer-faq",
+                "quote": "Reviewing an extension for the Marketplace takes two business days."
+              },
+              {
+                "sourceId": "listing-review",
+                "quote": "This process usually takes around two weeks."
+              }
+            ],
+            "note": null
+          }
         }
       ],
       "testingStatus": {
@@ -1136,17 +1202,30 @@
       "wait": {
         "status": "estimate",
         "minDays": 1,
-        "maxDays": 2,
+        "maxDays": 21,
         "evidence": {
           "label": "official",
           "support": [
             {
               "sourceId": "p2",
               "quote": "The review process usually takes 24-48 hours. Once it has been approved by the team the Marketplace Status will change to Approved and the extension will be listed in the marketplace."
+            },
+            {
+              "sourceId": "marketplace-faq",
+              "quote": "The entire process usually takes about two-to-three weeks."
+            },
+            {
+              "sourceId": "developer-faq",
+              "quote": "Reviewing an extension for the Marketplace takes two business days."
+            },
+            {
+              "sourceId": "listing-review",
+              "quote": "This process usually takes around two weeks."
             }
           ],
-          "note": "Zoho CRM extensions: usually 24 to 48 hours."
-        }
+          "note": "Zoho CRM extensions: 24 hours to 3 weeks"
+        },
+        "covers": "Zoho's pages disagree: 24 to 48 hours, 2 business days, about 2 weeks, or 2 to 3 weeks."
       },
       "evidence": {
         "label": "official",
@@ -1229,6 +1308,18 @@
     }
   ],
   "blockers": [
+    {
+      "id": "approval-not-confirmed",
+      "title": "We couldn't confirm whether Zoho must approve your app",
+      "detail": "Zoho's pages don't say whether a standalone OAuth app that other people connect to needs approval.",
+      "products": [],
+      "resolution": "Ask Zoho before you commit to a launch date.",
+      "evidence": {
+        "label": "unknown",
+        "support": [],
+        "note": "We searched Zoho's site again on December 25, 2026 and found no answer."
+      }
+    },
     {
       "id": "data-center-mismatch",
       "title": "Users in other regions can't connect until you turn on Multi-DC",
@@ -1377,6 +1468,41 @@
       "title": "Multi DC Support | OAuth 2.0 - Zoho",
       "kind": "official",
       "retrievedAt": "2026-12-24T13:51:53.204Z"
+    },
+    {
+      "id": "oauth-setup",
+      "url": "https://www.zoho.com/accounts/protocol/oauth-setup.html",
+      "title": "Register Your App | Zoho Accounts",
+      "kind": "official",
+      "retrievedAt": "2026-12-25T05:21:54.396Z"
+    },
+    {
+      "id": "crm-tokens",
+      "url": "https://www.zoho.com/crm/developer/docs/api/v8/token-validity.html",
+      "title": "Token Validity | Zoho CRM API",
+      "kind": "official",
+      "retrievedAt": "2026-12-25T05:21:54.396Z"
+    },
+    {
+      "id": "marketplace-faq",
+      "url": "https://www.zoho.com/marketplace/faq.html",
+      "title": "Zoho Marketplace FAQ",
+      "kind": "official",
+      "retrievedAt": "2026-12-25T05:21:54.396Z"
+    },
+    {
+      "id": "developer-faq",
+      "url": "https://www.zoho.com/developer/help/marketplace/faqs.html",
+      "title": "FAQ | Zoho Developer",
+      "kind": "official",
+      "retrievedAt": "2026-12-25T05:21:54.396Z"
+    },
+    {
+      "id": "listing-review",
+      "url": "https://www.zoho.com/marketplace/help-guide/review-process-guidelines.html",
+      "title": "Application review and listing | Zoho Marketplace",
+      "kind": "official",
+      "retrievedAt": "2026-12-25T05:21:54.396Z"
     }
   ],
   "checkRecord": {
@@ -1705,6 +1831,26 @@
         "statement": "The Zoho Commerce team reviews an extension against its guidelines. Once approved, it can be published in Zoho Marketplace.",
         "method": "source",
         "checkedAt": "2026-12-24T13:57:52.209Z"
+      },
+      {
+        "statement": "Redirect URLs must begin with https:// or http://.",
+        "method": "source",
+        "checkedAt": "2026-12-25T05:21:54.396Z"
+      },
+      {
+        "statement": "For Zoho CRM, refresh tokens last until the user revokes them. A user can have 20. The 21st removes the oldest.",
+        "method": "source",
+        "checkedAt": "2026-12-25T05:21:54.396Z"
+      },
+      {
+        "statement": "Listing an extension in Zoho Marketplace is free.",
+        "method": "source",
+        "checkedAt": "2026-12-25T05:21:54.396Z"
+      },
+      {
+        "statement": "Zoho's pages give different Marketplace review times: 24 to 48 hours, 2 business days, about 2 weeks, or 2 to 3 weeks.",
+        "method": "source",
+        "checkedAt": "2026-12-25T05:21:54.396Z"
       }
     ],
     "corrected": [
@@ -1818,50 +1964,100 @@
         "before": "Setup times were separate AI estimates, one for each step.",
         "after": "Setup times now come from one fixed table instead of separate AI estimates.",
         "reason": "The old times were not all based on the same thing, so guides could not be compared. No source or quote changed."
+      },
+      {
+        "before": "Difficulty: Medium. Registering a client is self-serve. Data center handling adds work, and publishing a Marketplace extension adds a review.",
+        "after": "Removed. Guides no longer have a difficulty rating.",
+        "reason": "The rating had no written rule behind it, so guides could not be compared."
+      },
+      {
+        "before": "Main blocker: Users in other regions can't connect until you turn on Multi-DC",
+        "after": "Main blocker: We couldn't confirm whether Zoho must approve your app",
+        "reason": "Every guide now follows one rule: the first thing someone else controls that can stop other people from connecting. You control Multi-DC yourself, so it is now the first of the other blockers."
+      },
+      {
+        "before": "Enable Multi-DC support if users outside your app's data center will connect.",
+        "after": "You need this only if people whose Zoho accounts are in another data center will connect. If everyone's account is in the same data center as your app, skip it.",
+        "reason": "The step was marked optional without saying clearly who needs it."
+      },
+      {
+        "before": "Step 7 type of work: Setting and Review material.",
+        "after": "Step 7 type of work: Review material only.",
+        "reason": "Applying or submitting for a provider's review is always review material, including sending the form."
+      },
+      {
+        "before": "Unknown: whether redirect URLs must use HTTPS.",
+        "after": "Redirect URLs must begin with https:// or http://.",
+        "reason": "We searched Zoho's site again and found its app setup page.",
+        "foundBy": "ai_assisted_review"
+      },
+      {
+        "before": "Unknown: how long refresh tokens last, and what happens over the limit of 20.",
+        "after": "For Zoho CRM, refresh tokens last until the user revokes them. A user can have 20. The 21st removes the oldest.",
+        "reason": "We searched Zoho's site again and found Zoho CRM's token page.",
+        "foundBy": "ai_assisted_review"
+      },
+      {
+        "before": "Unknown: whether there is a fee.",
+        "after": "Listing an extension in Zoho Marketplace is free.",
+        "reason": "We searched Zoho's site again and found its developer FAQ. It covers extensions only.",
+        "foundBy": "ai_assisted_review"
+      },
+      {
+        "before": "Approval wait: CRM extensions, usually 24 to 48 hours.",
+        "after": "Approval wait: CRM extensions, 24 hours to 3 weeks. Zoho's pages disagree: 24 to 48 hours, 2 business days, about 2 weeks, or 2 to 3 weeks.",
+        "reason": "We searched Zoho's site again and found 3 more pages that give a time. The first run had read only 1.",
+        "foundBy": "ai_assisted_review"
+      },
+      {
+        "before": "Open questions were listed only under Still unknown.",
+        "after": "Each one is now also shown in the step it affects.",
+        "reason": "You need to see an open question where it matters."
       }
     ],
     "unverified": [
       {
         "statement": "What does a developer need before starting, such as an account, plan or business documents?",
-        "reason": "We looked again through the 8 saved pages and found no answer.",
+        "reason": "We searched Zoho's site again on December 25, 2026 and found no answer.",
         "affects": "prerequisite"
       },
       {
         "statement": "Is the provider's approval needed before other people can connect? Answer for each kind of distribution, including unlisted and custom.",
-        "reason": "We looked again through the 8 saved pages and found no answer.",
+        "reason": "We searched Zoho's site again on December 25, 2026 and found no answer.",
         "affects": "approval"
       },
       {
         "statement": "Is approval needed when the developer uses the app only on their own account or organization?",
-        "reason": "We looked again through the 8 saved pages and found no answer."
+        "reason": "We searched Zoho's site again on December 25, 2026 and found no answer."
       },
       {
         "statement": "How long does approval take?",
-        "reason": "We looked again through the 8 saved pages and found no answer."
+        "reason": "We searched Zoho's site again on December 25, 2026 and found no answer."
       },
       {
         "statement": "How does a developer request restricted scopes or sensitive data?",
-        "reason": "We looked again through the 8 saved pages and found no answer."
-      },
-      {
-        "statement": "Must redirect addresses use HTTPS, and is localhost allowed?",
-        "reason": "We looked again through the 8 saved pages and found no answer."
-      },
-      {
-        "statement": "Is there a fee for access, approval or launch, and how much is it?",
-        "reason": "We looked again through the 8 saved pages and found no answer."
+        "reason": "We searched Zoho's site again on December 25, 2026 and found no answer."
       },
       {
         "statement": "Does the provider support an app manifest or a pre-filled link, and what is its format?",
-        "reason": "We looked again through the 8 saved pages and found no answer."
+        "reason": "We searched Zoho's site again on December 25, 2026 and found no answer."
       },
       {
-        "statement": "How long refresh tokens last, and what happens when a user goes over the limit of 20.",
-        "reason": "We looked again through the 8 saved pages and found no answer."
+        "statement": "Whether a redirect URL can point to localhost.",
+        "reason": "Zoho's setup page allows http:// and https:// but does not mention localhost."
       },
       {
-        "statement": "How long Marketplace review takes for extensions to products other than Zoho CRM and Zoho Commerce.",
-        "reason": "The pages we read give a time only for those 2."
+        "statement": "How long refresh tokens last in Zoho products other than CRM.",
+        "reason": "The page that gives this is Zoho CRM's."
+      },
+      {
+        "statement": "Whether a standalone OAuth app has any fee.",
+        "reason": "Zoho says listing an extension is free. Its pages do not mention a fee for other apps.",
+        "question": "fee"
+      },
+      {
+        "statement": "Which of Zoho's Marketplace review times is current.",
+        "reason": "4 Zoho pages give 4 different times, from 24 hours to 3 weeks. None says it replaces another."
       }
     ]
   }
