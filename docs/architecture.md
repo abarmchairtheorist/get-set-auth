@@ -71,7 +71,7 @@ Decisions:
 - **Approval is answered by route**, and each answer names who decides ("Slack review not required"). A route can carry a warning and its own sourced facts. These fields are filled in by hand for Slack.
 - **"Do you need your own OAuth app?"** is answered for connecting directly and through Composio (`ownApp`). Composio's docs count as official only for what Composio offers, never for a provider's rules. Filled in by hand. A guide without it says Unknown. If Composio has a managed app, the section also says that existing users must reconnect if you switch to your own app later.
   - `directory` is the entry in Composio's directory, with the date we read it. Without one the page says Unknown.
-- **Hands-on time has two totals**, added up from each step's `stage`: a working test app, then the extra work for public launch. Approval waits are never included.
+- **Hands-on time has two totals**, added up from each step's `stage`: a working test app, then the extra work for public launch. Approval waits are never included, and the guide says so under the totals. Each open step shows its saved `effort.assumption`. New guides base every time on a developer using an AI coding assistant, and each assumption names what must already exist. The first 4 guides were written before that rule.
 - **When official sources conflict, the newer dated one wins.** The conflict is recorded in the guide's `checkRecord.corrected`.
 - **Instructions that failed their support check** are marked Unverified on the step, with the reason.
 - An unknown guide address shows a not-found page. Next.js may send it with status 200 and a `noindex` tag.

@@ -1,7 +1,7 @@
 import { CopyValue } from "@/components/ui/copy-value";
 import { EvidenceLabel } from "@/components/ui/evidence-label";
 import { Fold } from "@/components/ui/fold";
-import { formatEffort } from "@/lib/format";
+import { effortNote, formatEffort } from "@/lib/format";
 import type { Guide, GuideStep } from "@/types/guide";
 import { AppliesTo } from "./applies-to";
 import { Claims } from "./evidence-details";
@@ -33,6 +33,8 @@ export function GuideStepItem({ step, number, guide, failure }: Props) {
         </>
       }
     >
+      {/* First in the open step, right under its time. */}
+      {effort && <p className="mb-1.5 text-sm text-muted">{effortNote(effort)}</p>}
       {step.stage === "public_launch" && <p className="text-sm text-muted">For public launch</p>}
       <AppliesTo guide={guide} products={step.products} />
       <p>{step.description}</p>

@@ -6,7 +6,7 @@ import { GuideSchema } from "../schemas.ts";
 import { appNameFrom } from "./app-name.ts";
 import { Budget, BudgetError, costOf } from "./budget.ts";
 import { buildGuide, draftStatements } from "./build-guide.ts";
-import { accessClaims } from "./stages.ts";
+import { accessClaims, writeDraft, type Asker } from "./stages.ts";
 import type { CheckedClaims, Claim, Draft, Page, Provider, Verdict } from "./types.ts";
 import { clientRegistersItself } from "./write-guide.ts";
 
@@ -196,6 +196,19 @@ test("only an official page can show how to get access", () => {
   assert.equal(accessClaims(checked.kept.slice(1), pages).length, 0);
   const forumOnly = pages.map((p) => ({ ...p, kind: "community" as const }));
   assert.equal(accessClaims(checked.kept, forumOnly).length, 0);
+});
+
+test("asks for every step time on the same basis, and what must already exist", async () => {
+  let sent = "";
+  const asker = {
+    ask: async ({ system }: { system: string }) => {
+      sent = system;
+      return { data: draft() };
+    },
+  } as unknown as Asker;
+  await writeDraft(asker, provider, checked, pages);
+  assert.match(sent, /Every step uses the same basis: a developer using an AI coding assistant/);
+  assert.match(sent, /effortAssumption: what must already exist/);
 });
 
 test("treats forums on a provider's domain as community sources", () => {

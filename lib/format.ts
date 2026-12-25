@@ -57,6 +57,12 @@ export function mainLaunchStep(steps: GuideStep[]): GuideStep | null {
   );
 }
 
+/** What a step's time rests on. Some saved assumptions already start with "Assumes". */
+export function effortNote({ assumption }: { assumption: string }): string {
+  const given = assumption.trim().replace(/^assumes?:?\s+(that\s+)?/i, "");
+  return given ? `Our estimate. Assumes: ${given[0].toUpperCase()}${given.slice(1)}` : "Our estimate.";
+}
+
 /** A published time as days. Either end may be missing, and that is said. */
 export const waitInDays = ({ minDays, maxDays }: { minDays: number | null; maxDays: number | null }) =>
   keepUnits(

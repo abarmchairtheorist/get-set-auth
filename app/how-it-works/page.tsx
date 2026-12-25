@@ -140,6 +140,15 @@ export default function HowItWorks() {
                   <span className="font-medium">Setup times</span>{" "}
                   <span className="text-muted">
                     are AI estimates of hands-on work. They are rounded, and not measured unless we say so.
+                    Each step says what its time assumes. The totals add up the step times, and don’t include
+                    waiting for approval.
+                  </span>
+                </li>
+                <li className="px-3.5 py-2.5">
+                  <span className="font-medium">New guides</span>{" "}
+                  <span className="text-muted">
+                    base every setup time on a developer using an AI coding assistant. Most steps in our first
+                    4&nbsp;guides don’t say whether one is used.
                   </span>
                 </li>
                 <li className="px-3.5 py-2.5">

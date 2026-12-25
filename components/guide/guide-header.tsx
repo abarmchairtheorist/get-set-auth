@@ -106,7 +106,7 @@ export function GuideHeader({ guide }: { guide: Guide }) {
                 </a>
               </>
             ) : (
-              "Our estimate, plus the wait"
+              "Our estimate"
             ))
           }
         >
@@ -127,6 +127,12 @@ export function GuideHeader({ guide }: { guide: Guide }) {
           {shortWait(guide)}
         </Fact>
       </dl>
+      {(testApp || launch) && (
+        <p className="mt-1.5 text-xs text-muted">
+          Time to a test app and extra time to launch: Adds up the step times. Doesn’t include waiting
+          for approval.
+        </p>
+      )}
       <MainBlocker guide={guide} />
       <ApprovalTimeWarning guide={guide} />
     </header>

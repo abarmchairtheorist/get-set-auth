@@ -856,7 +856,8 @@ Evidence rules
 - Readers never see the claims. In your text, write "the pages we read", never "the claims" or "the evidence".
 
 Content
-- Steps: the order a developer works in, 4 to 8 of them. minMinutes and maxMinutes are your estimate of hands-on time, never waiting time.
+- Steps: the order a developer works in, 4 to 8 of them. minMinutes and maxMinutes are your estimate of hands-on time, never waiting time. Every step uses the same basis: a developer using an AI coding assistant. Count the time to prompt it, review its work and do what only a person can do.
+- effortAssumption: what must already exist for that time to hold, specific to the step, such as "You already have a backend with HTTPS" or "You have an account that can create apps". Always name at least one thing. Do not begin with "Assumes", and do not give a different basis, such as coding by hand.
 - stage: "test_app" for work needed to get a working test app, "public_launch" for work needed only before other people can use it.
 - access: set it only on a step that gives an outside developer OAuth access, and cite the registration claims there. "self_serve" for creating an app, "application" for applying to the provider, "automatic" for automatic client registration. Otherwise null.
 - "developer" is what the person must do themselves: sign in, accept terms, make decisions, submit. "agent" is what the reader's own AI assistant, such as a coding assistant, can do from outside the portal: draft text, prepare a manifest, check a configuration. Be specific to this app and step. Use null instead of a line that would fit any app, such as "Fix bugs found in testing". One of the two must have an answer.
