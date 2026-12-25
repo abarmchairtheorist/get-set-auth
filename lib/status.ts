@@ -23,7 +23,7 @@ export function guideStatus(guide: Guide): GuideStatus {
   const failed = (statement: string) =>
     checkRecord.unverified.some((u) => u.statement === statement);
 
-  // Creating an app, applying for access and automatic registration all count.
+  // Any official way counts, whoever creates the OAuth client.
   const hasAccess = steps.some(
     (s) =>
       s.access &&

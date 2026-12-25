@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import type { ReactNode } from "react";
+import { connection } from "next/server";
+import { Suspense, type ReactNode } from "react";
 import { StatusKey } from "@/components/guide/guide-status";
 import { Page, SectionHead } from "@/components/layout/page";
 import { OpenLinked } from "@/components/layout/open-linked";
@@ -10,6 +11,7 @@ import { Fold } from "@/components/ui/fold";
 import { COMPOSIO_SWITCH } from "@/lib/composio";
 import { rangeText, WORK } from "@/lib/effort";
 import { MAIN_BLOCKER_RULE } from "@/lib/main-blocker";
+import { RESEARCH_OFF, researchMode } from "@/lib/mode";
 import { MAX_COPY_AGE_DAYS } from "@/lib/reports";
 import { RUN_STEPS } from "@/lib/steps";
 
@@ -18,11 +20,15 @@ export const metadata: Metadata = {
   description: "How to use a guide, what your OAuth app means for your users, and what each label means.",
 };
 
-const use = [
+const use: { title: string; text: ReactNode }[] = [
   { title: "Find your app.", text: "Search by name or website." },
   {
     title: "No guide yet?",
-    text: "Confirm the right site and we research it in about 2 to 3\u00a0minutes.",
+    text: (
+      <Suspense>
+        <NoGuide />
+      </Suspense>
+    ),
   },
   {
     title: "Check the time, approval and main blocker",
@@ -50,16 +56,23 @@ const parts = [
 ];
 
 const next = [
+  { title: "Watch five developers use a guide,", text: "and fix where they get stuck." },
+  { title: "Measure accuracy", text: "on apps whose answers a person has checked." },
   {
-    title: "Community reports.",
-    text: "If developers report something that differs from a guide, we would read the official pages again. A report alone would not change an official answer.",
+    title: "Ask how a provider gives access first,",
+    text: "then choose the questions to fit. Does the provider offer OAuth to outside developers? Who creates the OAuth client: you, the provider, each customer or your software? What must happen before other people can connect?",
   },
-  {
-    title: "Access types.",
-    text: "We would first work out whether a provider wants you to create an app, apply for access or register automatically. Then we would ask only the questions that fit.",
-  },
-  { title: "Regular rechecks.", text: "We would read the official pages again from time to time, and update guides that have changed." },
+  { title: "Recheck old guides regularly", text: "before growing to 100." },
+  { title: "Community reports.", text: "A developer’s report would make us read the official pages again." },
 ];
+
+/** Reads the setting from the running site, so it never promises research that is off. */
+async function NoGuide() {
+  await connection();
+  return researchMode() === "off"
+    ? RESEARCH_OFF
+    : "Confirm the right site and we research it in about 2 to 3\u00a0minutes.";
+}
 
 export default function HowItWorks() {
   return (

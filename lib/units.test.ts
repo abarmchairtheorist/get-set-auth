@@ -36,3 +36,14 @@ test("a search opens a guide only when it clearly means that app", () => {
   assert.equal(guideFor("s"), null);
   assert.equal(guideFor("unknown"), null);
 });
+
+test("our own guide opens even if a visitor's guide has the same name", () => {
+  const visitors = { ...guides[1], slug: "slack-example-com", appName: "Slack", website: "https://slack.example.com" };
+  const all = [...guides, visitors];
+  assert.equal(guideFor("Slack", all), null, "two guides with one name are not a clear match");
+  // The same line as app/search/page.tsx.
+  const open = (query: string) => guideFor(query) ?? guideFor(query, all);
+  assert.equal(open("Slack")?.slug, "slack");
+  assert.equal(open("slack.com")?.slug, "slack");
+  assert.equal(open("slack.example.com")?.slug, "slack-example-com");
+});

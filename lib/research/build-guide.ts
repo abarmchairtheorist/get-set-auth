@@ -374,7 +374,7 @@ export function buildGuide(input: {
   });
 
   // The rule is in lib/main-blocker.ts. Not knowing about approval comes before anything else.
-  const mainBlocker = draft.blockers.findIndex((b) => b.someoneElse);
+  const mainBlocker = draft.blockers.findIndex((b) => b.someoneElse && b.stopsEveryone);
   let mainBlockerId = blockers[mainBlocker]?.id ?? null;
   if (approvalIsUnknown(verification)) {
     const title = approvalUnknownTitle(provider.name);

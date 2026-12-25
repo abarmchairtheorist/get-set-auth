@@ -63,7 +63,7 @@ create table if not exists app.guides (
 
 -- Added for real runs.
 alter table app.runs add column if not exists stage smallint not null default 0;
--- A keyed code for the visitor, never their address. Cleared after two days.
+-- A keyed code for the visitor, never their address. Cleared when the next run starts after two days.
 alter table app.runs add column if not exists visitor text;
 -- Set aside when the run starts and freed when it ends.
 alter table app.runs add column if not exists reserved_usd numeric(10, 6) not null default 0;

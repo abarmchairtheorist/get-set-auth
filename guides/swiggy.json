@@ -12,7 +12,7 @@
     "developer": "Sign in, accept the Swiggy MCP terms, record or approve the demo, submit the application and coordinate go-live with Swiggy."
   },
   "researchedAt": "2026-12-24T15:19:30.943Z",
-  "reviewedAt": "2026-12-25T05:21:54.396Z",
+  "reviewedAt": "2026-12-25T06:17:39.053Z",
   "composioListing": {
     "status": "none",
     "checkedAt": "2026-12-24T15:34:38.996Z",
@@ -1956,6 +1956,11 @@
         "before": "Open questions were listed only under Still unknown.",
         "after": "Each one is now also shown in the step it affects.",
         "reason": "You need to see an open question where it matters."
+      },
+      {
+        "before": "In the Approval list, \"Typically a couple of weeks\" stood beside individual developers with no caveat.",
+        "after": "The list now also says: \"Swiggy doesn't say who this covers.\"",
+        "reason": "The caveat showed only at the top and after opening the row, so the time looked confirmed for individual developers."
       }
     ],
     "unverified": [

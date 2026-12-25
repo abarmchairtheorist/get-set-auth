@@ -187,7 +187,7 @@ for (const s of scenarios) {
   const draft: Draft = {
     ...old,
     newQuestions: [],
-    blockers: old.blockers.map((b, i) => ({ ...b, products: [], someoneElse: i === 0 })),
+    blockers: old.blockers.map((b, i) => ({ ...b, products: [], someoneElse: i === 0, stopsEveryone: i === 0 })),
     steps: old.steps.map((step, i) => ({
       ...step,
       // Runs from before types of work existed.

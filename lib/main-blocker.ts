@@ -1,6 +1,6 @@
 /** The one rule for every guide's main blocker. The pages, the AI's instructions and our code all use it. */
 export const MAIN_BLOCKER_RULE =
-  "The first thing someone else controls that can stop other people from connecting.";
+  "On the route for launching to other people, the first thing outside your control that stops everyone from connecting. Limits that affect only some users go under Blockers.";
 
 type Route = { audience?: "others" | "own_use"; required: "yes" | "no" | "unknown" };
 

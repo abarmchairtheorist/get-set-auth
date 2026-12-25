@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { checkEvidence, countedReports, isOfficialPage } from "./evidence.ts";
 import { guides } from "./guides.ts";
-import { approvalIsUnknown, approvalUnknownTitle } from "./main-blocker.ts";
+import { approvalIsUnknown, approvalUnknownTitle, MAIN_BLOCKER_RULE } from "./main-blocker.ts";
 import { reportCounts } from "./reports.ts";
 import { readPage, withoutOldReports, writeDraft, type Asker } from "./research/stages.ts";
 import type { Claim, Page, Provider } from "./research/types.ts";
@@ -96,7 +96,8 @@ test("the writer is given each report's dates and state, and the rules for them"
   assert.match(sent.prompt, /"copiedAt": ?"2026-12-25/);
   assert.match(sent.system, /Never give an open case as a finished wait/);
   assert.match(sent.system, /Never add a rating, score or judgment/);
-  assert.match(sent.system, /The first thing someone else controls that can stop other people from connecting\./);
+  assert.ok(sent.system.includes(MAIN_BLOCKER_RULE));
+  assert.match(sent.system, /stopsEveryone is true only when it stops everyone/);
 });
 
 test("saved guides count only fresh, dated reports, and a stale copy fails the check", () => {
@@ -117,7 +118,7 @@ test("every guide's main blocker follows the one rule", () => {
   assert.deepEqual(
     guides.map((g) => g.blockers.find((b) => b.id === g.mainBlockerId)?.title),
     [
-      "Some workspaces limit which apps people can install",
+      "You need 10 active workspaces for a Marketplace listing",
       "Public apps must pass App Store review",
       approvalUnknownTitle("Zoho"),
       "You can't go live until Swiggy approves your application",
@@ -128,4 +129,5 @@ test("every guide's main blocker follows the one rule", () => {
     assert.equal(approvalIsUnknown(g.verification), g.slug === "zoho", g.slug);
   }
   assert.equal(guides[2].blockers[1].id, "data-center-mismatch");
+  assert.ok(guides[0].blockers.some((b) => b.title === "Some workspaces limit which apps people can install"));
 });

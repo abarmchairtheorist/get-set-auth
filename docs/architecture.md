@@ -19,10 +19,10 @@ Evidence has three parts:
 
 It runs from the website after a site is confirmed, or from the command line with `npm run research`. Code is in `lib/research/`.
 
-1. **Search and read.** Essential official pages first, then one extra search for whatever essential is still missing.
+1. **Search and read.** Essential official pages first, then one extra search for whatever essential is still missing. The AI sees our 15 questions (`look-again.ts`) before it reads, and saves up to 8 facts a page, those that answer a question first.
 2. **Trust other sites** the provider links to (rules below).
 3. **Check claims.** Code confirms each quote is on its page. A separate call then judges whether the quote supports the claim.
-4. **Look again.** A fixed list of questions (`look-again.ts`) is checked against the claims, then against passages that code picks from the saved pages. Only what is still open may be called unknown.
+4. **Look again.** The same 15 questions are checked against the claims, then against passages that code picks from the saved pages. Only what is still open may be called unknown.
 5. **Decide.** With no official way to get access, stop with `no_outside_access` if the provider says so outright, or `not_enough_evidence`.
 6. **Write.** The model cites claims by id. Code adds the quotes, addresses, dates and labels, so the model cannot invent them. Questions the writer raises get the same second look.
 7. **Check the guide** against its claims, then validate structure and evidence.
@@ -31,12 +31,12 @@ Rules:
 
 - **Supported, implied, overstated, unsupported.** An implied answer is kept as Inferred, with its quote and the reason. Silence implies nothing. Waiting times and "access is closed" must be stated outright.
 - **Overstated sentences are narrowed** to what the quote supports. The narrower wording must pass a check of its own, or the sentence is marked Unverified.
-- **Any official way for an outside developer to get access counts:** creating an app, applying for access, or automatic client registration. The same for every provider.
+- **Any official way for an outside developer to get access counts,** the same for every provider. The questions behind this: Does the provider offer OAuth to outside developers? Who creates the OAuth client: you, the provider, each customer or your software? What must happen before other people can connect? Choosing the other questions to fit the answers is not built yet.
 - **Which open questions lower the status is fixed in code** (`affects`), never chosen by the model.
 - **If official pages disagree on whether access is open,** the guide is Partial and says so.
 - **Times from developers' posts are never shown as the provider's waiting time.** A community estimate is added by hand.
 - **Developer reports must be fresh** (`lib/reports.ts`). Forums and issue trackers are fetched with `use_cache: false`. Each report keeps its date, our copy's date and whether the case was open or resolved, and the writer sees all three. Code leaves a report out of any waiting time if a date is missing or our copy is more than 7 days older than the research. The same check runs on estimates added by hand.
-- **One rule picks the main blocker** (`lib/main-blocker.ts`): the first thing someone else controls that can stop other people from connecting. If we don't know whether approval is needed, code makes that the main blocker.
+- **One rule picks the main blocker** (`lib/main-blocker.ts`): on the route for launching to other people, the first thing outside your control that stops everyone from connecting. Limits that affect only some users go under Blockers. If we don't know whether approval is needed, code makes that the main blocker.
 - **No rating or judgment without a written rule.** The writer may not add one of its own.
 
 Trusting another site (`trust.ts`). All of these must hold:
@@ -51,7 +51,8 @@ Decisions:
 
 - **Separate calls, not one long conversation.** A long conversation is billed again for everything it has read on every turn.
 - **Spending limits:** $0.75 and 6 minutes a run. Each call reserves its worst-case cost first and is not sent if it could pass a limit.
-- **3 searches, not 8.** One search costs about $0.05 because its results are long. More would leave too little for reading.
+- **3 searches a run:** 2 at the start and 1 for gaps. One search costs about $0.05 because its results are long. More would leave too little for reading.
+- **Our limits are our own choices,** not proven best values: 3 companies offered for a name, $0.75, 6 minutes and 10 pages a run.
 - **Everything is saved** in `research-runs/`, which is not committed because it holds copies of provider pages. `resume` redoes the later stages from saved pages.
 - **`npm run replay`** runs the saved Slack and Shopify pages through the current rules for free. The model's newer replies are written by hand, so it tests our code, not the model.
 - **Official domains are typed in by us** on the command line. On the website, the confirmed site takes their place.
@@ -108,7 +109,7 @@ All in `lib/limits.ts`, and all checked on the server.
 - **Money is set aside before it is spent.** A run holds its full $0.75 from the start and frees what is left when it ends. Runs take turns to start, so two can't both take the last of the budget.
 - **Each call is recorded before it is sent,** at the most it could cost, then corrected. If the server stops halfway, the higher amount stays.
 - **A name lookup costs at most $0.024** and counts towards the total.
-- **A visitor is a keyed code made from their network address.** The address is never saved, and the code is removed after two days. People on one network share a count.
+- **A visitor is a keyed code made from their network address.** The address is never saved. A code older than two days is cleared when the next run starts. People on one network share a count.
 - **At a limit** saved guides keep working and the page says which limit was reached.
 - **Paid research on this computer has its own limit,** $3.60 in all (`PROJECT_LIMIT`). It covers the command line and `npm run local -- live`, and is separate from the public site's budget.
 
@@ -116,7 +117,7 @@ All in `lib/limits.ts`, and all checked on the server.
 
 Tables are in `db/schema.sql`: runs, the pages they read, their costs, and guides. The code that uses them is `lib/runs.ts`.
 
-- **Slack and Shopify stay as files,** so they open even when the database is down. A page that needs the database then shows an error with "Try again".
+- **The four saved guides, Slack, Shopify, Zoho and Swiggy, stay as files,** so they open even when the database is down. A page that needs the database then shows an error with "Try again".
 - **The server talks to Postgres directly** with one secret, `DATABASE_URL`. The browser never does. Tables sit in a private `app` schema that Supabase's public API does not serve, with row level security on, no policies, and no access for Supabase's public roles. `npm run db:setup` tries to read, change, add and delete as those roles, and fails if anything gets through.
 - **The database itself enforces two rules:** a pretend run can't have a guide, a page or a cost, and one site can have only one active run. A second person joins the run already going.
 - **A guide and the end of its run are saved together, or not at all.** A result that arrives after a run has ended is ignored.
@@ -169,6 +170,7 @@ We registered our own Slack app on 24 December 2026 in one new, free workspace. 
 - **Finding a site by name.** `lib/developer-site.ts` looks for a developer site on the company's own domain: the one the AI suggests, then `developers.`, `developer.`, `docs.`, `api.` and `mcp.`. Its page must show it is for developers. If the main site cannot be read, public OAuth details at the standard address also count. A refusal, such as 403, is never followed by another request to that site. The same rules apply to every company.
 - **App names.** If a site's front page gives no name, the name comes from its official pages after they are read, and at least two must agree. A visitor can type a name, but it is used only if those pages show it. Otherwise the address stays. The Composio lookup runs after this.
 - **A late result can't replace a run that has ended.**
+- **A cut-off AI answer ends the run** and is never used. The page says so and names the step. The step and the call are saved. There is no automatic retry. If it happens while reading one page, only that page is skipped.
 - **Cut-off pages.** We read 8,000 tokens of a page. If an essential answer is missing and an official page was cut off, up to 2 of those pages are read again to 40,000 tokens, leaving $0.25 to write and check the guide.
 - **Every app starts the same way,** from the site the visitor confirmed. There are no addresses for particular apps. If a site refuses us, we never work around it.
 

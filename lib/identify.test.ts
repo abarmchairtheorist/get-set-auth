@@ -136,7 +136,7 @@ test("a pretend run moves through its stages and ends", () => {
 test("cards give the provider's wait, or say it is unknown", () => {
   assert.equal(approvalWaitSummary(findGuide("slack")!).wait, "Up to 10 business days, then up to 10 weeks");
   assert.equal(approvalWaitSummary(findGuide("slack")!).advice, null);
-  assert.equal(approvalWaitSummary(findGuide("shopify")!).advice, "Plan for about 30 days");
+  assert.equal(approvalWaitSummary(findGuide("shopify")!).advice, "Plan for about 30 days for App Store apps");
   assert.match(approvalWaitSummary(findGuide("shopify")!).wait, /^Not published\. Community estimate: about/);
 });
 

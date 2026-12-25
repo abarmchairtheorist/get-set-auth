@@ -7,7 +7,8 @@ import { GuideSchema } from "../schemas.ts";
 import { appNameFrom } from "./app-name.ts";
 import { Budget, BudgetError, costOf } from "./budget.ts";
 import { buildGuide, draftStatements } from "./build-guide.ts";
-import { accessClaims, writeDraft, type Asker } from "./stages.ts";
+import { QUESTIONS } from "./look-again.ts";
+import { accessClaims, LIMITS, readPage, writeDraft, type Asker } from "./stages.ts";
 import { DraftSchema, type CheckedClaims, type Claim, type Draft, type Page, type Provider, type Verdict } from "./types.ts";
 import { clientRegistersItself } from "./write-guide.ts";
 
@@ -94,7 +95,7 @@ const draft = (): Draft => ({
     },
   ],
   blockers: [
-    { title: "Review", detail: "Public apps are reviewed.", products: [], resolution: null, someoneElse: true, claimIds: ["c4"] },
+    { title: "Review", detail: "Public apps are reviewed.", products: [], resolution: null, someoneElse: true, stopsEveryone: true, claimIds: ["c4"] },
   ],
   newQuestions: [],
 });
@@ -169,7 +170,9 @@ test("the main blocker follows the rule, whatever the writer put first", () => {
   };
   const own = { ...draft().blockers[0], title: "You can't change it later", someoneElse: false };
   assert.equal(mainOf((d) => d.blockers.unshift(own)), draft().blockers[0].title);
-  assert.equal(mainOf((d) => (d.blockers = [own])), null, "nothing someone else controls");
+  const some = { ...draft().blockers[0], title: "Some workspaces block installs", stopsEveryone: false };
+  assert.equal(mainOf((d) => d.blockers.unshift(some)), draft().blockers[0].title, "affects only some users");
+  assert.equal(mainOf((d) => (d.blockers = [own, some])), null, "nothing outside your control stops everyone");
   const unknown = "We couldn't confirm whether Example must approve your app";
   assert.equal(mainOf(() => {}, ["verification-0"]), unknown);
 });
@@ -232,6 +235,33 @@ test("only an official page can show how to get access", () => {
   assert.equal(accessClaims(checked.kept.slice(1), pages).length, 0);
   const forumOnly = pages.map((p) => ({ ...p, kind: "community" as const }));
   assert.equal(accessClaims(checked.kept, forumOnly).length, 0);
+});
+
+test("shows the AI our questions before it reads a page, and keeps at most 8 facts", async () => {
+  let system = "";
+  const facts = Array.from({ length: 11 }, (_, i) => ({
+    topic: "registration", text: `Fact ${i + 1}`, quote: "Create an app", postedAt: null, state: null,
+  }));
+  const url = "https://docs.example.com/oauth";
+  const document = { title: "OAuth", source: { type: "text", data: "Create an app" } };
+  const asker = {
+    ask: async (request: { system: string }) => {
+      system = request.system;
+      return {
+        data: { claims: facts, links: [], ownSites: [] },
+        content: [{ type: "web_fetch_tool_result", content: { type: "web_fetch_result", url, content: document } }],
+      };
+    },
+  } as unknown as Asker;
+  const reading = await readPage(asker, provider, url, "p1");
+  assert.equal(QUESTIONS.length, 15);
+  const places = QUESTIONS.map((q) => system.indexOf(q.text));
+  assert.ok(places.every((at) => at > 0), "every question, from the one shared list");
+  assert.ok(Math.max(...places) < system.indexOf("then anything else important"));
+  assert.match(system, /Return at most 8 claims: first the ones that answer a question above/);
+  assert.match(system, /copied word for word/);
+  assert.ok("claims" in reading);
+  assert.deepEqual(reading.claims.map((c) => c.text), facts.slice(0, LIMITS.factsPerPage).map((f) => f.text));
 });
 
 test("asks for types of work with an example of each, and never for a time", async () => {

@@ -120,7 +120,7 @@ test("a card does not pass off one route's wait as the answer for all", () => {
 test("the short wait on a card keeps the meaning of the full one", () => {
   const short = (slug: string) => shortWait(guides.find((g) => g.slug === slug)!);
   assert.equal(short("slack"), "Up to 10 business days, then up to 10 weeks");
-  assert.equal(short("shopify"), "Not published, plan for about 30 days");
+  assert.equal(short("shopify"), "Not published, plan for about 30 days for App Store apps");
   assert.equal(short("zoho"), "CRM extensions: 24 hours to 3 weeks");
   // On a card, the wait names its route when another one needs no approval.
   assert.equal(

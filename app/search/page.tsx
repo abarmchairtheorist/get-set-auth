@@ -17,7 +17,7 @@ import { hostOf } from "@/lib/host";
 import { identify } from "@/lib/identify";
 import { CAPS } from "@/lib/limits";
 import { suggestSites } from "@/lib/lookup";
-import { researchMode, usesStandIns } from "@/lib/mode";
+import { RESEARCH_OFF, researchMode, usesStandIns } from "@/lib/mode";
 import { pretendSuggest, SAMPLE_NAMES } from "@/lib/pretend";
 import { savedGuides } from "@/lib/runs";
 import { keepUnits } from "@/lib/units";
@@ -25,7 +25,7 @@ import { visitorKey } from "@/lib/visitor";
 
 export const metadata: Metadata = {
   title: "Research an app",
-  description: "Open the guide for an app, or research one that has no guide yet.",
+  description: "Find the guide for an app by its name or website.",
 };
 
 export default function SearchPage({ searchParams }: PageProps<"/search">) {
@@ -33,8 +33,10 @@ export default function SearchPage({ searchParams }: PageProps<"/search">) {
     <Page>
       <h1 className="type-page">Research an app</h1>
       <p className="mt-1.5 mb-5 max-w-[640px] text-muted">
-        Enter an app name or website. If we already have a guide, we’ll open it. If not, you confirm
-        the site and we research it in about 2 to 3&nbsp;minutes.
+        Enter an app name or website. If we already have a guide, we’ll open it.{" "}
+        <Suspense>
+          <NoGuide />
+        </Suspense>
       </p>
       <Suspense
         fallback={
@@ -46,6 +48,16 @@ export default function SearchPage({ searchParams }: PageProps<"/search">) {
         <Search searchParams={searchParams} />
       </Suspense>
     </Page>
+  );
+}
+
+/** Reads the setting from the running site, so it never promises research that is off. */
+async function NoGuide() {
+  await connection();
+  return researchMode() === "off" ? (
+    <>{RESEARCH_OFF}</>
+  ) : (
+    <>If not, you confirm the site and we research it in about 2 to 3&nbsp;minutes.</>
   );
 }
 
@@ -125,7 +137,8 @@ async function Results({ query }: { query: string }) {
   // this line that second render would open the site and pay for the lookup again.
   await connection();
   const all = [...guides, ...(await savedGuides())];
-  const exact = guideFor(query, all);
+  // Our own guide comes first, even if a visitor's guide has the same name.
+  const exact = guideFor(query) ?? guideFor(query, all);
   if (exact) redirect(`/guides/${exact.slug}`);
   if (researchMode() === "off") {
     const found = searchGuides(query, all);

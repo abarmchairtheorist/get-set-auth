@@ -128,15 +128,17 @@ export const DraftSchema = z.object({
       }),
     }),
   ),
-  /** The first one that someone else controls is the main blocker. */
+  /** The first one outside the reader's control that stops everyone is the main blocker. */
   blockers: z.array(
     z.object({
       title: z.string(),
       detail: z.string(),
       products,
       resolution: z.string().nullable(),
-      /** True when someone other than the reader decides it. */
+      /** True when it is outside the reader's control. */
       someoneElse: z.boolean(),
+      /** False when it affects only some users, or a route that isn't for other people. */
+      stopsEveryone: z.boolean(),
       claimIds,
     }),
   ),

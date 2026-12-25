@@ -132,6 +132,7 @@ const PROBLEMS: Record<string, string> = {
   time: `It passed the ${CAPS.runMinutes}-minute limit, or the server restarted while it was running.`,
   budget: "It reached the spending limit for one run before the guide was finished.",
   service: "The AI service we use didn’t answer, or it refused the request.",
+  cut_off: "The AI’s answer was too long and got cut off, so we couldn’t use it.",
   unreadable: "The site has no pages we could read. It may block automated readers.",
   checks: "We wrote a guide, but it didn’t pass our checks against its sources.",
 };
@@ -253,7 +254,12 @@ async function Ending({ run }: { run: Run }) {
           tone="danger"
           label="Stopped"
           title="The research didn’t finish, so there’s no guide."
-          text={<p>{PROBLEMS[run.problem ?? ""] ?? "Something went wrong on our side."}</p>}
+          text={
+            <p>
+              {PROBLEMS[run.problem ?? ""] ?? "Something went wrong on our side."}
+              {run.problem === "cut_off" && ` It stopped at step ${stepOf(run.stage).slice(5)}`}
+            </p>
+          }
         >
           {researchMode() === "live" ? (
             <>

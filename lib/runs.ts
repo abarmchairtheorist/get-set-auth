@@ -24,7 +24,7 @@ export type Run = {
   /** The confirmed site. A run never uses evidence for another one. */
   site: string;
   status: RunStatus;
-  /** Why it failed: "time", "budget", "service", "unreadable", "checks" or "other". */
+  /** Why it failed: "time", "budget", "service", "cut_off", "unreadable", "checks" or "other". */
   problem: string | null;
   /** The step it has reached, counting from 0. See RUN_STEPS in lib/steps.ts. */
   stage: number;

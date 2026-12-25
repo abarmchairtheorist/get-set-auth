@@ -4,6 +4,7 @@ import { CAPS } from "../limits.ts";
 import {
   beginCost,
   earlierWork,
+  findRun,
   findWork,
   finishRun,
   freeSlug,
@@ -14,10 +15,11 @@ import {
   setStage,
   type Run,
 } from "../runs.ts";
+import { RUN_STEPS } from "../steps.ts";
 import { cleanName } from "../visitor.ts";
 import { appNameFrom } from "./app-name.ts";
 import { Budget, BudgetError, TimeLimitError } from "./budget.ts";
-import { Claude } from "./claude.ts";
+import { Claude, StoppedEarlyError } from "./claude.ts";
 import { checkClaims, research, type Findings, type Reading } from "./stages.ts";
 import type { CheckedClaims, Page, Provider } from "./types.ts";
 import { writeGuide } from "./write-guide.ts";
@@ -42,13 +44,20 @@ export async function runJob(
     // If the database is what failed, the time limit ends the run instead.
     await finishRun(run.id, "failed", problem).catch(() => {});
     // The details stay in the private database.
-    await saveWork(run.id, "error", { message: String(error) }).catch(() => {});
+    const stage = (await findRun(run.id).catch(() => null))?.stage;
+    await saveWork(run.id, "error", {
+      message: String(error),
+      step: stage === undefined ? null : RUN_STEPS[stage]?.name,
+      ...(error instanceof StoppedEarlyError && { call: error.call }),
+    }).catch(() => {});
   }
 }
 
 function reasonFor(error: unknown): string {
   if (error instanceof TimeLimitError) return "time";
   if (error instanceof BudgetError) return "budget";
+  // Any other early stop is a refusal by the service.
+  if (error instanceof StoppedEarlyError) return error.cutOff ? "cut_off" : "service";
   return error instanceof Anthropic.AnthropicError ? "service" : "other";
 }
 
@@ -94,6 +103,8 @@ async function work(run: Run, deadline: number, lookUp: typeof lookUpComposio): 
   // Free, and never holds up or fails the run.
   const listing = lookUp(name, run.site);
   if (findings.pages.length === 0) {
+    // The site was readable, but no answer about it was usable.
+    if (findings.failedReads.some((f) => f.cutOff)) throw new StoppedEarlyError("read", "max_tokens");
     await finishRun(run.id, "failed", "unreadable");
     return;
   }

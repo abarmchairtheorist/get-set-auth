@@ -32,6 +32,18 @@ export type Request<T extends z.ZodType> = {
   keep?: number;
 };
 
+/** The model stopped before finishing its answer, so there is nothing safe to use. */
+export class StoppedEarlyError extends Error {
+  readonly call: string;
+  readonly cutOff: boolean;
+  constructor(call: string, reason: string | null) {
+    super(`${call} stopped early: ${reason}`);
+    this.name = "StoppedEarlyError";
+    this.call = call;
+    this.cutOff = reason === "max_tokens" || reason === "model_context_window_exceeded";
+  }
+}
+
 export type Reply<T> = { data: T; content: Anthropic.ContentBlock[] };
 
 export class Claude {
@@ -70,7 +82,7 @@ export class Claude {
         continue;
       }
       if (message.stop_reason !== "end_turn") {
-        throw new Error(`${name} stopped early: ${message.stop_reason}`);
+        throw new StoppedEarlyError(name, message.stop_reason);
       }
 
       // With server tools, only the last text block holds the final JSON.

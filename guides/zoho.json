@@ -12,7 +12,7 @@
     "developer": "Sign in to the Zoho API Console, register the client, store the secret, grant consent and submit any extension for review."
   },
   "researchedAt": "2026-12-24T13:36:57.504Z",
-  "reviewedAt": "2026-12-25T05:21:54.396Z",
+  "reviewedAt": "2026-12-25T06:17:39.053Z",
   "composioListing": {
     "status": "found",
     "checkedAt": "2026-12-24T13:51:53.396Z",
@@ -1973,7 +1973,7 @@
       {
         "before": "Main blocker: Users in other regions can't connect until you turn on Multi-DC",
         "after": "Main blocker: We couldn't confirm whether Zoho must approve your app",
-        "reason": "Every guide now follows one rule: the first thing someone else controls that can stop other people from connecting. You control Multi-DC yourself, so it is now the first of the other blockers."
+        "reason": "When we don't know whether approval is needed, that is the main blocker. You control Multi-DC yourself, so it is now the first of the other blockers."
       },
       {
         "before": "Enable Multi-DC support if users outside your app's data center will connect.",

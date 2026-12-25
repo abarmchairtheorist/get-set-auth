@@ -137,6 +137,30 @@ test("a failed run says so, and a retry does not pay for the same pages again", 
   for (const kind of ["search", "read"] as const) assert.ok(!api.calls.includes(kind), kind);
 });
 
+test("a cut-off answer ends the run with a clear reason and the step, and is not retried", async () => {
+  for (const [kind, stage, step] of [["check", 1, "Check facts"], ["answer", 2, "Fill gaps"], ["write", 3, "Write guide"]] as const) {
+    await db()`truncate app.costs, app.work, app.pages, app.guides, app.runs`;
+    behave({ stopsHalfway: kind });
+    const run = await finished();
+    assert.deepEqual([run.status, run.problem, run.stage], ["failed", "cut_off", stage]);
+    const error = (await findWork(run.id)).get("error") as { step: string; call: string };
+    assert.equal(error.step, step);
+    assert.match(error.call, /^(check-claims|look-again|write)/);
+    // Each kind is asked again only for a second batch or question set, never the same call.
+    const calls = await db()`select call from app.costs where run_id = ${run.id}`;
+    assert.equal(new Set(calls.map((c) => c.call)).size, calls.length);
+    assert.equal(await slugOfRun(run.id), null);
+  }
+});
+
+test("if every page's answer is cut off, the run says that, not that the site is unreadable", async () => {
+  behave({ stopsHalfway: "read" });
+  const run = await finished();
+  assert.deepEqual([run.status, run.problem, run.stage], ["failed", "cut_off", 0]);
+  assert.equal((await findPages(run.id)).length, 0);
+  assert.equal(((await findWork(run.id)).get("error") as { step: string }).step, "Read pages");
+});
+
 test("a retry after a failure halfway keeps the pages already read", async () => {
   behave({ failOn: { kind: "check", status: 400 } });
   assert.equal((await finished()).status, "failed");

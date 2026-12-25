@@ -1321,7 +1321,7 @@
             "checkedByAbhinav": "2026-12-24"
           }
         ],
-        "advice": "Plan for about 30 days."
+        "advice": "Plan for about 30 days for App Store apps."
       }
     },
     {
@@ -1937,6 +1937,11 @@
         "before": "Open questions were listed only under Still unknown.",
         "after": "Each one is now also shown in the step it affects.",
         "reason": "You need to see an open question where it matters."
+      },
+      {
+        "before": "Plan for about 30 days.",
+        "after": "Plan for about 30 days for App Store apps.",
+        "reason": "The reports behind this advice are about App Store review. Custom apps for a single merchant don't need it."
       }
     ],
     "unverified": [
@@ -2092,5 +2097,5 @@
       "retrievedAt": "2026-12-25T05:21:54.396Z"
     }
   ],
-  "reviewedAt": "2026-12-25T05:21:54.396Z"
+  "reviewedAt": "2026-12-25T06:17:39.053Z"
 }

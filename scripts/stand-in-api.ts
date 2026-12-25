@@ -12,6 +12,8 @@ export type Behaviour = {
   delayMs?: number;
   /** Replies with this HTTP error when it matches the kind of call. */
   failOn?: { kind: Kind; status: number };
+  /** This kind of call runs out of room and stops halfway through its answer. */
+  stopsHalfway?: Kind;
   /** The credentials answer is only in the part of the page cut off at first. */
   cutOff?: boolean;
   /** The provider says it is closed to outside developers. */
@@ -258,13 +260,15 @@ export async function startStandInApi(behaviour: Behaviour = {}) {
         });
       }
       const { blocks, answer } = reply(kind, body, behaviour);
+      const halfway = behaviour.stopsHalfway === kind;
+      const text = JSON.stringify(answer);
       send(200, {
         id: "msg_stand_in",
         type: "message",
         role: "assistant",
         model: "stand-in",
-        content: [...blocks, { type: "text", text: JSON.stringify(answer), citations: null }],
-        stop_reason: "end_turn",
+        content: [...blocks, { type: "text", text: halfway ? text.slice(0, text.length / 2) : text, citations: null }],
+        stop_reason: halfway ? "max_tokens" : "end_turn",
         stop_sequence: null,
         usage: {
           input_tokens: behaviour.inputTokens ?? 1000,

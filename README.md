@@ -6,7 +6,7 @@ Shows developers what it takes to get an app's OAuth setup ready and approved. P
 
 ## The problem
 
-Before an integration can launch, someone usually has to register an OAuth app, choose permissions and sometimes wait for approval. Approval times are often not published.
+Before an integration can launch, someone usually has to register an OAuth app, choose permissions and sometimes wait for approval. Approval times are often not published, so developers can promise a launch date too early.
 
 ## What it does
 
@@ -48,6 +48,8 @@ flowchart TD
 
 [Architecture](docs/architecture.md)
 
+Built with Next.js, TypeScript, Postgres, Claude Sonnet 5.6 and Railway.
+
 ## Run it
 
 Requires Node.js 24. No keys needed.
@@ -58,22 +60,21 @@ npm run build
 npm run local
 ```
 
-Open http://localhost:3100. This mode is free and never calls the AI. [Other modes and the database](docs/setup.md).
+Open http://localhost:3100. This mode is free and never calls the AI. Run the tests with `npm test`. [Other modes and the database](docs/setup.md).
 
 ## Key decisions
 
-1. **A few apps, checked closely,** instead of a hundred shallow guides.
+1. **A few apps, each with a different setup problem,** instead of a hundred shallow guides.
 2. **Say "Unknown" instead of guessing.** No approval time without a source.
 3. **Code checks quotes and sets the status and setup times,** not the AI.
 4. **A person confirms the site before research starts.**
-5. **Spending has hard limits:** $0.75 per run, $5 in total, 3 runs per visitor in 24 hours, and one run per app at a time.
+5. **Spending has hard limits:** $0.75 per run, $5 in total, 3 runs per visitor in 24 hours.
 
 ## What we tested
 
 **Tested**
 - Slack setup, steps 1 to 4, in one free workspace.
 - Research with the real AI for all four apps, on our own computer.
-- Five real name searches.
 - Limits and failure messages, with made-up AI replies.
 
 **Not tested**
@@ -98,11 +99,13 @@ Open http://localhost:3100. This mode is free and never calls the AI. [Other mod
 
 ## Next steps
 
-**None of these are built.**
+**Not built yet:**
 
-1. Work out first whether a provider wants you to create an app, apply or register automatically.
-2. Let community reports trigger a recheck of official pages.
-3. Read PDFs.
+1. Watch five developers use a guide, and fix where they get stuck.
+2. Measure accuracy on apps whose answers a person has checked.
+3. Ask how a provider gives access first, then choose the questions to fit.
+4. Recheck old guides regularly before growing to 100.
+5. Let community reports trigger a recheck of official pages.
 
 ## Who did what
 

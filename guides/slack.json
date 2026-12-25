@@ -6,7 +6,7 @@
   "developerPortal": "https://api.slack.com/apps",
   "oauthDocs": "https://docs.slack.dev/authentication/installing-with-oauth/",
   "summary": "You can create a Slack app and install it in your own workspace, but we found no official answer on whether using it only there needs Slack review. Slack did not ask for one in our test. Installing it in other workspaces requires an OAuth 2.0 flow with HTTPS and public distribution turned on. Commercial apps should be listed in the Slack Marketplace, which requires review and at least 10 active workspaces before you can submit.",
-  "mainBlockerId": "workspace-admin-restrictions",
+  "mainBlockerId": "10-active-workspaces-needed-before-submission",
   "responsibilitySummary": {
     "agent": "Draft the manifest, build and check the OAuth flow, and prepare scope explanations, test instructions and a demo script.",
     "developer": "Sign in, create the app, decide on scopes and distribution, activate public distribution, recruit workspaces and submit for review."
@@ -1440,24 +1440,8 @@
   ],
   "blockers": [
     {
-      "id": "workspace-admin-restrictions",
-      "title": "Some workspaces limit which apps people can install",
-      "detail": "Some workspaces let only an admin authorize installs. Others allow only apps listed in the Slack Marketplace.",
-      "resolution": "Ask each target workspace about its install policy early.",
-      "evidence": {
-        "label": "official",
-        "support": [
-          {
-            "sourceId": "p3",
-            "quote": "Some workspaces will restrict app installation so that only workspace administrators can provide authorization. Other workspaces may only allow the installation of apps officially listed in the Slack Marketplace."
-          }
-        ],
-        "note": null
-      }
-    },
-    {
       "id": "10-active-workspaces-needed-before-submission",
-      "title": "You need 10 active workspaces before you can submit",
+      "title": "You need 10 active workspaces for a Marketplace listing",
       "detail": "A Marketplace submission needs at least 10 installs on active workspaces, kept throughout the review. Security and compliance partners working with the Discovery API are exempt.",
       "resolution": "Activate unlisted distribution first and onboard users.",
       "evidence": {
@@ -1474,6 +1458,22 @@
           {
             "sourceId": "p4",
             "quote": "Please note: apps that do not meet this requirement will be blocked from submitting to the Marketplace (this does not apply to security & compliance partners working with our Discovery API)."
+          }
+        ],
+        "note": null
+      }
+    },
+    {
+      "id": "workspace-admin-restrictions",
+      "title": "Some workspaces limit which apps people can install",
+      "detail": "Some workspaces let only an admin authorize installs. Others allow only apps listed in the Slack Marketplace.",
+      "resolution": "Ask each target workspace about its install policy early.",
+      "evidence": {
+        "label": "official",
+        "support": [
+          {
+            "sourceId": "p3",
+            "quote": "Some workspaces will restrict app installation so that only workspace administrators can provide authorization. Other workspaces may only allow the installation of apps officially listed in the Slack Marketplace."
           }
         ],
         "note": null
@@ -2074,7 +2074,7 @@
       {
         "before": "Main blocker: You need 10 active workspaces before you can submit",
         "after": "Main blocker: Some workspaces limit which apps people can install",
-        "reason": "Every guide now follows one rule: the first thing someone else controls that can stop other people from connecting. An unlisted Slack app needs no review, but a workspace can still block the install. The 10-workspace rule only affects a Marketplace listing."
+        "reason": "Our rule at the time was: the first thing someone else controls that can stop other people from connecting. An unlisted Slack app needs no review, but a workspace can still block the install. The 10-workspace rule only affects a Marketplace listing."
       },
       {
         "before": "Some workspaces require an admin to authorize installs. Others may allow only Marketplace apps, which can make reaching 10 workspaces harder.",
@@ -2096,6 +2096,11 @@
         "before": "Open questions were listed only under Still unknown.",
         "after": "Each one is now also shown in the step it affects.",
         "reason": "You need to see an open question where it matters."
+      },
+      {
+        "before": "Main blocker: Some workspaces limit which apps people can install",
+        "after": "Main blocker: You need 10 active workspaces for a Marketplace listing",
+        "reason": "The rule now names what stops everyone on the route for launching to other people. An install limit affects only the workspaces that set one, so it is now listed under Blockers. No source or quote changed."
       }
     ],
     "unverified": [
@@ -2235,5 +2240,5 @@
     }
   ],
   "launchNote": "This is for a Marketplace listing. An unlisted app needs only step 5, but isn’t for selling an app.",
-  "reviewedAt": "2026-12-25T05:21:54.396Z"
+  "reviewedAt": "2026-12-25T06:17:39.053Z"
 }

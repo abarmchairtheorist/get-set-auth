@@ -44,6 +44,7 @@ function Route({ guide, route }: { guide: Guide; route: Guide["verification"][nu
             <span className="min-w-0 text-sm text-muted max-md:basis-full max-md:pl-4 md:flex-[1.55]">
               <span className="sr-only">Wait: </span>
               {routeWait(route, appName)}
+              {wait.status === "estimate" && wait.covers && <span className="block text-xs">{wait.covers}</span>}
             </span>
           )}
           <span className="flex justify-end max-md:mt-1 max-md:pl-4 md:min-w-[76px]">

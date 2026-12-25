@@ -2,6 +2,7 @@
   "name": "get-set-auth",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
   "engines": {
     "node": "24.x"
   },
@@ -9,12 +10,12 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "local": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/local.ts",
-    "db:setup": "node --env-file=.env.local --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/db-setup.ts",
+    "local": "node scripts/local.ts",
+    "db:setup": "node --env-file=.env.local scripts/db-setup.ts",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
-    "research": "node --env-file=.env.local --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/research.ts",
-    "replay": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/replay.ts",
+    "research": "node --env-file=.env.local scripts/research.ts",
+    "replay": "node scripts/replay.ts",
     "test": "node --test \"lib/**/*.test.ts\""
   },
   "dependencies": {
@@ -29,7 +30,7 @@
     "@electric-sql/pglite": "0.6.4",
     "@electric-sql/pglite-socket": "0.3.5",
     "@tailwindcss/turbopack": "4.3.3",
-    "@types/node": "^20",
+    "@types/node": "^24.19.5",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^10",
