@@ -10,11 +10,11 @@ Launching an integration can mean registering an OAuth app and waiting for appro
 
 ## What it does
 
-Search for an app. If there is no guide, confirm the right site and live research writes one from the provider's pages and labeled developer reports.
+Search for an app. No guide? Confirm the right site and live research writes one from the provider's pages and labeled developer reports.
 
 Each guide covers setup steps, what you and your AI assistant each do, approval, waiting time, the main blocker and what we couldn't confirm. It also says whether Composio offers a managed app.
 
-Four checked-in guides: Slack and Shopify (Guide ready), Zoho and Swiggy (Partial). "Guide ready" means the main answers have sources, not that setup was tested.
+Four checked-in guides: Slack and Shopify (Guide ready), Zoho and Swiggy (Partial). "Guide ready" means sourced main answers, not tested setup.
 
 **Live research is on.** Its first two public runs made the [Linear](https://get-set-auth-production.up.railway.app/guides/linear) and [HubSpot](https://get-set-auth-production.up.railway.app/guides/hubspot) guides. Linear was corrected after scoring. HubSpot is unedited.
 
@@ -62,50 +62,50 @@ Open http://localhost:3100. Free, no AI calls. Tests: `npm test`. [Other modes](
 
 ## Key decisions
 
-1. **A few different setups,** not a hundred shallow guides.
+1. **A few different setups,** not 100 shallow guides.
 2. **Say "Unknown" instead of guessing.** No approval time without a source.
 3. **Code, not the AI, checks quotes and sets status and setup times.**
-4. **A person confirms the site before research starts.**
-5. **Spending has hard limits:** $0.75 per run, $5 total, 5 runs per internet connection in 24 hours.
+4. **A person confirms the site first.**
+5. **Hard spending limits:** $0.75 per run, $5 total, 5 runs per internet connection in 24 hours.
 
 ## What we tested
 
 **Tested**
 - Slack setup, steps 1 to 4, and part of Linear's setup, each in one free workspace.
-- Real AI research for the checked-in guides, on our computer.
+- Real AI research for the checked-in guides, run locally.
 - Two public runs on Dec 25, 2026, both Partial. Before any edits, Claude scored five key answers against each provider's live pages: Linear 4.5 of 5 (2 min 26 s, $0.618) and HubSpot 4 of 5 (2 min 36 s, $0.702). Some correct answers were "unknown". Scope lists weren't scored. No person has checked the scores.
 - Fresh reads of all 6 official pages HubSpot's run opened.
-- Limits, failure messages and later fixes, only with made-up AI replies.
+- Limits, failure messages and later fixes: made-up AI replies only.
 
 **Not tested**
 - Setup for Shopify, Zoho, Swiggy, HubSpot and the rest of Linear.
-- Slack's public launch, or any provider approval.
+- Slack's public launch, any provider approval.
 - Fresh developer reports, or falling back to saved copies.
 
 [Results](docs/evidence.md#what-was-tested)
 
 ## What went wrong
 
-- **Slack:** the guide required HTTPS, but `http://localhost` worked. [All corrections](docs/evidence.md#corrections)
-- **Linear run:** incomplete scope list, no developer portal, 6 real facts rejected by a bullet bug, old official pages, and two GitHub pages refused us. We fixed the code for the first four.
+- **Slack:** guide required HTTPS, but `http://localhost` worked. [Corrections](docs/evidence.md#corrections)
+- **Linear run:** incomplete scope list, no developer portal, 6 facts wrongly rejected, old official pages, and two GitHub pages refused us. We fixed the first four.
 - **HubSpot run:** no scope list, although its sources linked to one, and no main blocker, although a wider launch needs review. [Details](docs/evidence.md#the-two-public-runs)
 
 ## Limitations
 
-- Quote checks prove words are on the page, not that they were understood.
+- Quote checks prove words are on the page, not understood.
 - PDFs aren't read. Some sites block automated reading.
 
 ## Next steps
 
 **Not built yet:**
 
-1. Watch five developers use a guide.
-2. Measure accuracy against answers a person checked.
-3. Ask how a provider gives access first, then choose questions.
-4. Recheck old guides before growing to 100.
-5. Let community reports trigger rechecks.
-6. Choose pages by unanswered question, with a cheaper reread.
-7. Use a cheaper model for simple steps.
+1. Watch five developers plan a launch with a guide.
+2. Measure how accurate the guides are, against answers a person looked up.
+3. Let developers comment on each guide with questions, corrections and practical problems.
+4. Find the answers we miss: choose pages by open question.
+5. Ask how a provider gives access first, then only the questions that apply.
+6. Lower the cost by using a cheaper model for certain steps.
+7. Recheck old guides on a schedule before growing to 100.
 
 ## Who did what
 

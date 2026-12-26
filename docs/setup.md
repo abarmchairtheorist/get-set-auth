@@ -26,7 +26,7 @@ With `npm run dev` or `npm start`, research is off unless `RESEARCH_MODE` is set
 
 ## Research from the command line
 
-This costs money. Put `ANTHROPIC_API_KEY=...` in `.env.local` first. Full runs so far cost about $0.50 to $0.66 each, and a run stops before $0.75.
+This costs money. Put `ANTHROPIC_API_KEY=...` in `.env.local` first. Full runs so far cost about $0.50 to $0.70 each, and a run stops before $0.75.
 
 ```
 npm run research -- new "Slack" https://slack.com slack.com,slack.dev

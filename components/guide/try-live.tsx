@@ -11,19 +11,22 @@ import type { Guide } from "@/types/guide";
 const SUGGESTED = ["Spotify", "Zerodha"];
 const without = (among: Guide[]) => SUGGESTED.filter((name) => !guideFor(name, among));
 
-function TryApps({ names, on }: { names: string[]; on: boolean }) {
+/** `on` is null until we know if research is on. */
+function TryApps({ names, on }: { names: string[]; on: boolean | null }) {
   if (names.length === 0) return null;
+  const note =
+    on === null ? "Checking if live research is on…" : on ? "About 2 to 3\u00a0minutes" : RESEARCH_OFF;
   return (
     <section>
-      <SectionHead title="Try it live" note={on ? "About 2 to 3\u00a0minutes" : RESEARCH_OFF} />
-      <TryCards names={names} on={on} />
+      <SectionHead title="Try it live" note={note} />
+      <TryCards names={names} on={on === true} />
     </section>
   );
 }
 
 /** Shows the cards at once, then again when we know if research is on. */
 export const TryLive = () => (
-  <Suspense fallback={<TryApps names={without(guides)} on={false} />}>
+  <Suspense fallback={<TryApps names={without(guides)} on={null} />}>
     <CurrentApps />
   </Suspense>
 );

@@ -56,16 +56,16 @@ const parts = [
 ];
 
 const next = [
-  { title: "Watch five developers use a guide,", text: "and fix where they get stuck." },
-  { title: "Measure accuracy", text: "on apps whose answers a person has checked." },
+  { title: "Watch five developers", text: "plan a launch with a guide." },
+  { title: "Measure how accurate the guides are,", text: "against answers a person looked up." },
   {
-    title: "Ask how a provider gives access first,",
-    text: "then choose the questions to fit. Does the provider offer OAuth to outside developers? Who creates the OAuth client: you, the provider, each customer or your software? What must happen before other people can connect?",
+    title: "Let developers comment on each guide",
+    text: "with questions, corrections and practical problems.",
   },
-  { title: "Recheck old guides regularly", text: "before growing to 100." },
-  { title: "Community reports.", text: "A developer’s report would make us read the official pages again." },
-  { title: "Choose pages by unanswered question,", text: "with a cheaper reread." },
-  { title: "Use a cheaper model for simple steps", text: "to lower cost." },
+  { title: "Find the answers we miss:", text: "choose pages by open question." },
+  { title: "Ask how a provider gives access first,", text: "then only the questions that apply." },
+  { title: "Lower the cost", text: "by using a cheaper model for certain steps." },
+  { title: "Recheck old guides on a schedule", text: "before growing to 100." },
 ];
 
 /** Reads the setting from the running site, so it never promises research that is off. */
@@ -222,13 +222,18 @@ export default function HowItWorks() {
             </Part>
 
             <Part id="next" title="What’s next" badge={<Badge tone="neutral">Not built yet</Badge>}>
-              <ul className={box}>
-                {next.map(({ title, text }) => (
-                  <li key={title} className="px-3.5 py-2.5">
-                    <span className="font-medium">{title}</span> <span className="text-muted">{text}</span>
+              <ol className={box}>
+                {next.map(({ title, text }, i) => (
+                  <li key={title} className="flex gap-2 px-3.5 py-2.5">
+                    <span aria-hidden className="text-muted">
+                      {i + 1}.
+                    </span>
+                    <span>
+                      <span className="font-medium">{title}</span> <span className="text-muted">{text}</span>
+                    </span>
                   </li>
                 ))}
-              </ul>
+              </ol>
             </Part>
           </div>
         </Fold>

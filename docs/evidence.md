@@ -12,6 +12,7 @@ The detail behind the [README](../README.md): what was tested, what was correcte
 | Linear, steps 1 and 2, and part of steps 3 and 6 | For real, in one free workspace | Worked. See [Linear setup](#linear-setup) |
 | Shopify, Zoho, Swiggy and HubSpot setup | Not tried | These guides come from documentation |
 | Research with the real AI | Full runs for Slack, Shopify, Zoho and Swiggy, on our own computer | All four produced a guide, and all four needed corrections |
+| Checking facts in the Zoho and Swiggy runs | Counted from the saved run records | 112 facts saved (Zoho 58, Swiggy 54) and none rejected, by the quote check or the meaning check. Five were narrowed to match their quotes. A second look at the pages added 3 more in each run. Both guides still needed [corrections](#corrections) |
 | Finding an app by name | Five real searches | See below |
 | Limits and failure messages | Made-up replies, on real pages and in automated tests | Each limit stopped the run with a clear message |
 | Live research on the public site | Two real runs, for Linear and HubSpot | Both finished with a Partial guide. See below |
@@ -238,7 +239,7 @@ That run did not test finding Swiggy by name. We fixed name search afterwards fo
 - **Zoho and Swiggy:** whether every way of sharing an app needs approval.
 - **Swiggy:** whether production access has a fee, which applicants its "couple of weeks" covers, and whether its servers can be called before approval. Its own pages disagree on the last one.
 
-Each guide has its own full list under "Unknown or unverified".
+Each guide has its own full list under "Still unknown".
 
 ## Checks before publishing
 

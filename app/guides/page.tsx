@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { GuideTable, type GuideRow } from "@/components/guide/guide-table";
 import { blockerId } from "@/components/guide/guide-status";
-import { Page } from "@/components/layout/page";
-import { link } from "@/components/ui/box";
+import { StatusBadge, type StatusName } from "@/components/guide/status-badge";
+import { Page, SectionHead } from "@/components/layout/page";
+import { box, LetterTile, link } from "@/components/ui/box";
 import { sameTestTime, stageTotal, TIMES_LINK, totalText } from "@/lib/effort";
 import { approvalNeed, formatShortDate, shortWait, testedShare } from "@/lib/format";
 import { guides } from "@/lib/guides";
@@ -15,6 +16,15 @@ export const metadata: Metadata = {
   title: "Guides",
   description: "Every OAuth setup guide, with setup time, approval, blockers and test status.",
 };
+
+/**
+ * The two public runs. Written here, not read from the database, so this page
+ * works when the database is down. Update it by hand if either guide changes.
+ */
+const live: { slug: string; name: string; status: StatusName; note: string }[] = [
+  { slug: "linear", name: "Linear", status: "partial", note: "Corrected after scoring" },
+  { slug: "hubspot", name: "HubSpot", status: "partial", note: "Unedited" },
+];
 
 export default function GuidesPage() {
   return (
@@ -29,8 +39,22 @@ export default function GuidesPage() {
         {sameTestTime(guides) &&
           " By our estimate, hands-on work is similar across these apps. Approval is where they differ most."}
       </p>
-      {/* Guides from live research are found by search. They join this list once added to the repo. */}
       <GuideTable rows={guides.map(row)} />
+      <section>
+        <SectionHead title="Researched live on this site" />
+        <ul className={box}>
+          {live.map(({ slug, name, status, note }) => (
+            <li key={slug} className="flex flex-wrap items-center gap-x-2.5 gap-y-1 px-3.5 py-2.5">
+              <LetterTile name={name} />
+              <Link href={`/guides/${slug}`} className={`type-name ${link}`}>
+                {name}
+              </Link>
+              <StatusBadge label={status} />
+              <span className="text-sm text-muted">{note}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
     </Page>
   );
 }
