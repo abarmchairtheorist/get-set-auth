@@ -14,9 +14,9 @@ export const metadata: Metadata = {
     "OAuth setup, requirements and approval guidance for developers.",
 };
 
-// Runs before the first paint. Follows the device until someone uses the switch.
-const themeScript = `(()=>{const d=matchMedia("(prefers-color-scheme: dark)");const set=()=>{let s=null;try{s=localStorage.getItem("theme")}catch{}
-const r=document.documentElement;if(s!=="dark"&&s!=="light"){if(r.dataset.chosen)return;s=d.matches?"dark":"light"}r.dataset.theme=s};set();d.addEventListener("change",set);addEventListener("storage",set)})()`;
+// Runs before the first paint. Light unless this browser has dark saved from the switch.
+const themeScript = `(()=>{const set=()=>{let s=null;try{s=localStorage.getItem("theme")}catch{}
+const r=document.documentElement;if(s!=="dark"&&s!=="light"){if(r.dataset.chosen)return;s="light"}r.dataset.theme=s};set();addEventListener("storage",set)})()`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

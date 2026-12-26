@@ -29,9 +29,9 @@ function choose(theme: Theme) {
 }
 
 /**
- * Remembers a choice in this browser. Until then the theme follows the device, which
- * the script in app/layout.tsx handles. CSS highlights the active half, so it is
- * right before hydration.
+ * Remembers a choice in this browser. Until then the theme is light, whatever the device
+ * uses. The script in app/layout.tsx applies a saved choice. CSS highlights the active
+ * half, so it is right before hydration.
  */
 export function ThemeSwitch() {
   const shown = useSyncExternalStore(onThemeChange, shownTheme, () => undefined);

@@ -219,7 +219,7 @@ the test, never on a public site.
 
 ## What stays in the browser
 
-There are no accounts. The theme follows the device until someone uses the switch. Their choice and the steps they mark completed are kept in `localStorage`, never sent to us. A run's time so far comes from the database clock, so a refresh or a slow computer clock cannot reset it. Fonts are downloaded at build time and served from our own site.
+There are no accounts. The theme is light until someone uses the switch, whatever the device is set to. Their choice and the steps they mark completed are kept in `localStorage`, never sent to us. A run's time so far comes from the database clock, so a refresh or a slow computer clock cannot reset it. Fonts are downloaded at build time and served from our own site.
 
 ## Several products
 
