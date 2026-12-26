@@ -1253,14 +1253,82 @@
         },
         "stages": [
           {
-            "name": "Preliminary review feedback",
-            "time": "Up to 10 business days"
+            "name": "First check (Slack calls it preliminary review)",
+            "time": "Up to 10 business days",
+            "covers": {
+              "text": "Slack checks your listing details, links and scope requests, and that it can install your app. It doesn't test the app yet.",
+              "evidence": {
+                "label": "official",
+                "support": [
+                  {
+                    "sourceId": "p4",
+                    "quote": "This section includes a review of your listing information, accompanying documentation and links, and a quick look at the reasons you’re requesting each scope. We’ll also check that we have the information and access required to install your app."
+                  },
+                  {
+                    "sourceId": "p4",
+                    "quote": "we won’t begin testing your app at this point"
+                  }
+                ],
+                "note": null
+              }
+            }
           },
           {
-            "name": "Functional review",
-            "time": "Up to 10 weeks"
+            "name": "Full test (Slack calls it functional review)",
+            "time": "Up to 10 weeks",
+            "covers": {
+              "text": "A Slack reviewer installs and tests your app, then gives feedback on how it works and the scopes it uses.",
+              "evidence": {
+                "label": "official",
+                "support": [
+                  {
+                    "sourceId": "p4",
+                    "quote": "Functional: installation and testing of the app"
+                  },
+                  {
+                    "sourceId": "p4",
+                    "quote": "your submission will be assigned to a reviewer and you’ll receive feedback about your app’s functionality and associated scopes"
+                  }
+                ],
+                "note": null
+              }
+            }
           }
-        ]
+        ],
+        "total": {
+          "time": "Up to about 12 weeks",
+          "parts": "First check of your listing and install: up to 10 business days. Then a full test of the app: up to 10 weeks.",
+          "longer": {
+            "text": "It can take longer if Slack sends the app back for fixes.",
+            "evidence": {
+              "label": "official",
+              "support": [
+                {
+                  "sourceId": "p4",
+                  "quote": "During this part of the review, your place in the queue is reset each time you resubmit."
+                }
+              ],
+              "note": null
+            }
+          },
+          "without": {
+            "text": "Only running a pilot with early customers? An unlisted app appears to need no Slack review, but it isn't for selling an app.",
+            "evidence": {
+              "label": "inferred",
+              "support": [
+                {
+                  "sourceId": "p3",
+                  "quote": "Unlike unlisted distributed apps, apps listed in the Slack Marketplace are reviewed against our requirements & guidelines"
+                },
+                {
+                  "sourceId": "c1",
+                  "quote": "The updated terms confirm that the Slack Marketplace is the only appropriate channel for commercially distributing apps built with Slack APIs, whether those apps are unlisted (published outside of the Marketplace)"
+                }
+              ],
+              "note": "Our conclusion. Slack says it reviews Marketplace apps, unlike unlisted ones, but does not directly say that unlisted apps need no review."
+            }
+          }
+        }
       },
       "evidence": {
         "label": "official",
@@ -1408,12 +1476,46 @@
         },
         "stages": [
           {
-            "name": "Preliminary review feedback",
-            "time": "Up to 10 business days"
+            "name": "First check (Slack calls it preliminary review)",
+            "time": "Up to 10 business days",
+            "covers": {
+              "text": "Slack checks your listing details, links and scope requests, and that it can install your app. It doesn't test the app yet.",
+              "evidence": {
+                "label": "official",
+                "support": [
+                  {
+                    "sourceId": "p4",
+                    "quote": "This section includes a review of your listing information, accompanying documentation and links, and a quick look at the reasons you’re requesting each scope. We’ll also check that we have the information and access required to install your app."
+                  },
+                  {
+                    "sourceId": "p4",
+                    "quote": "we won’t begin testing your app at this point"
+                  }
+                ],
+                "note": null
+              }
+            }
           },
           {
-            "name": "Functional review",
-            "time": "Up to 6 weeks"
+            "name": "Full test (Slack calls it functional review)",
+            "time": "Up to 6 weeks",
+            "covers": {
+              "text": "A Slack reviewer installs and tests your app, then gives feedback on how it works and the scopes it uses.",
+              "evidence": {
+                "label": "official",
+                "support": [
+                  {
+                    "sourceId": "p4",
+                    "quote": "Functional: installation and testing of the app"
+                  },
+                  {
+                    "sourceId": "p4",
+                    "quote": "your submission will be assigned to a reviewer and you’ll receive feedback about your app’s functionality and associated scopes"
+                  }
+                ],
+                "note": null
+              }
+            }
           }
         ]
       },
@@ -2107,6 +2209,11 @@
         "after": "Don't use unlisted distribution to sell an app.",
         "reason": "Wording only. \"This route\" did not say which way of sharing it meant.",
         "foundBy": "ai_assisted_review"
+      },
+      {
+        "before": "Approval wait: Up to 10 business days, then up to 10 weeks",
+        "after": "Approval wait: Up to about 12 weeks, labeled as our sum. Slack's own two times are still shown.",
+        "reason": "We removed a combined total earlier because Slack doesn't publish one. It's back, labeled as our sum, because two separate times were hard to plan with."
       }
     ],
     "unverified": [
@@ -2246,5 +2353,5 @@
     }
   ],
   "launchNote": "This is for a Marketplace listing. An unlisted app needs only step 5, but isn’t for selling an app.",
-  "reviewedAt": "2026-12-25T06:17:39.053Z"
+  "reviewedAt": "2026-12-26T11:04:32.595Z"
 }

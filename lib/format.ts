@@ -101,8 +101,11 @@ export function shortWait(guide: Guide, card = false): string {
     if (first.group) return `Not published for ${first.group}`;
     return `Not published for ${needed.length - timed.length} of ${needed.length} ways to launch`;
   }
-  const time = routeWait(first, guide.appName);
-  const { maxDays } = first.wait;
+  const { maxDays, total, stages } = first.wait;
+  const time =
+    total && stages
+      ? `${total.time}${card ? ` (${stages.length} reviews)` : ""}`
+      : routeWait(first, guide.appName);
   // Another group's published time can be longer than this one.
   const longer = timed.find(
     ({ wait, group }) => group && wait.status === "estimate" && maxDays && (wait.minDays ?? 0) > maxDays,

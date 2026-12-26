@@ -7,9 +7,10 @@ import {
   needsPersonReview,
   shortWait,
 } from "@/lib/format";
-import type { Guide } from "@/types/guide";
+import type { ApprovalWait, Guide } from "@/types/guide";
 import { CopyLink } from "./copy-link";
 import { EstimateNote } from "./estimate-note";
+import { EvidenceDetails } from "./evidence-details";
 import { ApprovalTimeWarning, GuideStatusLine, MainBlocker, StatusLabel } from "./guide-status";
 
 /** What a developer needs first. Everything below it is detail. */
@@ -28,6 +29,10 @@ export function GuideHeader({ guide }: { guide: Guide }) {
   const caution =
     unclear?.wait.status === "estimate" &&
     [unclear.wait.covers, unclear.communityWait?.short].filter(Boolean).join(" ");
+  const summed = guide.verification.find(
+    (v) => v.audience !== "own_use" && v.wait.status === "estimate" && v.wait.total,
+  );
+  const total = summed?.wait.status === "estimate" ? summed.wait.total : undefined;
 
   return (
     <header id="summary">
@@ -115,7 +120,9 @@ export function GuideHeader({ guide }: { guide: Guide }) {
         <Fact
           term="Approval wait"
           note={
-            route && route.length <= 45 ? (
+            summed && total ? (
+              <SummedWait route={summed} total={total} guide={guide} />
+            ) : route && route.length <= 45 ? (
               `For: ${route}`
             ) : (
               <a href="#approval" className={link}>
@@ -137,6 +144,34 @@ export function GuideHeader({ guide }: { guide: Guide }) {
       <MainBlocker guide={guide} />
       <ApprovalTimeWarning guide={guide} />
     </header>
+  );
+}
+
+type Total = NonNullable<Extract<ApprovalWait, { status: "estimate" }>["total"]>;
+
+/** What our sum adds up, why it can be longer, and the way to launch that skips it. */
+function SummedWait({ route, total, guide }: { route: Guide["verification"][number]; total: Total; guide: Guide }) {
+  return (
+    <>
+      <span className="block">
+        For {route.group ?? route.condition}. {total.parts} The total is our sum.
+        {total.longer && (
+          <>
+            {" "}
+            <a href="#approval" className={link}>
+              {total.longer.text}
+            </a>
+          </>
+        )}
+      </span>
+      {total.without && (
+        <div className="mt-2">
+          {total.without.text}
+          {/* Its note is under the same way to launch, in the Approval section. */}
+          <EvidenceDetails evidence={{ ...total.without.evidence, note: null }} sources={guide.sources} />
+        </div>
+      )}
+    </>
   );
 }
 

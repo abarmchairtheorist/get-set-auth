@@ -96,12 +96,25 @@ export const ApprovalWaitSchema = z.discriminatedUnion("status", [
       minDays: z.number().nonnegative().nullable(),
       /** Null when the provider publishes only a minimum ("typically 4+ weeks"). */
       maxDays: z.number().positive().nullable(),
-      /** The provider's own times, stage by stage. Shown instead of the total in days, which is our arithmetic. */
-      stages: z.array(z.object({ name: text, time: text })).min(1).optional(),
+      /** The provider's own times, stage by stage, and what each one covers. */
+      stages: z.array(z.object({ name: text, time: text, covers: ClaimSchema.optional() })).min(1).optional(),
+      /** Our sum of the stages, written by hand. Always shown with the parts it adds up. */
+      total: z
+        .object({
+          time: text,
+          /** The stages in one or two sentences, with the provider's times. */
+          parts: text,
+          /** Why it can take longer than the sum. */
+          longer: ClaimSchema.optional(),
+          /** A way to launch that skips this wait. */
+          without: ClaimSchema.optional(),
+        })
+        .optional(),
       /** Who the time is for, when the provider leaves that unclear. Always shown with it. */
       covers: text.optional(),
       evidence: EvidenceSchema,
     })
+    .refine((w) => !w.total || w.stages, { error: "A total needs the stages it adds up" })
     .refine((w) => w.minDays !== null || w.maxDays !== null, {
       error: "An estimate needs a minimum or a maximum",
     })

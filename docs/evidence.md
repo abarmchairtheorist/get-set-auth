@@ -110,7 +110,7 @@ A form with one app to create, one client secret, one approval answer and one wa
 
 This list covers every correction logged in the guides that changed a fact or an instruction, in short form. Three changes are logged in all four guides and listed once, under The product itself: setup times, the difficulty rating and open questions. Wording-only edits are left out: 7 for Slack, 5 for Shopify, 4 for Zoho and 6 for Swiggy. Each guide page shows every change, with the full before and after wording.
 
-### Slack (23)
+### Slack (24)
 
 1. The manifest example listed an optional permission in a way Slack rejected.
 2. The guide did not say that posting to channels the app has not joined also needs `chat:write`.
@@ -122,7 +122,7 @@ This list covers every correction logged in the guides that changed a fact or an
 8. The install step now says the app may already be installed.
 9. The four items on the public launch checklist were unknown. They are now listed.
 10. Whether own-workspace use needs a review is still unknown, but the guide now says Slack did not ask for one in our test.
-11. Approval time was one long total. It is really two stages.
+11. Approval time was one long total. It is really two stages. See 24.
 12. The token address and the place to find the client ID were missing.
 13. Whether access tokens expire was missing. They do not, unless you turn on token rotation.
 14. The format of a manifest link was missing.
@@ -135,6 +135,7 @@ This list covers every correction logged in the guides that changed a fact or an
 21. The approval wait and extra launch time did not say they are for a Marketplace listing.
 22. The landing page, support page and privacy policy needed for a listing were missing.
 23. The main blocker is 10 active workspaces again, now labelled "for a Marketplace listing". An install limit affects only some workspaces, so it is listed under Blockers.
+24. The approval wait has a combined total again: up to about 12 weeks, labeled as our sum. We removed one earlier because Slack doesn't publish a total. Two separate times were hard to plan with, so it's back, with Slack's own times still shown.
 
 ### Shopify (12)
 

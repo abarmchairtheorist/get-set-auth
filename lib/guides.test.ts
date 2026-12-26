@@ -64,6 +64,20 @@ test("Slack's review time is given in the two stages Slack publishes", () => {
   );
 });
 
+test("Slack's total is labeled as our sum, with Slack's own times and quotes beside it", () => {
+  const guide = findGuide("slack")!;
+  const { wait } = guide.verification.find((v) => v.condition === "Marketplace listing")!;
+  assert.ok(wait.status === "estimate" && wait.total);
+  assert.equal(wait.total.time, "Up to about 12 weeks");
+  for (const { time } of wait.stages!) assert.ok(wait.total.parts.includes(time.toLowerCase()), time);
+  assert.match(wait.total.longer!.evidence.support[0].quote, /your place in the queue is reset each time you resubmit/);
+  assert.equal(wait.total.without!.evidence.label, "inferred");
+  assert.ok(wait.stages!.every((s) => s.covers!.evidence.support.length > 0));
+  // No other checked-in guide has a total.
+  const withTotal = guides.filter((g) => g.verification.some((v) => v.wait.status === "estimate" && v.wait.total));
+  assert.deepEqual(withTotal.map((g) => g.slug), ["slack"]);
+});
+
 test("search finds a guide by name", () => {
   for (const q of ["Slack", " slack ", "sla", "slack api"]) assert.deepEqual(found(q), ["slack"], q);
 });

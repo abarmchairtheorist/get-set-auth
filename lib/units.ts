@@ -1,5 +1,5 @@
 /** Keeps a number and its unit on one line. Changes only the space between them. */
-const UNIT = /(\d) (?=(?:min|s|hours?|(?:business |idle |calendar )?days?|weeks?|months?|years?)\b)/g;
+const UNIT = /(\d) (?=(?:min|s|hours?|(?:business |idle |calendar )?days?|weeks?|months?|years?|reviews)\b)/g;
 
 export const keepUnits = (text: string) => text.replace(UNIT, "$1\u00a0");
 

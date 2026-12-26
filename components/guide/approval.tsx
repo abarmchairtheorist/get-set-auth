@@ -105,15 +105,18 @@ function Route({ guide, route }: { guide: Guide; route: Guide["verification"][nu
           )}
           <div>
             <p className="font-medium">Waiting time</p>
-            {!noWait && <WaitTime wait={wait} />}
+            {!noWait && <WaitTime wait={wait} sources={sources} />}
             {noTime && wait.evidence.support.length === 0 ? (
               <p className="text-muted">{wait.evidence.note}</p>
             ) : (
-              <EvidenceDetails
-                // WaitTime already gives an estimate's note.
-                evidence={wait.status === "estimate" ? { ...wait.evidence, note: null } : wait.evidence}
-                sources={sources}
-              />
+              <>
+                {wait.status === "estimate" && wait.stages && <p className="mt-2">{appName}’s own times:</p>}
+                <EvidenceDetails
+                  // WaitTime already gives an estimate's note.
+                  evidence={wait.status === "estimate" ? { ...wait.evidence, note: null } : wait.evidence}
+                  sources={sources}
+                />
+              </>
             )}
             {/* When the time is unknown, the warning at the top already shows this. */}
             {route.communityWait && !routesWithoutApprovalTime(guide).includes(route) && (

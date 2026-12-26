@@ -124,6 +124,12 @@ function listEvidence(guide: Guide): [string, Evidence][] {
       `verification.${i}.wait`,
       v.wait.evidence,
     ]),
+    ...guide.verification.flatMap(({ wait }, i) => {
+      if (wait.status !== "estimate") return [];
+      const { stages = [], total } = wait;
+      const parts = [...stages.map((s) => s.covers), total?.longer, total?.without];
+      return at(`verification.${i}.wait.parts`, parts.filter((p) => p !== undefined));
+    }),
     ...guide.verification.flatMap((v, i) => [
       ...at(`verification.${i}.warning`, v.warning ? [v.warning] : []),
       ...at(`verification.${i}.claims`, v.claims ?? []),
